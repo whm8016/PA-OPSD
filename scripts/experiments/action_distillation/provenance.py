@@ -24,6 +24,19 @@ def verified_base(bundle, model):
     for name, h in info["verified"].items():
         if digest(model / name) != h:
             raise ValueError("Changed base file " + name)
+    # Transformers can prefer an unsharded checkpoint or follow a PEFT
+    # redirect even when the verified sharded model is also present.
+    alternate = {
+        "adapter_config.json",
+        "model.safetensors",
+        "pytorch_model.bin",
+        "pytorch_model.bin.index.json",
+        "model.safetensors.index.json",
+    }
+    if any((model / n).exists() for n in alternate.difference(info["verified"])):
+        raise ValueError(
+            "Unexpected alternate checkpoint in the verified base directory"
+        )
     if any(
         (model / n).exists()
         for n in ("chat_template.jinja", "chat_template.json", "chat_templates")

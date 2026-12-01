@@ -1,7 +1,9 @@
 """PA-OPSD with a fixed round-start policy as teacher."""
 
 import argparse
+import hashlib
 import json
+import math
 import time
 from contextlib import contextmanager, nullcontext
 from pathlib import Path
@@ -42,6 +44,21 @@ def fixed_teacher_forward(model):
             yield
         finally:
             model.set_adapter("default")
+
+
+@contextmanager
+def base_teacher_forward(model):
+    with torch.no_grad(), model.disable_adapter():
+        yield
+
+
+def fresh_lora_hash(model):
+    from peft import get_peft_model_state_dict
+    from safetensors.torch import save
+
+    state = get_peft_model_state_dict(model)
+    tensors = {key: state[key].detach().cpu().contiguous() for key in sorted(state)}
+    return hashlib.sha256(save(tensors)).hexdigest()
 
 
 def action_kl(student, teacher):
@@ -149,6 +166,31 @@ def dialogue(model, tok, prompt, row, limit, teacher_text=None, stochastic=True)
     return seq + words, decisions, offset
 
 
+def gold_diagnosis_ce(student, diagnosis_decision, gold_label):
+    pos, ids, _ = diagnosis_decision
+    logits = student[pos, ids].float()
+    target = logits.new_tensor(core.LABELS.index(gold_label), dtype=torch.long)
+    return torch.nn.functional.cross_entropy(logits, target)
+
+
+def load_soft_targets(path, cfg):
+    if core.sha(path) != cfg["sha256"]["soft_targets"]:
+        raise ValueError("Soft target file changed")
+    records = core.read(path)
+    if [r["id"] for r in records] != cfg["train_ids"]:
+        raise ValueError("Soft targets do not match the ordered training IDs")
+    targets = {}
+    for r in records:
+        p = r["probabilities"]
+        if set(p) != set(core.LABELS):
+            raise ValueError("Soft targets must name all four classes")
+        values = [p[label] for label in core.LABELS]
+        if not all(math.isfinite(v) and 0 <= v <= 1 for v in values) or not math.isclose(sum(values), 1, abs_tol=1e-6):
+            raise ValueError("Invalid classifier probability distribution")
+        targets[r["id"]] = values
+    return targets
+
+
 def losses(s, t, seq, decisions, content):
     pos, ids, _ = decisions[-1]
     act = action_kl(s[pos, ids], t[pos, ids])
@@ -164,12 +206,17 @@ def losses(s, t, seq, decisions, content):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    for name in ("bundle", "model", "adapter", "out"):
+    for name in ("bundle", "model", "out"):
         p.add_argument("--" + name, type=Path, required=True)
+    start_policy = p.add_mutually_exclusive_group(required=True)
+    start_policy.add_argument("--adapter", type=Path)
+    start_policy.add_argument("--start-from-base", action="store_true")
     p.add_argument(
         "--arm",
         choices=[
             "pa",
+            "pa_gold_diag",
+            "pa_gold_soft_diag",
             "action_kl",
             "content",
             "teacher_sft",
@@ -187,48 +234,94 @@ def main():
         help="Freeze the initial Gold SFT policy",
     )
     p.add_argument("--count", type=int, default=72)
+    p.add_argument(
+        "--material",
+        choices=("solution", "statistics", "records"),
+        help="Use a frozen history-comparison input with the joint PA objective",
+    )
     p.add_argument("--limit", type=int, default=72)
     a = p.parse_args()
-    from peft import PeftModel
+    if a.material and a.arm not in ("pa", "pa_gold_diag", "pa_gold_soft_diag"):
+        p.error("--material requires a joint PA objective")
+    if a.start_from_base and not a.material:
+        p.error("--start-from-base requires a history comparison --material")
+    from peft import LoraConfig, PeftModel, get_peft_model
     from transformers import AutoModelForCausalLM, AutoTokenizer
 
     text_sft = a.arm == "teacher_sft"
     cfg = json.loads((a.bundle / "protocol.json").read_text())
     assert core.sha(a.bundle / "train.jsonl") == cfg["sha256"]["train"]
-    assert core.sha(a.adapter / "adapter_model.safetensors") == core.GOLD_SHA
+    if a.start_from_base != (cfg.get("student_start") == "base"):
+        raise ValueError("Requested start does not match the frozen protocol")
+    initial_adapter = None if a.start_from_base else core.GOLD_SHA
+    base_pin = None
+    if a.start_from_base:
+        if __package__:
+            from . import provenance
+        else:
+            import provenance
+        provenance.verified_base(a.bundle, a.model)
+        base_pin = core.sha(a.bundle / "base_verification.json")
+    elif core.sha(a.adapter / "adapter_model.safetensors") != initial_adapter:
+        raise ValueError("Wrong starting adapter")
     rows = {r["id"]: r for r in core.read(a.bundle / "train.jsonl")}
-    mapped = json.loads((a.bundle / "eedi_candidates.json").read_text())
-    for row in rows.values():
-        row["misconception"] = mapped.get(row["id"], {}).get("candidate", "")
-    team_file = (
-        a.bundle
-        / "team"
-        / ("verifier_no_eedi.jsonl" if a.arm == "no_eedi" else "verifier.jsonl")
-    )
-    team = {r["id"]: r for r in core.read(team_file) if r["split"] == "train"}
     keys = cfg["train_ids"][: a.count]
+    team_file = None
+    team = {}
+    comparison = {}
+    material_hash = None
+    if a.material:
+        material_path = a.bundle / "materials.jsonl"
+        material_hash = core.sha(material_path)
+        if material_hash != cfg["sha256"]["materials"]:
+            raise ValueError("Changed teacher materials")
+        material_rows = core.read(material_path)
+        if [r["id"] for r in material_rows] != cfg["train_ids"]:
+            raise ValueError("Misaligned teacher materials")
+        comparison = {r["id"]: r[a.material] for r in material_rows}
+    else:
+        mapped = json.loads((a.bundle / "eedi_candidates.json").read_text())
+        for row in rows.values():
+            row["misconception"] = mapped.get(row["id"], {}).get("candidate", "")
+        team_file = (
+            a.bundle
+            / "team"
+            / ("verifier_no_eedi.jsonl" if a.arm == "no_eedi" else "verifier.jsonl")
+        )
+        team = {r["id"]: r for r in core.read(team_file) if r["split"] == "train"}
     if (
         len(keys) != a.count
         or len(set(keys)) != len(keys)
-        or not set(keys) <= team.keys()
+        or not set(keys) <= rows.keys()
+        or not set(keys) <= (comparison if a.material else team).keys()
     ):
         raise ValueError("Unverified team records or sample count")
     tok = AutoTokenizer.from_pretrained(a.model, local_files_only=True)
-    text = {k: team_extra(rows[k], team[k]) for k in keys}
-    lengths = [len(tok.encode(text[k], add_special_tokens=False)[:768]) for k in keys]
-    cost = [
-        [
-            abs(lengths[i] - lengths[j])
-            if rows[k]["qid"] != rows[l]["qid"]
-            and rows[k]["solution"] != rows[l]["solution"]
-            else 1000000
-            for j, l in enumerate(keys)
+    with_gold = a.arm in ("pa_gold_diag", "pa_gold_soft_diag")
+    soft = load_soft_targets(a.bundle / "soft_targets.jsonl", cfg) if a.arm == "pa_gold_soft_diag" else {}
+    if with_gold:
+        for key in keys:
+            if rows[key].get("gold") not in core.LABELS:
+                raise ValueError(f"Missing or invalid Gold diagnosis for {key}")
+    text = comparison if a.material else {k: team_extra(rows[k], team[k]) for k in keys}
+    donors = {}
+    if a.arm == "wrong":
+        lengths = [
+            len(tok.encode(text[k], add_special_tokens=False)[:768]) for k in keys
         ]
-        for i, k in enumerate(keys)
-    ]
-    ii, jj = linear_sum_assignment(cost)
-    assert all(cost[i][j] < 1000000 for i, j in zip(ii, jj, strict=True))
-    donors = {keys[i]: keys[j] for i, j in zip(ii, jj, strict=True)}
+        cost = [
+            [
+                abs(lengths[i] - lengths[j])
+                if rows[k]["qid"] != rows[l]["qid"]
+                and rows[k]["solution"] != rows[l]["solution"]
+                else 1000000
+                for j, l in enumerate(keys)
+            ]
+            for i, k in enumerate(keys)
+        ]
+        ii, jj = linear_sum_assignment(cost)
+        assert all(cost[i][j] < 1000000 for i, j in zip(ii, jj, strict=True))
+        donors = {keys[i]: keys[j] for i, j in zip(ii, jj, strict=True)}
     a.out.mkdir(exist_ok=False)
     base = AutoModelForCausalLM.from_pretrained(
         a.model,
@@ -237,9 +330,32 @@ def main():
         attn_implementation="sdpa",
         local_files_only=True,
     )
-    model = PeftModel.from_pretrained(base, a.adapter, is_trainable=True)
+    initial_lora = None
+    if a.start_from_base:
+        torch.manual_seed(cfg["seed"])
+        model = get_peft_model(
+            base,
+            LoraConfig(
+                task_type="CAUSAL_LM",
+                r=8,
+                lora_alpha=16,
+                lora_dropout=0.05,
+                target_modules=["q_proj", "k_proj", "v_proj", "o_proj"],
+                bias="none",
+            ),
+        )
+        updates = [
+            p for name, p in model.named_parameters() if ".lora_B.default." in name
+        ]
+        if not updates or any(torch.count_nonzero(p).item() for p in updates):
+            raise ValueError("Fresh LoRA must leave the initial base policy unchanged")
+        initial_lora = fresh_lora_hash(model)
+        teacher_forward = base_teacher_forward
+    else:
+        model = PeftModel.from_pretrained(base, a.adapter, is_trainable=True)
+        load_fixed_teacher(model, a.adapter)
+        teacher_forward = fixed_teacher_forward
     model.eval()
-    load_fixed_teacher(model, a.adapter)
     opt = torch.optim.AdamW(
         [v for v in model.parameters() if v.requires_grad], lr=1e-5, weight_decay=0
     )
@@ -254,6 +370,10 @@ def main():
                 z = row["solution"]
             if a.arm == "no_eedi":
                 z = team_extra(dict(row, misconception=""), team[key])
+            if a.material:
+                z = comparison[key]
+                if len(tok.encode(z, add_special_tokens=False)) > 768:
+                    raise ValueError("Teacher material would be truncated")
             teacher = teacher_ids(tok, row, z, a.arm == "neutral")
             parsed = parse_team(team[key]["verifier"]) if text_sft else None
             rollout_context = (
@@ -270,7 +390,7 @@ def main():
                     not text_sft,
                 )
             if not text_sft:
-                with fixed_teacher_forward(model):
+                with teacher_forward(model):
                     target = core.aligned(model, teacher, seq)
             s = core.aligned(model, public, seq)
             details = {}
@@ -291,6 +411,18 @@ def main():
                     "content_jsd": word.item(),
                     "format_ce": anchor.item(),
                 }
+                if with_gold:
+                    diag = gold_diagnosis_ce(s, decs[1], row["gold"])
+                    loss = loss + diag
+                    details.update(diagnosis_ce=diag.item(), gold_label=row["gold"],
+                                   diagnosis_position=decs[1][0])
+                if soft:
+                    pos, ids, _ = decs[1]
+                    logp = s[pos, ids].float().log_softmax(-1)
+                    target_probs = logp.new_tensor(soft[key])
+                    soft_kl = torch.nn.functional.kl_div(logp, target_probs, reduction="sum")
+                    loss = loss + soft_kl
+                    details["diagnosis_soft_kl"] = soft_kl.item()
             accumulation = min(2, len(keys) - (i // 2) * 2)
             (loss / accumulation).backward()
             grad = None
@@ -324,7 +456,8 @@ def main():
             print(json.dumps(record, ensure_ascii=False), file=log, flush=True)
     model.save_pretrained(a.out / "adapter", selected_adapters=["default"])
     h = core.sha(a.out / "adapter/adapter_model.safetensors")
-    assert h != core.GOLD_SHA
+    if h == core.GOLD_SHA or (initial_lora and fresh_lora_hash(model) == initial_lora):
+        raise ValueError("Expected updated student LoRA")
     (a.out / "receipt.json").write_text(
         json.dumps(
             {
@@ -332,14 +465,21 @@ def main():
                 "examples": len(keys),
                 "updates": (len(keys) + 1) // 2,
                 "teacher_mode": a.teacher_mode,
-                "teacher_snapshot_adapter_sha256": core.GOLD_SHA,
+                "material": a.material,
+                "materials_sha256": material_hash,
+                **({"soft_targets_sha256": cfg["sha256"]["soft_targets"], "soft_kl_weight": 1.0} if soft else {}),
+                "student_start": "base" if a.start_from_base else "gold_sft",
+                "teacher_policy": "base" if a.start_from_base else "gold_sft",
+                "teacher_snapshot_adapter_sha256": initial_adapter,
+                "base_verification_sha256": base_pin,
+                "fresh_lora_sha256": initial_lora,
                 "upstream_opsd_reference": UPSTREAM_OPSD_COMMIT,
-                "initial": core.GOLD_SHA,
+                "initial": initial_adapter,
                 "final": h,
                 "seconds": time.monotonic() - start,
                 "code": core.sha(Path(__file__)),
                 "shared": core.sha(Path(core.__file__)),
-                "team": core.sha(team_file),
+                "team": core.sha(team_file) if team_file else None,
                 "limit": a.limit,
                 "input_hash": cfg["sha256"]["train"],
                 "peak_cuda_bytes": torch.cuda.max_memory_allocated(),

@@ -17,6 +17,53 @@ from scripts.experiments.action_distillation.provenance import bind
 
 
 class V3Tests(unittest.TestCase):
+    def test_soft_targets_follow_student_order_and_reject_wrong_ids(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "soft_targets.jsonl"
+            expected = [0.1, 0.2, 0.3, 0.4]
+            named = dict(reversed(list(zip(v3.core.LABELS, expected, strict=True))))
+            path.write_text(json.dumps({"id": "first", "probabilities": named}) + "\n")
+            cfg = {"sha256": {"soft_targets": v3.core.sha(path)}, "train_ids": ["first"]}
+            self.assertEqual(v3.load_soft_targets(path, cfg), {"first": expected})
+            cfg["train_ids"] = ["second"]
+            with self.assertRaisesRegex(ValueError, "ordered training IDs"):
+                v3.load_soft_targets(path, cfg)
+
+    def test_gold_diagnosis_targets_only_four_logits_at_sampled_prefix(self):
+        ids = [9, 5, 7, 3]
+        decision = (2, ids, "H")  # The target must be independent of the sample.
+        for target, label in enumerate(v3.core.LABELS):
+            logits = torch.zeros(4, 12, requires_grad=True)
+            loss = v3.gold_diagnosis_ce(logits, decision, label)
+            loss.backward()
+            expected = torch.zeros_like(logits)
+            expected[2, ids] = 0.25
+            expected[2, ids[target]] -= 1
+            torch.testing.assert_close(logits.grad, expected)
+            self.assertAlmostEqual(loss.item(), 1.38629436, places=6)
+
+    @unittest.skipUnless(find_spec("peft"), "PEFT is required for the fresh LoRA check")
+    def test_base_start_teacher_is_bare_base_after_student_update(self):
+        from peft import LoraConfig, get_peft_model
+
+        base = torch.nn.Sequential(torch.nn.Linear(4, 3)).eval()
+        x = torch.ones(1, 4)
+        expected = base(x).detach().clone()
+        model = get_peft_model(base, LoraConfig(target_modules=["0"], r=2)).eval()
+        torch.testing.assert_close(model(x), expected, atol=0, rtol=0)
+        opt = torch.optim.SGD(
+            (p for p in model.parameters() if p.requires_grad), lr=0.2
+        )
+        model(x).sum().backward()
+        opt.step()
+        self.assertFalse(torch.equal(model(x), expected))
+        with v3.base_teacher_forward(model):
+            target = model(x)
+            torch.testing.assert_close(target, expected, atol=0, rtol=0)
+            self.assertFalse(target.requires_grad)
+        self.assertFalse(torch.equal(model(x), expected))
+        self.assertTrue(model(x).requires_grad)
+
     def test_skill_training_rejects_historical_dynamic_seed(self):
         with tempfile.TemporaryDirectory() as directory:
             bundle = Path(directory)
@@ -172,6 +219,17 @@ class V3Tests(unittest.TestCase):
             (root / "base_verification.json").write_text(json.dumps(receipt))
             with chdir(scale):
                 self.assertEqual(verified_base(Path("."), model), receipt)
+                for alternate in ("adapter_config.json", "model.safetensors"):
+                    with self.subTest(alternate=alternate):
+                        path = model / alternate
+                        path.touch()
+                        try:
+                            with self.assertRaisesRegex(
+                                ValueError, "alternate checkpoint"
+                            ):
+                                verified_base(Path("."), model)
+                        finally:
+                            path.unlink()
 
     def test_cache_tariff_uses_ceiling_and_keeps_unconfirmed_calls_reserved(self):
         from scripts.experiments.action_distillation.judge import CacheAwareMeter

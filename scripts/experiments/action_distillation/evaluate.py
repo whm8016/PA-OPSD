@@ -17,13 +17,79 @@ def write(path, rows):
     tmp.replace(path)
 
 
+def structured_predictions(llm, tok, rows, name, lora):
+    from vllm import SamplingParams
+
+    inputs = [
+        tok.apply_chat_template(
+            [
+                {"role": "system", "content": r["system"]},
+                {"role": "user", "content": r["public"]},
+            ],
+            tokenize=True,
+            add_generation_prompt=True,
+        )
+        for r in rows
+    ]
+    outputs = [
+        {"id": r["id"], "model": name, "public_tokens": len(ids)}
+        for r, ids in zip(rows, inputs, strict=True)
+    ]
+    for field, label, space in [
+        ("evidence", "证据=", "0123"),
+        ("diagnosis", "\n诊断=", "RCPT"),
+        ("action", "\n动作=", "ABCDEFGH"),
+    ]:
+        pieces = tok.encode(label, add_special_tokens=False)
+        params = []
+        for idx, r in enumerate(rows):
+            inputs[idx] = inputs[idx] + pieces
+            letters = (
+                space[: len(r["evidence_positions"]) + 1]
+                if field == "evidence"
+                else space
+            )
+            allowed = [tok.encode(c, add_special_tokens=False)[0] for c in letters]
+            params.append(
+                SamplingParams(temperature=0, max_tokens=1, allowed_token_ids=allowed)
+            )
+        resp = llm.generate(
+            [{"prompt_token_ids": ids} for ids in inputs],
+            params,
+            lora_request=lora,
+            use_tqdm=False,
+        )
+        for i, ans in enumerate(resp):
+            token = ans.outputs[0].token_ids
+            outputs[i][field] = tok.decode(token)
+            inputs[i] = inputs[i] + list(token)
+    for i, ids in enumerate(inputs):
+        inputs[i] = ids + tok.encode("\n给学生的话=", add_special_tokens=False)
+    resp = llm.generate(
+        [{"prompt_token_ids": ids} for ids in inputs],
+        SamplingParams(temperature=0, max_tokens=96),
+        lora_request=lora,
+        use_tqdm=False,
+    )
+    for r, ans in zip(outputs, resp, strict=True):
+        item = ans.outputs[0]
+        r.update(
+            text=item.text,
+            finish_reason=item.finish_reason,
+            text_tokens=len(item.token_ids),
+        )
+    return outputs
+
+
 def main():
     from transformers import AutoTokenizer
     from vllm import LLM, SamplingParams
     from vllm.lora.request import LoRARequest
 
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--scale", action="store_true")
+    mode = p.add_mutually_exclusive_group()
+    mode.add_argument("--scale", action="store_true")
+    mode.add_argument("--history-comparison", action="store_true")
     for name in ("bundle", "model", "adapter", "out"):
         p.add_argument("--" + name, type=Path, required=True)
     a = p.parse_args()
@@ -39,12 +105,16 @@ def main():
     ):
         raise ValueError("Wrong development pool")
     rows = load(a.bundle / "dev.jsonl")
-    external = load(a.bundle / "external_inputs.jsonl")
-    extcfg = json.loads((a.bundle / "external_protocol.json").read_text())
-    assert (
-        hashlib.sha256((a.bundle / "external_inputs.jsonl").read_bytes()).hexdigest()
-        == extcfg["sha256"]
-    )
+    external, extcfg = [], {"sha256": None, "pin": None}
+    if not a.history_comparison:
+        external = load(a.bundle / "external_inputs.jsonl")
+        extcfg = json.loads((a.bundle / "external_protocol.json").read_text())
+        assert (
+            hashlib.sha256(
+                (a.bundle / "external_inputs.jsonl").read_bytes()
+            ).hexdigest()
+            == extcfg["sha256"]
+        )
     tok = AutoTokenizer.from_pretrained(a.model, local_files_only=True)
     llm = LLM(
         model=str(a.model),
@@ -59,7 +129,9 @@ def main():
         enforce_eager=True,
     )
     a.out.mkdir(exist_ok=True)
-    arms = {} if a.scale else {"base": None, "gold_sft": a.adapter}
+    arms = (
+        {} if a.scale or a.history_comparison else {"base": None, "gold_sft": a.adapter}
+    )
     variants = (
         "v3_pa",
         "v3_teacher_sft",
@@ -78,12 +150,16 @@ def main():
         "mismatch",
         "irrelevant",
     )
-    for n in ("v3_pa", "v3_teacher_sft", "v3_content") if a.scale else variants:
+    if a.scale:
+        variants = ("v3_pa", "v3_teacher_sft", "v3_content")
+    if a.history_comparison:
+        variants = ("solution", "statistics", "records")
+    for n in variants:
         cp = a.bundle / n / "adapter"
         if not (cp / "adapter_model.safetensors").is_file():
             raise FileNotFoundError(cp)
         arms[n] = cp
-    for n in [] if a.scale else range(1, 4):
+    for n in [] if a.scale or a.history_comparison else range(1, 4):
         arms["cycle_" + str(n)] = a.bundle / "cycles" / str(n) / "candidate"
     for j, (name, cp) in enumerate(arms.items(), 1):
         start = time.monotonic()
@@ -107,68 +183,15 @@ def main():
         }
         provenance.bind(a.out / (name + ".start.json"), binding, [dest, extdest])
         if not dest.exists():
-            inputs = [
-                tok.apply_chat_template(
-                    [
-                        {"role": "system", "content": r["system"]},
-                        {"role": "user", "content": r["public"]},
-                    ],
-                    tokenize=True,
-                    add_generation_prompt=True,
-                )
-                for r in rows
-            ]
-            outputs = [
-                {"id": r["id"], "model": name, "public_tokens": len(ids)}
-                for r, ids in zip(rows, inputs, strict=True)
-            ]
-            for field, label, space in [
-                ("evidence", "证据=", "0123"),
-                ("diagnosis", "\n诊断=", "RCPT"),
-                ("action", "\n动作=", "ABCDEFGH"),
-            ]:
-                pieces = tok.encode(label, add_special_tokens=False)
-                params = []
-                for idx, r in enumerate(rows):
-                    inputs[idx] = inputs[idx] + pieces
-                    letters = (
-                        space[: len(r["evidence_positions"]) + 1]
-                        if field == "evidence"
-                        else space
-                    )
-                    allowed = [
-                        tok.encode(c, add_special_tokens=False)[0] for c in letters
-                    ]
-                    params.append(
-                        SamplingParams(
-                            temperature=0, max_tokens=1, allowed_token_ids=allowed
-                        )
-                    )
-                resp = llm.generate(
-                    [{"prompt_token_ids": ids} for ids in inputs],
-                    params,
-                    lora_request=lora,
-                    use_tqdm=False,
-                )
-                for i, ans in enumerate(resp):
-                    token = ans.outputs[0].token_ids
-                    outputs[i][field] = tok.decode(token)
-                    inputs[i] = inputs[i] + list(token)
-            for i, ids in enumerate(inputs):
-                inputs[i] = ids + tok.encode("\n给学生的话=", add_special_tokens=False)
-            resp = llm.generate(
-                [{"prompt_token_ids": ids} for ids in inputs],
-                SamplingParams(temperature=0, max_tokens=96),
-                lora_request=lora,
-                use_tqdm=False,
-            )
-            for r, ans in zip(outputs, resp, strict=True):
-                item = ans.outputs[0]
-                r.update(
-                    text=item.text,
-                    finish_reason=item.finish_reason,
-                    text_tokens=len(item.token_ids),
-                )
+            if a.history_comparison:
+                pilot = structured_predictions(llm, tok, rows[:4], name, lora)
+                write(a.out / (name + ".smoke.jsonl"), pilot)
+                if any(
+                    r["diagnosis"] not in list("RCPT") or not r["text"].strip()
+                    for r in pilot
+                ):
+                    raise ValueError("Invalid four-case inference smoke")
+            outputs = structured_predictions(llm, tok, rows, name, lora)
             write(dest, outputs)
         if {r["id"] for r in load(dest)} != {r["id"] for r in rows} or len(
             load(dest)

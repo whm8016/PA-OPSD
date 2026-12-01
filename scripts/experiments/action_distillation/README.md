@@ -1,6 +1,40 @@
 # 教学动作级蒸馏与三轮技能验证
 
+## 裸基座诊断监督 A/B
+
+此训练入口使用 Python 3.11 或更新版本，并需要 PyTorch、Transformers、PEFT、SciPy 和 Safetensors。
+
+固定 Qwen2.5-7B-Instruct 基座、初始 LoRA、固定教师、训练样本及顺序。A 使用 `--arm pa`，B 使用 `--arm pa_gold_diag`，两组共用 `--material records --start-from-base`。A 优化动作 KL、话术 JSD 和格式损失。B 另在学生的诊断位置增加权重 1 的四分类金标交叉熵。正式训练为 72 条、36 次更新、种子 20261127。
+
+```bash
+python -m scripts.experiments.action_distillation.v3 --bundle "$BUNDLE" --model "$MODEL" --out "$RUN/A" --start-from-base --teacher-mode fixed --material records --arm pa
+python -m scripts.experiments.action_distillation.v3 --bundle "$BUNDLE" --model "$MODEL" --out "$RUN/B" --start-from-base --teacher-mode fixed --material records --arm pa_gold_diag
+```
+
+`BUNDLE` 指向按下文准备的裸基座输入包，`MODEL` 指向回执核验的权重目录，`RUN` 是已创建的实验目录。各组回执包含起点、教师模式、材料和最终权重哈希。准备和训练需要本地数据及模型。
+
+LongTutor 正式对照使用上游提交 `ba40af3b9e976f5960c42a15a645c0e9c3a7d718` 的 `eval_ai_tutor.py` 与 `compute_ai_tutor_eval_metrics.py`。A/B 用同一批开发集 140 条、相同生成参数及同一 `deepseek-flash` 裁判。生成时服务加载各组 LoRA，温度 0，输出上限 3,000 token。训练内结构化生成由 `evaluate.py` 提供，仅用于排查。
+
+## Baseline 3 训练侧分类器软标签
+
+对照为种子 20261127 的 B（`pa_gold_diag`）。新组 `pa_gold_soft_diag` 在同一学生诊断位置保留金标交叉熵，另加权重 1 的 KL（分类器概率到学生概率，温度 1）。分类器使用题干和十项历史统计，固定的 OPSD 教师仍负责动作和话术。推理使用原公开提示。
+
+软标签准备额外需要 scikit-learn 1.2 或更新版本，以及本地归档的训练包和分类器输入。
+
+在仓库根目录运行 `python -m scripts.experiments.action_distillation.prepare_soft_targets outputs/pa_opsd/fixed_teacher_history_base_20261130_run1/bundle <新目录>/bundle`。准备器使用冻结的训练侧记录生成 72 个按 ID 排列的概率目标和协议，55 个取分组折外预测，17 个来自与分类器拟合组隔离的训练池。把原输入包的 train、dev、materials 和基座回执配入同一 bundle。复测比较两组在相同输入上的结构化诊断。
+
+
 本目录实现开题 V3 的两项研究。学生只看题面和该学生的可见历史。训练时，同源教师可收到标准解、量规、来源明确的 Eedi 误概念候选及三角色意见。研究点二另测通过独立准入的技能能否沉降进参数。正式 LongTutor 推理使用独立的原版官方入口。
+
+## 教师看历史统计还是原始记录
+
+直接从原始 Qwen 开始时，在准备命令末尾加 `--start-from-base`。脚本将起点锁定在固定基座，并为三个学生分别创建同一种子初始化的零输出 LoRA。教师打分时关闭学生 LoRA，使用未经本项目微调的固定基座。训练与评测分别检查起点、材料、初始 LoRA 和产出权重的哈希。此协议的 GPU 包只包含训练及评测所需文本、配置和代码。下文的 560 条 Gold SFT 起点属于另一轮实验。
+
+11 月 30 日先导复用同一 Gold SFT 起点、冻结教师快照、72 个训练情境和 36 次更新。三组均走 `v3.py --arm pa --material ...` 的动作 KL、话术 JSD 和格式损失。历史 `--arm solution_only` 只优化话术 JSD。A 教师看标准解，B 另看十项统计，C 另看至多两条记录。统计来自与分类器相同的函数。选记录时按共享知识点和时间匹配，优先最近一条与最近一条相反正误的记录，缺少相反正误时取次近的一条。所有教师历史严格早于当前作答。学生侧沿用 V3 固定的题干与至多三条历史。两名教师都能看到的标准解片段统一限长，三组额外资料上限均为 768 token。
+
+本地从仓库根目录运行 `python -m scripts.experiments.action_distillation.prepare_history_comparison RUN --tokenizer BASE/tokenizer.json`，在新目录中生成 GPU 包、材料审计和预先抽取的 32 题。复制 GPU 包到专用实例的数据盘、在空目录解压。设 `MODEL` 为固定基座目录，`TRAIN_PY`、`EVAL_PY` 为训练和 vLLM 环境的 Python 绝对路径，运行 `AUTO_POWEROFF=1 bash run_history_comparison.sh`。队列锁防止重复训练。六次训练结束后，以同一 vLLM 进程逐个加载适配器，各做四题生成检查和 140 题结构化生成。成功校验全部回执、逐题文件及结果包后发出五分钟关机指令，供本地拉取；网络中断时结果仍在实例持久盘。异常可用原目录与相同启动命令恢复。新权重需要的 GPU 验证以实际回执登记。
+
+下载 `results.tgz` 和 `results.sha256`，比对哈希后将结果解压到 RUN 下新建的 `returned`。本地执行 `python -m scripts.experiments.action_distillation.score_history_comparison blind RUN RUN/returned/predictions`，逐一盲读 `review/blind.jsonl`。同题相同文字只评一次，选项顺序随机。将匿名编号和评语标记写入 `review/ratings.json`，合适、可执行、数学正确、没有史实错误或泄题记 U，其余可组合 M（数学或题意错误）、H（无据历史）、L（泄题）、V（含糊、离题、空回复或无法核实）。参考解供评阅者判断数学正误。缺图题若文字不足以判定，记 V 并留理由。用同一命令把 `blind` 改为 `report` 可生成配对结果及对照表。诊断用固定 140 题的结构化四选一和 Macro-F1；教学按每种诊断八题的分层子集报告。两项均为开发阶段内部指标。
 
 ## 数据和模型
 
