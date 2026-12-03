@@ -70,3 +70,43 @@ python -m scripts.experiments.diagnosis_probe.baseline_summary --oracle <金标�
 ```
 
 11 月 28 日 38789 实例回传验收后，在项目根目录运行 `python -m scripts.experiments.diagnosis_probe.baseline_judge`。该入口核对本轮权重的 140 条原始预测、固定上游提交和存档普通 SFT 分数，随后用原始 LongTutor 评分程序评新模型。裁判沿用旧运行的 `deepseek-flash`、温度 0、4 workers 和供应商缺省思考设置。接入层把上游的生成上限传给 DeepSeek 的 `max_tokens`。结果目录保留逐题评分、配对区间、逐请求用量和 2 元预算的运行账本。
+
+## 官方长历史下只训练诊断标签
+
+本实验检验 Qwen2.5-7B-Instruct 能否通过 420 道金标题提高官方完整回复中的诊断能力。主对照是同一基座在相同 140 道开发题上的已有官方预测。同数据训练的统计分类器作为另外的参考。这个对照同时调整提示、监督位置和优化预算，因此无法单独估计每项的因果贡献。
+
+**输入和损失**　`official_labels.py` 调用固定 LongTutor `ba40af3` 的 `_build_prompts` 和 `build_messages`，逐题比对原始基座推理时的提示哈希。每题保留完整历史、当前题与三个记忆问题，采用官方默认提示。420 条来自既定训练子集。开发 140 条独立用于自由生成。
+
+训练时 JSON 的前三个记忆回答取自同一题的基座预测。409 条使用已解析的模型回答，11 条使用官方失败记录中的空回答。按官方顺序重建 JSON 至诊断位置，保留这段文本作上下文。重建会规范空格和换行；正式测试时，更新后的学生自行生成前缀及全部后续字段。这仍是训练和部署的一项差异。损失仅覆盖英文诊断值的所有 token，按全词表逐 token 交叉熵先在题内取平均，再对四道题等权平均。因果模型中，诊断之后的字段不影响这个损失。训练序列在诊断值末尾结束。
+
+**训练配置**　裸基座上新建 NF4 QLoRA，秩 8、alpha 16，覆盖四个注意力投影和 MLP 的 gate、up、down 投影。学习率固定为 1e-4，AdamW，每 4 题更新一次，种子 42，一轮共 105 步。逐步保存样本 ID、损失与裁剪前梯度范数。回执记录各层有效权重变化 `(alpha/r) * B @ A` 的 Frobenius 范数和逐元素 RMS。正式推理沿用历史基座评测的 BF16 vLLM。
+
+从仓库根目录运行。以下为 Linux 命令，训练环境使用支持 `logits_to_keep` 的 Qwen2 Transformers、PEFT、bitsandbytes 及 BF16 CUDA。训练入口在加载 PyTorch 前默认启用可扩展显存段及 0.8 的缓存回收阈值，以适应 24 GB 卡上长度不同的完整历史。可通过 `PYTORCH_CUDA_ALLOC_CONF` 覆盖，实际环境值记录在 `config.json` 的 `allocator_env`。数据准备也可在本地完成，传输生成的 inputs 目录及基座指纹即可。
+
+```bash
+export PYTHONHASHSEED=0
+M=scripts.experiments.diagnosis_probe
+RUN=outputs/pa_opsd/official_diagnosis_420
+PIN=outputs/pa_opsd/gold_split_20261120/pa_opsd_gold_20261120/base_model.json
+DEV=outputs/pa_opsd/longtutor_reeval_gold140/official_base_vs_memory_first_20261123/bundle
+# MODEL 指向固定的原始 Qwen 模型目录。EVAL_PY 指向 vLLM 0.9.2 环境的 Python 绝对路径。
+python -m "$M.official_labels" --tokenizer-dir "$MODEL" --out "$RUN/inputs"
+python -m "$M.train_official_labels" --inputs "$RUN/inputs" --model-dir "$MODEL" --pin "$PIN" --out "$RUN/smoke" --smoke
+python -m "$M.train_official_labels" --inputs "$RUN/inputs" --model-dir "$MODEL" --pin "$PIN" --out "$RUN/train"
+python -m "$M.eval_official_labels" infer --bundle "$DEV" --train-run "$RUN/train" --model-dir "$MODEL" --eval-python "$EVAL_PY" --out "$RUN/dev"
+python -m "$M.fixed_official_prefix" --bundle "$DEV" --model-dir "$MODEL" --train-run "$RUN/train" --out "$RUN/fixed_prefix" --mlp-chunk-tokens 2048
+python -m "$M.summarize_official_labels" --bundle "$DEV" --run "$RUN" --mode free --out "$RUN/diagnosis_free"
+python -m "$M.summarize_official_labels" --bundle "$DEV" --run "$RUN" --mode fixed --out "$RUN/diagnosis_fixed"
+# 可选正式语义评分。诊断预实验先在本地复用预测、核对标签；需要语义评分时显式选 DeepSeek。
+export OPSD_EVAL_PROVIDER=deepseek
+python -m "$M.eval_official_labels" score --bundle "$DEV" --generation "$RUN/dev" --out "$RUN/score"
+python -m "$M.eval_official_labels" score-base --bundle "$DEV" --out "$RUN/score_base"
+```
+
+已经准备好的 inputs 可直接从训练命令开始。重建时优先用复现分词环境 Transformers 4.52.4、tokenizers 0.21.4。推理节点需要项目代码及完整的 DEV 目录，原有提示校验会核对清单全部 13 个文件，包括历史适配器和运行环境锁文件。评分节点使用项目已有 DK 评测环境及归档 LongTutor 评分依赖。
+
+smoke 每类选最长的一道，做一次真实更新。正式 420 题重新从零增量开始。生成端调用原始 `eval_ai_tutor.py`，先做两道试跑，至少一份回复通过官方校验后再生成 140 份完整回复。评分端调用原始 `compute_ai_tutor_eval_metrics.py`，需要正式语义评分时，两组使用 DeepSeek 官方接口及 `deepseek-flash`。预实验先复用已有回答，在本地配对核对诊断标签，标明分母与失败数。本地诊断单项复核读两种模式的 `summary.json` 和 `paired.jsonl`。付费语义评分单列，读取 `score/official_summary.json` 和 `score_base/official_summary.json`，并核对 `judge_version.json`。复用历史评分前核对预测哈希、样本、脚本及裁判版本。运行状态与回执见 [实验留痕](../../../docs/实验留痕.md)。
+
+固定前缀排查将基座生成的三个记忆回答重排成训练所用的 JSON 前缀。对同一题，两组使用逐词元相同的前缀和同一套四个完整英文候选。用同一 Transformers BF16 实例开关 LoRA，记录每个候选的 token 对数概率之和，取总分最高的一项。保存逐题四类分数、选中的标签和空前缀标志。这个排查采用四选一，正式评测由 vLLM 自由生成完整回复。两种模式用各自的同权重基座作对照，若差异只出现在自由生成，需要结合生成日志区分前缀、格式和推理实现的影响。去掉 `--train-run` 和 `--out` 可在本地用固定分词器检查全部 140 题，无需 GPU。
+
+仓库提供实现和入口。复跑需要原实验的冻结划分、预测、基座权重及评测包。固定前缀的分块评测复用完整注意力上下文。真实 7B 的 89 道重叠题中，BF16 分块前后基座有 6 道、训练模型有 1 道改变首选标签，因此两组统一使用同一分块设置。

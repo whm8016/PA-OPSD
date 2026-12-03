@@ -326,7 +326,10 @@ def recover_prediction_tail(path):
     try:
         json.loads(tail)
     except (ValueError, UnicodeDecodeError):
-        path.with_suffix(".interrupted.fragment").write_bytes(tail)
+        fragment = path.with_suffix(".interrupted.fragment")
+        if fragment.exists() and fragment.read_bytes() != tail:
+            fragment = path.with_suffix(f".{sha256(tail).hexdigest()}.interrupted.fragment")
+        fragment.write_bytes(tail)
         data = prefix + separator
     else:
         data += b"\n"
