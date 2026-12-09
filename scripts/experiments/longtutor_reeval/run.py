@@ -16,7 +16,6 @@ from contextvars import ContextVar
 from hashlib import sha256
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from urllib.parse import urlsplit
 from urllib.request import urlopen
 from zipfile import ZIP_DEFLATED, ZipFile
 
@@ -214,7 +213,7 @@ def prepare(args):
         directory = Path(temp) / "bundle"
         directory.mkdir()
         manifest = source_bundle(args.workspace.resolve(), directory, args.opsd_checkpoint)
-        for name in ("run.py", "README.md"):
+        for name in ("run.py", "judge_provider.py", "README.md"):
             shutil.copyfile(Path(__file__).with_name(name), directory / name)
         files = [path for path in sorted(directory.rglob("*"))
                  if path.is_file() and "__pycache__" not in path.parts]
@@ -256,17 +255,21 @@ def command_serve(args):
     executable = Path(sys.executable).with_name("vllm")
     if any((model / name).exists() for name in ("chat_template.jinja", "chat_template.json", "chat_templates")):
         raise ValueError("The cached base run used the template embedded in tokenizer_config.json")
-    command = [
-        str(executable), "serve", str(model), "--served-model-name", BASE_NAME,
-        "--host", "127.0.0.1", "--port", str(args.port), "--dtype", EVAL["dtype"],
+    command = [str(executable), *base_service_args(model, directory, args.port)]
+    os.execve(executable, command, dict(os.environ, HF_HUB_OFFLINE="1", VLLM_NO_USAGE_STATS="1",
+                                        VLLM_ALLOW_RUNTIME_LORA_UPDATING="0"))
+
+
+def base_service_args(model, directory, port):
+    return [
+        "serve", str(model), "--served-model-name", BASE_NAME,
+        "--host", "127.0.0.1", "--port", str(port), "--dtype", EVAL["dtype"],
         "--max-model-len", str(EVAL["max_model_len"]), "--max-num-seqs", "4",
         "--gpu-memory-utilization", "0.91", "--enable-lora", "--max-lora-rank", "8",
         "--max-cpu-loras", "3", "--max-log-len", "48", "--generation-config", "auto", "--lora-modules",
         *(json.dumps({"name": arm, "path": str(directory / "adapters" / arm), "base_model_name": BASE_NAME})
           for arm in ARMS[1:]),
     ]
-    os.execve(executable, command, dict(os.environ, HF_HUB_OFFLINE="1", VLLM_NO_USAGE_STATS="1",
-                                        VLLM_ALLOW_RUNTIME_LORA_UPDATING="0"))
 
 
 def bind_output(directory, name, value):
@@ -477,22 +480,25 @@ def calibration_report(candidate, reference):
 
 
 def command_judge(args):
+    from openai import OpenAI
+
+    if __package__:
+        from .judge_provider import judge_provider, log_judge_calls
+    else:
+        from judge_provider import judge_provider, log_judge_calls
+
     directory = args.bundle.resolve()
     manifest = verify_bundle(directory)
     ids = manifest["calibration_ids"] if args.calibration else manifest["ids"]
     if args.calibration and args.arm != "base":
         raise ValueError("The paired Gemini calibration set uses base predictions")
-    endpoint = urlsplit(os.environ["OPENAI_BASE_URL"])
-    if endpoint.scheme not in {"http", "https"} or not endpoint.hostname or (
-        endpoint.username or endpoint.password or endpoint.query or endpoint.fragment
-    ):
-        raise ValueError("OPENAI_BASE_URL must be a credential-free HTTP(S) API base URL")
-    if not os.environ.get("OPENAI_API_KEY"):
-        raise ValueError("Set OPENAI_API_KEY in the environment")
+    provider = judge_provider()
+    if args.model and args.model != provider.model:
+        raise ValueError(f"The selected provider's judge model is {provider.model}")
     pred_path, pred = verified_predictions(directory, manifest, args.predictions, args.arm)
     gold = index(rows(directory / "gold.jsonl"), "_key")
     grader = scorer_module(directory)
-    cfg = grader.GradeConfig(model=args.model, temperature=0, max_completion_tokens=2500,
+    cfg = grader.GradeConfig(model=provider.model, temperature=0, max_completion_tokens=2500,
                              max_retries=1, debug=False)
     out = args.output.resolve()
     out.mkdir(parents=True, exist_ok=True)
@@ -501,8 +507,8 @@ def command_judge(args):
         raise ValueError("Scoring rows exist without run settings")
     bind_output(out, "settings.json", {
         "manifest_sha256": digest(directory / "manifest.json"), "predictions_sha256": digest(pred_path),
-        "arm": args.arm, "model": args.model, "calibration": args.calibration,
-        "endpoint": endpoint.geturl(), "temperature": 0, "max_tokens": 2500,
+        "arm": args.arm, "model": provider.model, "calibration": args.calibration,
+        "endpoint": provider.url, "temperature": 0, "max_tokens": 2500,
     })
     saved = prediction_rows(target, ids, complete=False) if target.exists() else {}
     if any(not valid_judgment(row) for row in saved.values()):
@@ -534,21 +540,42 @@ def command_judge(args):
         return key, row, problems
 
     pending = [key for key in ids if key not in saved]
-    grader._judge_match_with_gpt = guarded_match
-    try:
-        with ThreadPoolExecutor(max_workers=args.workers) as pool:
-            for start in range(0, len(pending), args.workers):
-                batch = list(pool.map(grade, pending[start:start + args.workers]))
-                problems = {key: errors for key, _, errors in batch if errors}
-                saved.update({key: row for key, row, errors in batch if not errors})
-                temp = target.with_suffix(".tmp")
-                write_rows(temp, (saved[key] for key in ids if key in saved))
-                temp.replace(target)
-                if problems:
-                    write_json(out / "failures.json", problems)
-                    raise ValueError(f"Judge batch incomplete; kept {len(saved)} successful rows")
-    finally:
-        grader._judge_match_with_gpt = published_match
+    calls_path = out / "judge_calls.jsonl"
+    if calls_path.exists():
+        recover_prediction_tail(calls_path)
+    versions = {row["model"] for row in rows(calls_path) if "error" not in row} if calls_path.exists() else set()
+    if (saved and not versions) or len(versions) > 1 or not all(versions):
+        raise ValueError("Missing or mixed judge response model IDs")
+    if pending:
+        import openai_helper
+
+        original_client = openai_helper._get_openai_client
+        with OpenAI(base_url=provider.url, api_key=provider.key(), max_retries=0) as client:
+            log_judge_calls(client, calls_path)
+            create = client.chat.completions.create
+
+            def capped_create(**kwargs):
+                kwargs["max_tokens"] = kwargs.pop("max_completion_tokens")
+                return create(**kwargs)
+
+            client.chat.completions.create = capped_create
+            grader._judge_match_with_gpt = guarded_match
+            openai_helper._get_openai_client = lambda *_: client
+            try:
+                with ThreadPoolExecutor(max_workers=args.workers) as pool:
+                    for start in range(0, len(pending), args.workers):
+                        batch = list(pool.map(grade, pending[start:start + args.workers]))
+                        problems = {key: errors for key, _, errors in batch if errors}
+                        saved.update({key: row for key, row, errors in batch if not errors})
+                        temp = target.with_suffix(".tmp")
+                        write_rows(temp, (saved[key] for key in ids if key in saved))
+                        temp.replace(target)
+                        if problems:
+                            write_json(out / "failures.json", problems)
+                            raise ValueError(f"Judge batch incomplete; kept {len(saved)} successful rows")
+            finally:
+                openai_helper._get_openai_client = original_client
+                grader._judge_match_with_gpt = published_match
     (out / "failures.json").unlink(missing_ok=True)
     complete = [saved[key] for key in ids]
     if args.calibration:
@@ -561,6 +588,10 @@ def command_judge(args):
         report = {"rows": len(complete), "evidence": dict(zip(grader.MEM_TYPES, evidence, strict=True)),
                   "evidence_average": sum(evidence) / len(evidence), "teaching": teaching,
                   "teaching_average": sum(teaching.values()) / len(teaching)}
+    versions = {row["model"] for row in rows(calls_path) if "error" not in row}
+    if len(versions) != 1 or not all(versions):
+        raise ValueError("Missing or mixed judge response model IDs")
+    write_json(out / "judge_version.json", {"response_model": next(iter(versions))})
     write_json(out / "report.json", report)
 
 
@@ -592,7 +623,7 @@ def main():
             command.add_argument("--arms", nargs="+", choices=ARMS, default=ARMS)
         if name == "judge":
             command.add_argument("--arm", choices=ARMS, required=True)
-            command.add_argument("--model", required=True)
+            command.add_argument("--model")
             command.add_argument("--calibration", action="store_true")
             command.add_argument("--workers", choices=range(1, 9), type=int, default=4)
     args = parser.parse_args()

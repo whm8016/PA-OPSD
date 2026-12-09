@@ -4,16 +4,15 @@ import argparse
 import hashlib
 import json
 import os
-import shutil
 import subprocess
 from pathlib import Path
-from threading import Lock
 
 from scripts.experiments.diagnosis_probe import official_labels as data
 from scripts.experiments.diagnosis_probe.train_official_labels import (
     check_base_directory,
 )
 from scripts.experiments.gold_evidence_first import scale
+from scripts.experiments.longtutor_reeval.judge_provider import judge_provider, log_judge_calls
 from scripts.experiments.longtutor_reeval import run as archive
 
 BUNDLE = "4a661c28d70ee4992ac33a9173d1a6affcee3bb8a690be5c9d325295dcc1b861"
@@ -121,37 +120,11 @@ def score(bundle, generation, out):
     score_predictions(bundle, pred, out, archive.digest(generation / "generation.json"), m["ids"])
 
 
-JUDGE_PROFILES = {
-    "deepseek": ("https://api.deepseek.com", "deepseek-flash", "DEEPSEEK_API_KEY", "deepseek-eval.dpapi"),
-    "wozaixue": ("https://llm.wozaixue.com/v1", "deepseek-v4-1-flash-261017", "OPSD_EVAL_API_KEY", "wozaixue-eval.dpapi"),
-}
-JUDGE_URL, JUDGE_MODEL, JUDGE_KEY_ENV, JUDGE_KEY_FILE = JUDGE_PROFILES[
-    os.environ.get("OPSD_EVAL_PROVIDER", "deepseek")
-]
-
-
 def score_base(bundle, out):
     bundle = bundle.resolve()
     manifest = dev_inputs(bundle)
     pred = bundle / "base.jsonl"
     score_predictions(bundle, pred, out, archive.digest(pred), manifest["ids"])
-
-
-def judge_key():
-    if os.environ.get(JUDGE_KEY_ENV):
-        return os.environ[JUDGE_KEY_ENV]
-    if os.name != "nt":
-        raise RuntimeError(f"Set {JUDGE_KEY_ENV} for the local judge process")
-    script = (
-        "$ErrorActionPreference='Stop'; "
-        f"$p=Join-Path $env:LOCALAPPDATA 'OPSD/credentials/{JUDGE_KEY_FILE}'; "
-        "$s=ConvertTo-SecureString ([IO.File]::ReadAllText($p)); "
-        "[Console]::Write(([Net.NetworkCredential]::new('',$s)).Password)"
-    )
-    shell = shutil.which("pwsh") or "powershell.exe"
-    return subprocess.check_output(
-        [shell, "-NoProfile", "-NonInteractive", "-Command", script], text=True
-    ).strip()
 
 
 def score_predictions(bundle, pred, out, generation_hash, ids, *, gold_path=None):
@@ -161,12 +134,13 @@ def score_predictions(bundle, pred, out, generation_hash, ids, *, gold_path=None
         score as official_score,
     )
 
+    provider = judge_provider()
     m = dev_inputs(bundle)
     values = archive.prediction_rows(pred, ids)
     if any(archive.inference_failure(r) for r in values.values()):
         raise ValueError("Incomplete model service generation")
     grader = archive.scorer_module(bundle)
-    with archive.lock_output(out), OpenAI(base_url=JUDGE_URL, api_key=judge_key(), max_retries=0) as client:
+    with archive.lock_output(out), OpenAI(base_url=provider.url, api_key=provider.key(), max_retries=0) as client:
         metrics = out / "official.metrics.jsonl"
         settings = out / "settings.json"
         if metrics.exists() and not settings.exists():
@@ -179,8 +153,8 @@ def score_predictions(bundle, pred, out, generation_hash, ids, *, gold_path=None
                 "pred": archive.digest(pred),
                 "gold": archive.digest(gold_path or (bundle / "gold.jsonl")),
                 "bundle": BUNDLE,
-                "model": JUDGE_MODEL,
-                "base_url": JUDGE_URL,
+                "model": provider.model,
+                "base_url": provider.url,
                 "temperature": 0,
                 "scorer": m["files"]["upstream/compute_ai_tutor_eval_metrics.py"],
             },
@@ -189,9 +163,6 @@ def score_predictions(bundle, pred, out, generation_hash, ids, *, gold_path=None
             archive.recover_prediction_tail(metrics)
             archive.prediction_rows(metrics, ids, complete=False)
         # The same requested alias can resolve differently across deployments.
-        create = client.chat.completions.create
-        lock = Lock()
-
         calls_path = out / "judge_calls.jsonl"
         if calls_path.exists():
             archive.recover_prediction_tail(calls_path)
@@ -199,23 +170,15 @@ def score_predictions(bundle, pred, out, generation_hash, ids, *, gold_path=None
                 and any(values[k]["content"].strip() for k in archive.prediction_rows(metrics, ids, complete=False))):
             raise ValueError("Cached teaching grades lack their judge response log")
 
-        def metered(**kwargs):
-            response = create(**kwargs)
-            event = {
-                "response_id": response.id,
-                "model": response.model,
-                "usage": response.usage.model_dump() if response.usage else None,
-            }
-            with lock, calls_path.open("a", encoding="utf-8") as log:
-                print(json.dumps(event), file=log)
-            return response
-
-        client.chat.completions.create = metered
-        result = official_score(grader, client, pred, bundle, metrics, JUDGE_MODEL, gold_path=gold_path, count=len(ids))
+        log_judge_calls(client, calls_path)
+        result = official_score(
+            grader, client, pred, bundle, metrics, provider.model,
+            gold_path=gold_path, count=len(ids), stop_on_transport_error=False,
+        )
         archive.prediction_rows(metrics, ids)
         if result["samples"] != len(ids) or result["missing_gold"]:
             raise ValueError("Official scorer did not cover every paired development example")
-        versions = {r["model"] for r in archive.rows(calls_path)} if calls_path.exists() else set()
+        versions = {r["model"] for r in archive.rows(calls_path) if "error" not in r} if calls_path.exists() else set()
         if ((not versions and any(row["content"].strip() for row in values.values()))
                 or len(versions) > 1 or not all(versions)):
             raise ValueError("Missing or mixed judge response model IDs")

@@ -11,8 +11,9 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import httpx
-from dotenv import dotenv_values
 from openai import APIError, OpenAI
+
+from scripts.experiments.longtutor_reeval.judge_provider import historical_direct_key
 
 ROOT = Path(__file__).resolve().parents[3]
 BUNDLE = (
@@ -128,6 +129,7 @@ def main():
     parser.add_argument("arm", choices=("rag", "temporal"))
     parser.add_argument("output", type=Path)
     args = parser.parse_args()
+    api_key = historical_direct_key()
     if (
         args.output.resolve()
         != (ROOT / "outputs/pa_opsd/proposal_evidence_20261127/dk").resolve()
@@ -201,7 +203,6 @@ def main():
             if len(found) != len(set(found)) or not set(found) <= ref_ids:
                 raise ValueError("Invalid resume sample keys")
         meter = Meter(ledger)
-        api_key = dotenv_values(ROOT / ".env")["DEEPSEEK_API_KEY"]
         with OpenAI(
             base_url="https://api.deepseek.com",
             api_key=api_key,

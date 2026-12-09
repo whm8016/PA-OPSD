@@ -7,13 +7,13 @@ from pathlib import Path
 from statistics import mean
 
 import httpx
-from dotenv import dotenv_values
 from openai import APIError, OpenAI
 
 from scripts.build_pa_opsd_gold_split import question_group
 from scripts.experiments.action_distillation.analyze import DIMENSIONS, pair
 from scripts.experiments.action_distillation.judge import CacheAwareMeter
 from scripts.experiments.diagnosis_probe import baseline, run
+from scripts.experiments.longtutor_reeval.judge_provider import historical_direct_key
 from scripts.experiments.longtutor_reeval import run as official
 from scripts.experiments.training_free_memory import judge_retrieval as billing
 
@@ -24,6 +24,10 @@ PREVIOUS_SCORES = '986ed59260b76232aad2b9013980468c19c872edb11db1e471db4378a805e
 
 
 class BaselineMeter(CacheAwareMeter):
+    def __init__(self, ledger, *, cap_microyuan=BUDGET):
+        super().__init__(ledger)
+        self.cap_microyuan = cap_microyuan
+
     def request(self, request):
         data = json.loads(request.content)
         maximum = data.get('max_tokens')
@@ -33,14 +37,14 @@ class BaselineMeter(CacheAwareMeter):
             billing.stop('Unexpected judge endpoint, model or token limit')
         reserve = 2 * (len(request.content) + 512) + 8 * maximum
         with self.lock:
-            if self.spent + sum(self.pending.values()) + reserve > BUDGET:
-                billing.stop('The authorized 2-yuan ceiling would be exceeded')
+            if self.spent + sum(self.pending.values()) + reserve > self.cap_microyuan:
+                billing.stop(f'The authorized {self.cap_microyuan / 1e6:g}-yuan ceiling would be exceeded')
             key = time.time_ns()
             request.extensions['billing_id'] = key
             self.log({'type': 'reserve', 'id': key, 'microyuan': reserve})
 
 
-def paired_teaching(previous, current, inputs, manifest, ledger):
+def paired_teaching(previous, current, inputs, manifest, ledger, *, directory=RUN, candidate='weighted_sft'):
     ids = manifest['ids']
     new = official.prediction_rows(current, ids)
     old = official.prediction_rows(previous, ids)
@@ -62,31 +66,43 @@ def paired_teaching(previous, current, inputs, manifest, ledger):
             metrics[field] = {'paired_n': 0}
             continue
         left, right = ([scored[key][arm][field] for key in keys] for arm in (0, 1))
-        metrics[field] = {'paired_n': len(keys), 'ordinary_sft': mean(left), 'weighted_sft': mean(right),
+        metrics[field] = {'paired_n': len(keys), 'ordinary_sft': mean(left), candidate: mean(right),
                           **pair(left, right, [qids[key] for key in keys])}
-    official.write_rows(RUN / 'paired_by_id.jsonl', (
-        {'sample_id': key, 'qid': qids[key], 'ordinary_sft': scored[key][0], 'weighted_sft': scored[key][1]}
+    official.write_rows(directory / 'paired_by_id.jsonl', (
+        {'sample_id': key, 'qid': qids[key], 'ordinary_sft': scored[key][0], candidate: scored[key][1]}
         for key in ids
     ))
     events = billing.rows(ledger) if ledger.exists() else []
     meter = CacheAwareMeter(ledger)
     usage = Counter(e['model'] for e in events if e['type'] == 'settle')
     report = {'rows': len(ids), 'upstream_commit': manifest['upstream_commit'], 'metrics': metrics,
-              'previous_scoring_sha256': run.digest(previous), 'weighted_scoring_sha256': run.digest(current),
+              'previous_scoring_sha256': run.digest(previous),
+              ('weighted_scoring_sha256' if candidate == 'weighted_sft' else 'candidate_scoring_sha256'): run.digest(current),
               'estimated_yuan': sum(e.get('estimate_microyuan', 0) for e in events) / 1e6,
               'upper_yuan': (meter.spent + sum(meter.pending.values())) / 1e6,
               'model_response_versions': dict(usage), 'unknown_calls': len(meter.pending)}
-    run.write_json(RUN / 'summary.json', report)
+    run.write_json(directory / 'summary.json', report)
     return report
 
 
-def main():
+def main(evidence_arm=None):
     bundle = baseline.OLD_OFFICIAL / 'bundle'
     manifest = official.verify_bundle(bundle)
-    paths = {'pred': ARCHIVE / 'results/official_140.jsonl', 'gold': bundle / 'gold.jsonl',
+    archive, directory, candidate = ARCHIVE, RUN, 'weighted_sft'
+    prediction = archive / 'results/official_140.jsonl'
+    if evidence_arm is not None:
+        if evidence_arm not in ('current', 'history'):
+            raise ValueError('Unregistered evidence arm')
+        archive = baseline.ROOT / 'outputs/pa_opsd/strong_baseline_20261129/autodl_49862'
+        directory = archive / 'official_dk' / evidence_arm
+        candidate = evidence_arm
+        prediction = archive / 'generation' / f'{evidence_arm}_140.jsonl'
+    paths = {'pred': prediction, 'gold': bundle / 'gold.jsonl',
              'scorer': bundle / 'upstream/compute_ai_tutor_eval_metrics.py',
              'helper': bundle / 'upstream/openai_helper.py'}
-    receipt = run.read_json(ARCHIVE / 'backup_receipt.json')
+    receipt = run.read_json(archive / 'backup_receipt.json')
+    if evidence_arm:
+        receipt = receipt['arms'][evidence_arm]
     binding = {name: run.digest(path) for name, path in paths.items()}
     if (binding['pred'] != receipt['official_predictions_sha256'] or receipt['driver_exit'] != 0
             or receipt['official_rows'] != len(manifest['ids']) or len(manifest['ids']) != 140
@@ -110,8 +126,8 @@ def main():
     binding.update({'model': billing.MODEL, 'temperature': 0, 'thinking': 'provider_default',
                     'workers': 4, 'wire_token_cap_key': 'max_tokens', 'previous_scores': PREVIOUS_SCORES,
                     'cap_microyuan': BUDGET})
-    metrics, ledger, marker = (RUN / name for name in ('weighted_sft.metrics.jsonl', 'usage.jsonl', 'binding.json'))
-    with official.lock_output(RUN):
+    metrics, ledger, marker = (directory / name for name in (f'{candidate}.metrics.jsonl', 'usage.jsonl', 'binding.json'))
+    with official.lock_output(directory):
         if marker.exists():
             if run.read_json(marker) != binding or not ledger.exists():
                 raise ValueError('Mismatched binding or missing usage ledger')
@@ -129,7 +145,7 @@ def main():
         meter = BaselineMeter(ledger)
         if len(completed) != len(manifest['ids']):
             with OpenAI(
-                base_url='https://api.deepseek.com', api_key=dotenv_values(baseline.ROOT / '.env')['DEEPSEEK_API_KEY'],
+                base_url='https://api.deepseek.com', api_key=historical_direct_key(),
                 max_retries=0, http_client=httpx.Client(timeout=90, event_hooks={
                     'request': [meter.request], 'response': [meter.response],
                 }),
@@ -155,8 +171,12 @@ def main():
                 openai_helper._get_openai_client = lambda *args: client
                 grader.main(['--pred', str(paths['pred']), '--gold', str(paths['gold']), '--model', billing.MODEL,
                              '--temperature', '0', '--limit', '140', '--workers', '4', '--out', str(metrics)])
-        print(json.dumps(paired_teaching(previous, metrics, inputs, manifest, ledger), ensure_ascii=False))
+        print(json.dumps(paired_teaching(previous, metrics, inputs, manifest, ledger, directory=directory,
+                                        candidate=candidate), ensure_ascii=False))
 
 
 if __name__ == '__main__':
-    main()
+    import argparse
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--evidence-arm', choices=('current', 'history'))
+    main(parser.parse_args().evidence_arm)

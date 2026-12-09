@@ -204,6 +204,26 @@ def losses(s, t, seq, decisions, content):
     return act, token, anchor
 
 
+def teacher_draft_ids(bundle, cfg, rows):
+    path = bundle / "assignment.json"
+    if core.sha(path) != cfg["sha256"]["assignment"]:
+        raise ValueError("Changed rollout assignment")
+    plan = json.loads(path.read_text(encoding="utf-8"))
+    panel = plan["rows"]
+    if ([item["id"] for item in panel] != cfg["train_ids"]
+            or plan["seed"] != cfg["seed"] or plan["material"] != "records"):
+        raise ValueError("Rollout assignment differs from the training protocol")
+    counts = {(label, role): 0 for label in core.LABELS for role in ("student", "teacher")}
+    for item in panel:
+        group = (rows[item["id"]]["gold"], item["draft_by"])
+        if group not in counts or item["gold"] != group[0]:
+            raise ValueError("Invalid rollout assignment label or role")
+        counts[group] += 1
+    if set(counts.values()) != {9} or len({r["id"] for r in panel}) != 72:
+        raise ValueError("Expected nine distinct cases per label and role")
+    return {item["id"] for item in panel if item["draft_by"] == "teacher"}
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     for name in ("bundle", "model", "out"):
@@ -215,6 +235,7 @@ def main():
         "--arm",
         choices=[
             "pa",
+            "pa_mixed",
             "pa_gold_diag",
             "pa_gold_soft_diag",
             "action_kl",
@@ -241,8 +262,10 @@ def main():
     )
     p.add_argument("--limit", type=int, default=72)
     a = p.parse_args()
-    if a.material and a.arm not in ("pa", "pa_gold_diag", "pa_gold_soft_diag"):
+    if a.material and a.arm not in ("pa", "pa_mixed", "pa_gold_diag", "pa_gold_soft_diag"):
         p.error("--material requires a joint PA objective")
+    if a.arm == "pa_mixed" and (not a.start_from_base or a.material != "records"):
+        p.error("pa_mixed requires --start-from-base --material records")
     if a.start_from_base and not a.material:
         p.error("--start-from-base requires a history comparison --material")
     from peft import LoraConfig, PeftModel, get_peft_model
@@ -266,6 +289,7 @@ def main():
         raise ValueError("Wrong starting adapter")
     rows = {r["id"]: r for r in core.read(a.bundle / "train.jsonl")}
     keys = cfg["train_ids"][: a.count]
+    teacher_drafts = teacher_draft_ids(a.bundle, cfg, rows) if a.arm == "pa_mixed" else set()
     team_file = None
     team = {}
     comparison = {}
@@ -376,14 +400,13 @@ def main():
                     raise ValueError("Teacher material would be truncated")
             teacher = teacher_ids(tok, row, z, a.arm == "neutral")
             parsed = parse_team(team[key]["verifier"]) if text_sft else None
-            rollout_context = (
-                fixed_teacher_forward(model) if text_sft else nullcontext()
-            )
+            drafted_by_teacher = text_sft or key in teacher_drafts
+            rollout_context = teacher_forward(model) if drafted_by_teacher else nullcontext()
             with rollout_context:
                 seq, decs, off = dialogue(
                     model,
                     tok,
-                    teacher if text_sft else public,
+                    teacher if drafted_by_teacher else public,
                     row,
                     a.limit,
                     parsed,
@@ -448,7 +471,7 @@ def main():
                 first_move=tok.decode(seq[off:], skip_special_tokens=True),
                 capped=len(seq) - off == a.limit and seq[-1] != tok.eos_token_id,
                 source=("team_text" if parsed else "fixed_teacher_rollout")
-                if text_sft
+                if drafted_by_teacher
                 else "on_policy_sample",
                 donor=donors[key] if a.arm == "wrong" else None,
                 **details,
@@ -467,6 +490,10 @@ def main():
                 "teacher_mode": a.teacher_mode,
                 "material": a.material,
                 "materials_sha256": material_hash,
+                **({"assignment_sha256": cfg["sha256"]["assignment"],
+                    "teacher_drafts": len(teacher_drafts.intersection(keys)),
+                    "student_drafts": len(keys) - len(teacher_drafts.intersection(keys))}
+                   if a.arm == "pa_mixed" else {}),
                 **({"soft_targets_sha256": cfg["sha256"]["soft_targets"], "soft_kl_weight": 1.0} if soft else {}),
                 "student_start": "base" if a.start_from_base else "gold_sft",
                 "teacher_policy": "base" if a.start_from_base else "gold_sft",
@@ -489,4 +516,14 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    import sys
+    if sys.argv[1:2] == ["diagnosis-privilege"]:
+        from scripts.experiments.opd_evolver.diagnosis_privilege import (
+            main as privilege_main,
+        )
+        privilege_main(sys.argv[2:])
+    elif sys.argv[1:2] == ["slow-diagnosis"]:
+        from scripts.experiments.opd_evolver.slow_cycle import main as slow_main
+        slow_main(sys.argv[2:])
+    else:
+        main()

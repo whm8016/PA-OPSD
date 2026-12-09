@@ -1,12 +1,16 @@
 import json
+import os
 import tempfile
 import unittest
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 from scripts.experiments.diagnosis_probe import eval_official_labels as evaluation
+from scripts.experiments.diagnosis_probe import fixed_official_prefix as fixed
 from scripts.experiments.diagnosis_probe import official_labels as data
+from scripts.experiments.diagnosis_probe import summarize_official_labels as summary
 from scripts.experiments.diagnosis_probe import train_official_labels as train
+from scripts.experiments.longtutor_reeval import judge_provider
 
 
 class CharacterTokenizer:
@@ -26,6 +30,72 @@ class CharacterTokenizer:
 
 
 class ProtocolTests(unittest.TestCase):
+    def test_judge_defaults_to_bupt_and_ignores_personal_keys(self):
+        with patch.dict(os.environ, {"DEEPSEEK_API_KEY": "old", "OPENAI_API_KEY": "old"}, clear=True):
+            provider = judge_provider.judge_provider()
+            self.assertEqual(provider.url, "https://myai.bupt.edu.cn/llm-gw/v1")
+            self.assertEqual(provider.model, "deepseek-v4-flash")
+            with self.assertRaisesRegex(RuntimeError, "BUPT_API_KEY"):
+                provider.key()
+            with self.assertRaises(RuntimeError):
+                judge_provider.historical_direct_key()
+            with patch.dict(os.environ, {"BUPT_API_KEY": "new"}):
+                self.assertEqual(provider.key(), "new")
+            with patch.dict(os.environ, {"OPSD_EVAL_PROVIDER": "deepseek"}):
+                with self.assertRaises(ValueError):
+                    judge_provider.judge_provider()
+                with self.assertRaises(RuntimeError):
+                    judge_provider.historical_direct_key()
+
+    def test_judge_call_log_counts_failed_attempts_without_error_details(self):
+        client = Mock()
+        response = Mock(id="request-id", model="deepseek-v4-flash")
+        response.usage.model_dump.return_value = {"total_tokens": 10}
+        client.chat.completions.create.side_effect = [TimeoutError("private detail"), response]
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "judge_calls.jsonl"
+            judge_provider.log_judge_calls(client, path)
+            with self.assertRaises(TimeoutError):
+                client.chat.completions.create()
+            self.assertIs(client.chat.completions.create(), response)
+            self.assertEqual(
+                list(data.archive.rows(path)),
+                [
+                    {"error": "TimeoutError"},
+                    {"response_id": "request-id", "model": "deepseek-v4-flash", "usage": {"total_tokens": 10}},
+                ],
+            )
+
+    def test_balancing_and_train_prefix_boundaries(self):
+        labels = list(data.archive.LABELS)
+        rows = [{"gold": label, "input_ids": [17, 20, i, 9], "label_start": 2, "sample_id": str(j)}
+                for j, i in enumerate([0, 0, 0, 1, 2, 3]) for label in [labels[i]]]
+        weights = train.balanced_weights(rows)
+        for label in labels:
+            self.assertAlmostEqual(sum(weights[r["gold"]] for r in rows if r["gold"] == label), 1.5)
+        with self.assertRaises(ValueError):
+            train.balanced_weights(rows[:3])
+        audit = [{"sample_id": r["sample_id"], "blank_failure_prefix": False} for r in rows]
+        with patch.object(fixed, "load_inputs", return_value=rows), patch.object(data.archive, "rows", return_value=audit):
+            cases, gold = fixed.train_cases(Path("."), smoke=True)
+        self.assertEqual(len(cases), 4)
+        for key, prefix, candidates, _ in cases:
+            self.assertEqual(prefix, [17, 20])
+            self.assertEqual(candidates, {label: [i, 9] for i, label in enumerate(labels)})
+            self.assertIn(gold[key], labels)
+
+    def test_weighted_comparison_pins_predictions_and_applied_coefficients(self):
+        counts = dict(zip(("Procedural Error", "Recall Failure", "Conceptual Gap", "Transfer Deficit"),
+                          (213, 88, 76, 43), strict=True))
+        weights = train.balanced_weights([{"gold": k} for k, n in counts.items() for _ in range(n)])
+        config = {"class_counts_full_train": counts, "class_weights": weights}
+        summary.check_weighted_comparison(config, summary.ORIGINAL_PREDICTION)
+        with self.assertRaisesRegex(ValueError, "archived"):
+            summary.check_weighted_comparison(config, "regenerated")
+        config["class_weights"]["Conceptual Gap"] = 1
+        with self.assertRaisesRegex(ValueError, "per-class"):
+            summary.check_weighted_comparison(config, summary.ORIGINAL_PREDICTION)
+
     def test_allocator_default_and_torch27_override(self):
         old, new = "PYTORCH_CUDA_ALLOC_CONF", "PYTORCH_ALLOC_CONF"
         default = "expandable_segments:True,garbage_collection_threshold:0.8"
@@ -127,6 +197,24 @@ class ProtocolTests(unittest.TestCase):
 
 
 class GradientTests(unittest.TestCase):
+    def test_fit_applies_weights_before_accumulation(self):
+        import torch
+
+        model = torch.nn.Linear(1, 1, bias=False)
+        model.weight.data.fill_(1)
+        labels = list(data.archive.LABELS)
+        rows = [{"sample_id": str(i), "gold": label, "factor": i + 1} for i, label in enumerate(labels)]
+        weights = dict(zip(labels, (0.5, 2., 1., 1.5), strict=True))
+        expected = sum(weights[r["gold"]] * r["factor"] for r in rows) / train.ACCUM
+        with tempfile.TemporaryDirectory() as temp, patch.object(
+            train, "label_loss", side_effect=lambda m, r, *_: m.weight.sum() * r["factor"]
+        ):
+            train.fit(model, rows, torch.device("cpu"), Path(temp), offload=False, weights=weights)
+            step, = data.archive.rows(Path(temp) / "steps.jsonl")
+        self.assertAlmostEqual(step["grad_norm_before_clip"], expected)
+        self.assertAlmostEqual(step["mean_objective"], expected)
+        self.assertAlmostEqual(step["mean_loss"], 2.5)
+
     def test_sparse_loss_and_gradients_match_full_causal_reference(self):
         import torch
         from transformers import Qwen2Config, Qwen2ForCausalLM

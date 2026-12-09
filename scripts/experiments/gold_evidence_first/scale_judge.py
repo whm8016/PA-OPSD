@@ -9,7 +9,6 @@ from pathlib import Path
 from statistics import mean
 
 import httpx
-from dotenv import dotenv_values
 from openai import APIError, OpenAI
 
 from scripts.build_pa_opsd_gold_split import question_group
@@ -21,6 +20,7 @@ from scripts.experiments.diagnosis_probe import (
 )
 from scripts.experiments.gold_evidence_first import repartition
 from scripts.experiments.gold_evidence_first.scale import ARMS, ROOT, UPSTREAM, digest
+from scripts.experiments.longtutor_reeval.judge_provider import historical_direct_key
 from scripts.experiments.longtutor_reeval import run as official
 from scripts.experiments.training_free_memory import judge_retrieval as billing
 
@@ -91,7 +91,7 @@ def diagnosis_summary(folder, gold_path, grader, ids, predictions, clusters):
     })
 
 
-def score(grader, client, pred, bundle, metrics, model, *, gold_path=None, count=140):
+def score(grader, client, pred, bundle, metrics, model, *, gold_path=None, count=140, stop_on_transport_error=True):
     import openai_helper
 
     if Path(openai_helper.__file__).parent != bundle / "upstream":
@@ -101,6 +101,8 @@ def score(grader, client, pred, bundle, metrics, model, *, gold_path=None, count
 
     def call(**kwargs):
         kwargs["max_tokens"] = kwargs.pop("max_completion_tokens")
+        if not stop_on_transport_error:
+            return create(**kwargs)
         try:
             result = create(**kwargs)
         except (APIError, httpx.HTTPError) as error:
@@ -180,6 +182,7 @@ def main():
     parser.add_argument("--offline-only", action="store_true")
     parser.add_argument("--repartition", action="store_true", help="Use the approved 800/200 Gold split.")
     args = parser.parse_args()
+    api_key = None if args.offline_only else historical_direct_key()
     run, arms, count, cap, scope = RUN, tuple(ARMS), 140, CAP, "frozen development 140"
     if args.repartition:
         run, arms, count, cap, scope = (
@@ -242,7 +245,7 @@ def main():
                 if path.stat().st_size and not ledger.stat().st_size:
                     raise ValueError("Recorded grades without usage ledger")
             with OpenAI(
-                base_url="https://api.deepseek.com", api_key=dotenv_values(ROOT / ".env")["DEEPSEEK_API_KEY"],
+                base_url="https://api.deepseek.com", api_key=api_key,
                 max_retries=0, http_client=httpx.Client(timeout=90, event_hooks={
                     "request": [meter.request], "response": [meter.response],
                 }),

@@ -10,9 +10,12 @@ from pathlib import Path
 
 from scripts.experiments.diagnosis_probe import eval_official_labels as evaluation
 from scripts.experiments.diagnosis_probe import official_labels as data
+from scripts.experiments.diagnosis_probe import offline
 from scripts.experiments.diagnosis_probe import run as probe
 from scripts.experiments.diagnosis_probe.train_official_labels import (
     check_base_directory,
+    load_inputs,
+    smoke_rows,
 )
 from scripts.run_pa_opsd_gold import verify_base
 
@@ -61,6 +64,25 @@ def cases(bundle, tokenizer_dir):
         yield key, prefix, candidates, blank
 
 
+def train_cases(inputs, smoke=False):
+    rows = load_inputs(inputs)
+    audit = list(archive.rows(inputs / "audit.jsonl"))
+    # Frozen suffixes were checked against the exact English strings at preparation.
+    candidates = {}
+    for row in rows:
+        suffix = row["input_ids"][row["label_start"]:]
+        if candidates.setdefault(row["gold"], suffix) != suffix:
+            raise ValueError("Inconsistent English label tokenization")
+    if set(candidates) != set(archive.LABELS):
+        raise ValueError("Incomplete diagnosis candidates")
+    candidates = {label: candidates[label] for label in archive.LABELS}
+    blanks = {r["sample_id"]: r["blank_failure_prefix"] for r in audit}
+    selected = smoke_rows(rows) if smoke else rows
+    examples = [(r["sample_id"], r["input_ids"][:r["label_start"]], candidates, blanks[r["sample_id"]])
+                for r in selected]
+    return examples, {r["sample_id"]: r["gold"] for r in selected}
+
+
 def chunked_mlp_forward(forward, chunk_size, hidden_states):
     """Qwen2's feed-forward layer acts independently on each sequence position."""
     import torch
@@ -70,7 +92,7 @@ def chunked_mlp_forward(forward, chunk_size, hidden_states):
     return torch.cat([forward(chunk) for chunk in hidden_states.split(chunk_size, dim=1)], dim=1)
 
 
-def score(bundle, model_dir, train_run, out, mlp_chunk_tokens=0):
+def score(bundle, model_dir, train_run, out, mlp_chunk_tokens=0, train_inputs=None, smoke=False):
     import torch
     from peft import PeftModel
     from transformers import AutoModelForCausalLM
@@ -89,7 +111,22 @@ def score(bundle, model_dir, train_run, out, mlp_chunk_tokens=0):
         raise ValueError("Expected the completed full diagnosis training run")
     for name, digest in receipt["files"].items():
         data.checked(train_run / name, digest)
-    examples = list(cases(bundle, model_dir))
+    if smoke and train_inputs is None:
+        raise ValueError("Training inputs required for training-score smoke")
+    check_base_directory(model_dir)
+    manifest = evaluation.dev_inputs(bundle)
+    gold = None
+    if train_inputs is None:
+        examples = list(cases(bundle, model_dir))
+        source = archive.digest(bundle / "base.jsonl")
+    else:
+        source = archive.digest(train_inputs / "manifest.json")
+        if config["inputs"] != source:
+            raise ValueError("Training inputs differ from the checkpoint receipt")
+        examples, gold = train_cases(train_inputs, smoke)
+        if set(gold).intersection(manifest["ids"]):
+            raise ValueError("Development ID in training score")
+
     pin_path = bundle / "base_model.json"
     verify_base(model_dir, pin_path)
     pin = archive.read_json(pin_path)
@@ -119,7 +156,10 @@ def score(bundle, model_dir, train_run, out, mlp_chunk_tokens=0):
             "adapter": receipt["files"]["adapter/adapter_model.safetensors"],
             "code": archive.digest(Path(__file__)),
             "candidate_code": archive.digest(Path(probe.__file__)),
-            "prefix_source": archive.digest(bundle / "base.jsonl"),
+            "prefix_source": source,
+            "split": "train" if train_inputs else "development",
+            "smoke": smoke,
+            "cases": len(examples),
             "score": "sum of token log probabilities for complete diagnosis value",
             "dtype": "bfloat16",
             "mlp_chunk_tokens": mlp_chunk_tokens,
@@ -144,6 +184,7 @@ def score(bundle, model_dir, train_run, out, mlp_chunk_tokens=0):
                 json.dumps(
                     {
                         "_key": key,
+                        **({"gold": gold[key]} if gold is not None else {}),
                         "prefix_tokens": len(prefix),
                         "blank_prefix": blank,
                         "base_scores": original,
@@ -156,7 +197,16 @@ def score(bundle, model_dir, train_run, out, mlp_chunk_tokens=0):
                 file=log,
                 flush=True,
             )
-    archive.prediction_rows(out / "fixed_prefix.jsonl", [case[0] for case in examples])
+    ids = [case[0] for case in examples]
+    rows = archive.prediction_rows(out / "fixed_prefix.jsonl", ids)
+    if gold is not None:
+        reports = {}
+        for arm in ("base", "trained"):
+            report = offline.summary([gold[k] for k in ids], [rows[k][arm] for k in ids])
+            for values in report["classes"].values():
+                values["recall"] = values["correct"] / values["support"]
+            reports[arm] = report
+        archive.write_json(out / "train_summary.json", reports)
 
 
 if __name__ == "__main__":
@@ -166,13 +216,17 @@ if __name__ == "__main__":
     parser.add_argument("--train-run", type=Path)
     parser.add_argument("--out", type=Path)
     parser.add_argument("--mlp-chunk-tokens", type=int, default=0)
+    parser.add_argument("--train-inputs", type=Path, help="Score the frozen training cohort")
+    parser.add_argument("--smoke", action="store_true", help="Longest training prefix per gold class")
     args = parser.parse_args()
     if os.getenv("PYTHONHASHSEED") != "0":
         parser.error("Set PYTHONHASHSEED=0 for the official prompt")
     bundle, model_dir = args.bundle.resolve(), args.model_dir.resolve()
     if args.train_run and args.out:
-        score(bundle, model_dir, args.train_run.resolve(), args.out, args.mlp_chunk_tokens)
+        score(bundle, model_dir, args.train_run.resolve(), args.out, args.mlp_chunk_tokens, args.train_inputs, args.smoke)
     elif not args.train_run and not args.out:
+        if args.train_inputs or args.smoke:
+            parser.error("Training scoring requires --train-run and --out")
         checks = list(cases(bundle, model_dir))
         print(
             json.dumps(

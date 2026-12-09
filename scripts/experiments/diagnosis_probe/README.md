@@ -110,3 +110,29 @@ smoke 每类选最长的一道，做一次真实更新。正式 420 题重新从
 固定前缀排查将基座生成的三个记忆回答重排成训练所用的 JSON 前缀。对同一题，两组使用逐词元相同的前缀和同一套四个完整英文候选。用同一 Transformers BF16 实例开关 LoRA，记录每个候选的 token 对数概率之和，取总分最高的一项。保存逐题四类分数、选中的标签和空前缀标志。这个排查采用四选一，正式评测由 vLLM 自由生成完整回复。两种模式用各自的同权重基座作对照，若差异只出现在自由生成，需要结合生成日志区分前缀、格式和推理实现的影响。去掉 `--train-run` 和 `--out` 可在本地用固定分词器检查全部 140 题，无需 GPU。
 
 仓库提供实现和入口。复跑需要原实验的冻结划分、预测、基座权重及评测包。固定前缀的分块评测复用完整注意力上下文。真实 7B 的 89 道重叠题中，BF16 分块前后基座有 6 道、训练模型有 1 道改变首选标签，因此两组统一使用同一分块设置。
+
+## 金标教师 OPSD、断点续训与官方评测
+
+本轮在旧 SFT 的同一 420 题划分上训练 Qwen2.5-7B-Instruct。学生按官方提示读取 199 条历史并生成记忆回答与英文诊断。固定教师关闭学生 LoRA，在同一前缀额外读取该训练样本的 LongTutor `diagnosis`。只在学生实际生成的诊断值 token 上计算全词表 KL(T‖S)，题内先平均，再除以本批尝试的题数。未生成诊断的题保留在分母。教师前向筛查与学生官方评测是两个独立实验。
+
+需要自行提供基座、冻结的训练及开发 bundle，以及固定版本的 LongTutor 官方脚本。训练包来自本目录的 `official_labels.py`，包含 `train.jsonl`、`audit.jsonl`、`manifest.json`；另需 `verified_base` 核验的 `base_verification.json`。部署时加载同一基座。开发协议固定在 ba40af3b9e976f5960c42a15a645c0e9c3a7d718。以下命令从仓库根目录执行，路径用本机实际文件替换。正式训练命令与恢复命令按情况选其一，输出目录必须是新目录。
+
+```bash
+python -m scripts.experiments.diagnosis_probe.official_opsd_smoke --formal --model "$MODEL" --bundle "$TRAIN_BUNDLE" --out train
+python -m scripts.experiments.diagnosis_probe.official_opsd_smoke --formal --model "$MODEL" --bundle "$TRAIN_BUNDLE" --resume interrupted/checkpoint.pt --out resumed
+```
+
+种子 42，每批 4 题，一轮 105 批。每批保存适配器、AdamW、CPU/CUDA 随机状态、顺序和回执至最近断点。北邮运行包使用的模块名是 `official_opsd_speed.py`，其文件内容与此处发布的 `official_opsd_smoke.py` 一致。四题工程短批使用单独的 `panel.jsonl` 输入并省略 `--formal`。
+
+最终开发评测用 Linux 导出完成后的断点，再在 vLLM 评测环境中生成。导出目录与断点位于同一文件系统，以硬链接保留对应断点。示例假设最终训练目录为 `train`；若从断点恢复，将两处训练路径换成最终运行的目录。生成前核对 420 题顺序、105 批回执、权重 SHA-256 和适配器逐张量相等。评分可在另一台机器上运行，使用同一开发 bundle、导出的快照回执与生成目录。
+
+```bash
+bash scripts/experiments/diagnosis_probe/export_opsd_snapshot.sh train snapshot_420
+PYTHONHASHSEED=0 python -m scripts.experiments.diagnosis_probe.generate_opsd_snapshot --bundle "$DEV_BUNDLE" --model "$MODEL" --snapshot snapshot_420 --order train/order.json --output dev420
+python -m scripts.experiments.diagnosis_probe.score_opsd_snapshot --bundle "$DEV_BUNDLE" --dev dev420 --snapshot-receipt snapshot_420/receipt.json --result scored420
+python -m scripts.experiments.diagnosis_probe.eval_official_labels score-base --bundle "$DEV_BUNDLE" --out scored_base
+```
+
+前两条评测命令对应最终 420 题权重。主对照为裸基座在同一 140 题上的官方预测，旧 SFT 另列。评分使用 `deepseek-v4-flash`，运行端设置自己的 `BUPT_API_KEY`。模型权重、训练样本、冻结开发包和访问凭据由运行者单独提供。
+
+教师零更新对照见 [privilege_method_probe.py](../opd_evolver/privilege_method_probe.py)。用 `python -m scripts.experiments.opd_evolver.privilege_method_probe --help` 查看准备和前向命令；准备步骤会校验归档训练样本及既有前缀。该探针比较公开输入、诊断金标、金标加引证历史及金标加匹配对照历史。

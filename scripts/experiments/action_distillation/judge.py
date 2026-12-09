@@ -5,10 +5,10 @@ import json
 import sys
 
 import httpx
-from dotenv import dotenv_values
 from openai import APIError, OpenAI
 
 from scripts.experiments.action_distillation.official import ARMS, HASHES, PIN
+from scripts.experiments.longtutor_reeval.judge_provider import historical_direct_key
 from scripts.experiments.longtutor_reeval.run import (
     lock_output,
     recover_prediction_tail,
@@ -64,6 +64,7 @@ def main():
     arm = args.arm
     if args.complete_teacher_sft and not (args.scale and arm == "v3_teacher_sft"):
         p.error("The additional allowance applies only to the 373-case teacher SFT")
+    api_key = historical_direct_key()
     root = billing.ROOT / "outputs/pa_opsd/v3_full_20261127_run1"
     output = root / "scale" if args.scale else root
     folder = output / "official"
@@ -180,7 +181,7 @@ def main():
         meter = CacheAwareMeter(ledger)
         with OpenAI(
             base_url="https://api.deepseek.com",
-            api_key=dotenv_values(billing.ROOT / ".env")["DEEPSEEK_API_KEY"],
+            api_key=api_key,
             max_retries=0,
             http_client=httpx.Client(
                 timeout=90,
