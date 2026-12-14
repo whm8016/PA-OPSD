@@ -191,6 +191,48 @@ def main() -> None:
         )
     )
 
+    # MathDial (EMNLP 2023 Findings) — human teacher × LLM-student tutoring dialogues
+    jobs.append(
+        (
+            "mathdial/hf",
+            lambda: hf_snapshot("eth-nlped/mathdial", DATA / "mathdial" / "hf"),
+        )
+    )
+
+    # SocraTeach (SocraticLM, NeurIPS 2024) — HF mirrors of official GitHub JSON
+    jobs.append(
+        (
+            "socrateach/multi",
+            lambda: hf_snapshot("ulises-c/SocraTeach_Multi", DATA / "socrateach" / "multi"),
+        )
+    )
+    jobs.append(
+        (
+            "socrateach/single",
+            lambda: hf_snapshot("ulises-c/SocraTeach_Single", DATA / "socrateach" / "single"),
+        )
+    )
+
+    # LongMemEval (ICLR 2025) — evaluation code + cleaned benchmark JSON
+    jobs.append(
+        (
+            "longmemeval/repo",
+            lambda: shallow_clone(
+                "https://github.com/xiaowu0162/LongMemEval.git",
+                DATA / "longmemeval" / "repo",
+            ),
+        )
+    )
+    jobs.append(
+        (
+            "longmemeval/hf_cleaned",
+            lambda: hf_snapshot(
+                "xiaowu0162/longmemeval-cleaned",
+                DATA / "longmemeval" / "hf_cleaned",
+            ),
+        )
+    )
+
     jobs.append(
         (
             "mmtutorbench/repo",

@@ -10,11 +10,39 @@ from scripts.experiments.gold_evidence_first.data import (
     reorder_target,
 )
 from scripts.experiments.gold_evidence_first.metrics import paired
+from scripts.experiments.gold_evidence_first.repartition import promote_groups
+from scripts.experiments.gold_evidence_first.resume_repartition import resumable_lines
 from scripts.experiments.gold_evidence_first.run import check_teacher_report
 from scripts.experiments.gold_evidence_first.teacher_context import compact_history
 
 
 class GoldEvidenceFirstTests(unittest.TestCase):
+    def test_repartition_selects_exact_count_without_splitting_connected_cases(self):
+        records = [
+            {"sample_id": key, "uid": uid, "qid": qid, "stem_hash": None, "history_hash": None}
+            for key, uid, qid in (
+                ("a", "one", "10"), ("b", "one", "11"), ("c", "two", "11"),
+                ("d", "three", "12"), ("e", "three", "13"), ("f", "four", "14"),
+            )
+        ]
+        self.assertEqual(promote_groups(records, 4), {"a", "b", "c", "f"})
+        with self.assertRaises(ValueError):
+            promote_groups(records[:-1], 1)
+
+    def test_inference_resume_retains_official_outputs_and_retries_transport_errors(self):
+        kept = [
+            b'{"_key":"a","diagnosis":"Recall Failure","reason":"complete"}\n',
+            b'{"_key":"b","diagnosis":"","reason":"ERROR: RuntimeError: invalid_output_after_retries:"}\n',
+        ]
+        infrastructure = b'{"_key":"c","diagnosis":"","reason":"ERROR: timeout"}\n'
+        with tempfile.TemporaryDirectory() as directory:
+            prediction = Path(directory) / "partial.jsonl"
+            prediction.write_bytes(kept[0] + infrastructure + kept[1] + b'{"_key":"d"')
+            self.assertEqual(resumable_lines(prediction, ["a", "b", "c", "d"]), b"".join(kept))
+            prediction.write_bytes(kept[0] + kept[0])
+            with self.assertRaisesRegex(ValueError, "duplicate"):
+                resumable_lines(prediction, ["a", "b"])
+
     def test_serialized_target_starts_with_memory_and_preserves_values(self):
         target = {"diagnosis": "Procedural Error", "reason": "reason", "strategy": "strategy",
                   "content": "feedback", "memory": [{"id": "Q1", "answer": "answer"}]}

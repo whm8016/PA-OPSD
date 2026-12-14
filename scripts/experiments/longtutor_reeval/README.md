@@ -69,11 +69,11 @@ python run.py score --bundle . --predictions predictions --output diagnosis_roug
 
 ## 裁判校准和评分
 
-配置候选裁判的 `OPENAI_BASE_URL` 和 `OPENAI_API_KEY` 环境变量后，运行小样本校准。选定裁判后，四组使用相同的裁判模型及提示词。诊断维持本地标签计分，裁判用于证据的语义等价和教学四项。
+此处的 `judge` 命令用于本地校准和排查，默认使用北邮 DeepSeek V4 Flash。Windows 使用已保存的北邮凭据，其他系统设置 `BUPT_API_KEY`。诊断维持本地标签计分，裁判用于证据的语义等价和教学四项。正式语义评分走[原始 LongTutor 评分脚本的接入入口](../diagnosis_probe/README.md#官方长历史下只训练诊断标签)，北邮复评使用新目录和全部对照组。[项目裁判配置](../../../AGENTS.md#正式评测)
 
 ```bash
-python run.py judge --bundle . --arm base --calibration --model JUDGE_MODEL --output judge_calibration
-python run.py judge --bundle . --predictions predictions --arm sft_cont --model JUDGE_MODEL --output judge_sft_cont
+python run.py judge --bundle . --arm base --calibration --output judge_calibration_bupt
+python run.py judge --bundle . --predictions predictions --arm sft_cont --output judge_sft_cont_bupt
 ```
 
 校准输出包含三类证据判定的一致率和双向分歧计数，以及教学四项绝对误差和评分偏差。已有 Gemini 评分记录缺少逐问请求状态，校准沿用保留下来的完整评分行。每次写入已成功的评分，裁判失败会暂停后续批次并保留进度。使用同一输出目录和设置重新运行可续评。裁判命令会请求外部 API，GPU 推理和离线计分可独立运行。

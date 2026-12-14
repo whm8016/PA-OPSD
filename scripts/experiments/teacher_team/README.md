@@ -1,5 +1,47 @@
 # 教师团队与单教师对照
 
+## 顺序与独立取证
+
+固定 Qwen2.5-7B-Instruct BF16。S 的乙可以读甲的结构化草稿，I 的两次取证在各自的上下文并行。I₀ 重放 I 的同一对草稿并省略裁决输入中的程序核查。题号、时间和正误在公开历史位置上逐项核验。若两份草稿均无法解析，用原始官方请求生成最终回答。逐次记录调用、上下文预算、用量、原文和失败。训练池冒烟通过官方回放校验后，才对该运行签发回执。相同模式续跑必须复用同一目录和指纹。
+
+沿用下节的 DEV、RUN 和服务启动命令。在同一个新 RUN 目录执行：
+
+```bash
+export PYTHONHASHSEED=0
+for mode in sequential independent; do
+  python -m scripts.experiments.teacher_team.official_team --bundle "$DEV" --out "$RUN/$mode" --mode "$mode" --smoke || exit 1
+done
+python -m scripts.experiments.teacher_team.official_team --bundle "$DEV" --out "$RUN/replay" --mode replay --replay-from "$RUN/independent" --smoke
+python -m scripts.experiments.teacher_team.compare_evidence --bundle "$DEV" --sequential "$RUN/sequential" --independent "$RUN/independent" --replay "$RUN/replay" --diagnosis-only --out "$RUN/diagnosis"
+```
+
+本地离线入口按实际分母输出 `comparison.json`、`paired.jsonl`、`mechanism.jsonl` 与 `blind_review.jsonl`，不消耗裁判 token。只统计最终回合的证据，每次调用的耗时与用量均入账。I₀ 的实际新增调用和 I 的造稿成本分列。完整官方评分需使用各组同版的裁判回执，将 `--diagnosis-only` 换成 `--sequential-score`、`--independent-score` 和可选的 `--replay-score` 目录。新评分默认使用北邮 DeepSeek V4 Flash。正式开发集使用全新的运行目录，去掉各生成命令的 `--smoke`。本轮小样本发现引用定位未通过，开发集尚未生成。[两轮验证](../../../docs/LongTutor单导师与三角色导师对照设计.md#77四题真机验证)
+
+## 原始 Qwen 单导师与同权重三角色的官方对照
+
+入口为 `official_team.py`（生成）与 `score_official_team.py`（评分和配对）。两组使用相同的官方长历史和原始 Qwen；以开发 140 条现成单导师预测为基线。模型适配写在上游 OpenAI 客户端调用处，复用原始生成和评分主入口。前两角色各最多 512 tokens，最终输出最多 3,000。每次第三角色返回的原文交官方脚本处理，错误触发官方重试，原样记录调用。
+
+在 AutoDL 的基线 vLLM 0.9.2 环境从仓库根目录运行。服务命令在单独终端保持运行。DEV 使用已有完整基线包（含封存的运行配置和旧适配器，实际请求只取原始基座别名）。4 题试跑的取样还需归档的 `outputs/pa_opsd/official_diagnosis_420/inputs/audit.jsonl`、`outputs/longtutor_b1/official_ba40af3/` 中的原始输入、人工标注与 prompt_checks。程序只抽取这 4 个既定训练情境，模型请求仅含公开提示和同题草稿。
+
+```bash
+export PYTHONHASHSEED=0
+DEV=outputs/pa_opsd/longtutor_reeval_gold140/official_base_vs_memory_first_20261123/bundle
+RUN=outputs/pa_opsd/official_teacher_team/run1
+python -m scripts.experiments.longtutor_reeval.run serve --model "$MODEL" --bundle "$DEV" --port 8020
+# 另一终端设相同的 DEV、RUN 和 PYTHONHASHSEED，先跑四题
+python -m scripts.experiments.teacher_team.official_team --bundle "$DEV" --out "$RUN/smoke" --smoke
+# 核对四题输入、阶段输出、长度和评分链路后跑开发集
+python -m scripts.experiments.teacher_team.official_team --bundle "$DEV" --out "$RUN/dev"
+```
+
+本地分别对回传的 `smoke` 和 `dev` 执行下列命令，使用不同的评分目录。以下以开发集为例。Windows 评分器读取已保存的北邮加密凭据，其他平台为评分进程设置 `BUPT_API_KEY`。
+
+```bash
+python -m scripts.experiments.teacher_team.score_official_team --bundle "$DEV" --generation "$RUN/dev" --out "$RUN/dev_score"
+```
+
+结果包括最终回答 `team.jsonl`、按样本与尝试编号的三阶段逐条用量和耗时 `turns.jsonl`、服务与文件哈希回执、两份官方评分、`paired.jsonl` 和 `comparison.json`。配对主指标为官方诊断 Macro-F1，题号聚类重采样 10,000 次，官方空诊断和实际分母保留。旧基线的时延如无同机同并发实测，不报告时延倍数。实现状态及 CPU 审计见[设计与审计记录](../../../docs/LongTutor单导师与三角色导师对照设计.md)。
+
 ## 证据核验与盲复核版
 
 第三版先用程序从当前题前的作答记录构造最多 12 张历史卡。题号和原历史位置仅留作追溯，模型引用 `H01` 等卡片编号。相同题号、时间和正误的重复记录共用一张卡，同题同一时刻的冲突记录暂不引用。卡片上的正误、时间间隔和共有知识点由程序计算。

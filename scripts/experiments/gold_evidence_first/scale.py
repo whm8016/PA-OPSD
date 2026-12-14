@@ -159,9 +159,14 @@ def check_predictions(path, ids, *, require_valid_smoke=False):
 
 
 def infer(official, model, output, eval_python, port, *, adapter_paths=None, tests="gold.jsonl",
-          require_valid_smoke=False):
+          require_valid_smoke=False, include_base=False, run_sizes=None, base_only=False):
     manifest = read_json(official / "manifest.json")
-    adapter_paths = adapter_paths or {arm: output / arm for arm in ARMS}
+    if base_only:
+        if adapter_paths or not include_base:
+            raise ValueError("Base-only inference requires the base arm alone")
+        adapter_paths = {}
+    else:
+        adapter_paths = adapter_paths or {arm: output / arm for arm in ARMS}
     env = {**os.environ, "OPENAI_API_KEY": "EMPTY", "OPENAI_BASE_URL": f"http://127.0.0.1:{port}/v1"}
     vllm = eval_python.parent / "vllm"
     adapters = [json.dumps({"name": arm, "path": str(path), "base_model_name": "Qwen2.5-7B-Instruct"})
@@ -169,10 +174,12 @@ def infer(official, model, output, eval_python, port, *, adapter_paths=None, tes
     command = [
         vllm, "serve", model, "--served-model-name", "Qwen2.5-7B-Instruct", "--host", "127.0.0.1",
         "--port", str(port), "--dtype", "bfloat16", "--max-model-len", "32768",
-        "--max-num-seqs", "4", "--gpu-memory-utilization", "0.91", "--enable-lora",
-        "--max-lora-rank", "8", "--max-cpu-loras", "2", "--max-log-len", "48",
-        "--generation-config", "auto", "--lora-modules", *adapters,
+        "--max-num-seqs", "4", "--gpu-memory-utilization", "0.91",
+        "--max-log-len", "48", "--generation-config", "auto",
     ]
+    if adapters:
+        command.extend(["--enable-lora", "--max-lora-rank", "8", "--max-cpu-loras", "2",
+                        "--lora-modules", *adapters])
     write_json(output / "vllm_argv.json", [str(arg) for arg in command])
     log_mode = "ab" if require_valid_smoke else "wb"
     with (output / "vllm.log").open(log_mode) as log:
@@ -195,16 +202,23 @@ def infer(official, model, output, eval_python, port, *, adapter_paths=None, tes
                         or models[arm]["parent"] != "Qwen2.5-7B-Instruct"):
                     raise ValueError(f"Unexpected vLLM adapter registration for {arm}")
             write_json(output / "models.json", models)
-            for arm in adapter_paths:
+            arms = list(adapter_paths)
+            if include_base:
+                base_name = "Qwen2.5-7B-Instruct"
+                if models[base_name].get("parent") or Path(models[base_name]["root"]).resolve() != model.resolve():
+                    raise ValueError("Unexpected vLLM base registration")
+                arms.insert(0, base_name)
+            for arm in arms:
                 arm_dir = output / arm
                 arm_dir.mkdir(exist_ok=True)
-                for count in (2, len(manifest["ids"])):
+                for count in run_sizes or (2, len(manifest["ids"])):
                     path = output / arm / f"official_{count}.jsonl"
                     with path.with_suffix(".log").open(log_mode) as inference_log:
                         subprocess.run([
                             eval_python, "-u", "upstream/eval_ai_tutor.py", "--input", "inputs.jsonl",
                             "--tests", tests, "--output", path, "--model", arm,
                             "--temperature", "0", "--max_tokens", "3000", "--workers", "4", "--limit", str(count),
+                            *(["--debug"] if base_only else []),
                         ], cwd=official, env=env, stdout=inference_log, stderr=subprocess.STDOUT, check=True)
                     check_predictions(path, manifest["ids"][:count], require_valid_smoke=require_valid_smoke and count == 2)
         finally:

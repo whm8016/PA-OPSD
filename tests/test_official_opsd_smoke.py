@@ -160,6 +160,7 @@ class OfficialOPSDTests(TestCase):
 
         for label, responses in (
             ("partial", [truncated, valid, valid, valid]),
+            ("evidence", [tok.encode('{"memory":[]}'), valid, valid, valid]),
             ("empty", [truncated] * 4),
         ):
             with (
@@ -192,6 +193,19 @@ class OfficialOPSDTests(TestCase):
                 (root / "panel.jsonl").write_text(
                     "\n".join(map(json.dumps, rows)), encoding="utf8"
                 )
+                if label == "evidence":
+                    import hashlib
+                    from scripts.experiments.diagnosis_probe import online_evidence
+
+                    args.evidence_targets = root / "targets.jsonl"
+                    digest = hashlib.sha256(json.dumps(prompt, separators=(",", ":")).encode()).hexdigest()
+                    targets = [
+                        {"id": str(i), "public_sha256": digest, "end_tokens": [0, 2, 5],
+                         "positive": [1, 2] if i in (0, 2, 3) else []} for i in range(420)
+                    ]
+                    train.baseline.archive.write_rows(args.evidence_targets, targets)
+                    stack.enter_context(patch.object(online_evidence, "TARGET_SHA",
+                                                     train.baseline.archive.digest(args.evidence_targets)))
                 replay = iter(responses)
 
                 def generate(x, replay=replay, **kwargs):
@@ -235,7 +249,15 @@ class OfficialOPSDTests(TestCase):
                         with torch.no_grad(), model.disable_adapter():
                             target = train.decision_logits(model, teacher, valid, *span)
                         scores = train.decision_logits(model, prompt, valid, *span)
-                        terms.append(action_kl(scores, target))
+                        term = action_kl(scores, target)
+                        if label == "evidence" and row["id"] in ("2", "3"):
+                            first, last = span
+                            full = model(input_ids=tensor([prompt + valid[:last - 1]]),
+                                         output_hidden_states=True, use_cache=False)
+                            states = torch.nn.functional.normalize(full.hidden_states[-1][0].float(), dim=-1)
+                            ptr = states[[0, 2, 5]] @ states[len(prompt) + first - 1]
+                            term = term - 0.1 * (ptr / 0.1).log_softmax(dim=0)[[1, 2]].mean()
+                        terms.append(term)
                     grads = torch.autograd.grad(sum(terms) / 4, params)
                     expected_norm = (
                         torch.cat([g.flatten() for g in grads]).norm().item()
@@ -250,14 +272,21 @@ class OfficialOPSDTests(TestCase):
                 self.assertEqual(receipt["loss_denominator"], 4)
                 self.assertEqual(
                     receipt["missing_diagnosis_ids"],
-                    ["0"] if label == "partial" else ["0", "1", "2", "3"],
+                    ["0"] if label != "empty" else ["0", "1", "2", "3"],
                 )
                 self.assertEqual(
-                    receipt["supervised_rows"], 3 if label == "partial" else 0
+                    receipt["supervised_rows"], 3 if label != "empty" else 0
                 )
-                self.assertEqual(receipt["steps"], 1 if label == "partial" else 0)
-                self.assertEqual((args.out / "adapter").exists(), label == "partial")
-                if label == "partial":
+                self.assertEqual(receipt["steps"], 1 if label != "empty" else 0)
+                self.assertEqual((args.out / "adapter").exists(), label != "empty")
+                if label == "evidence":
+                    self.assertEqual(receipt["evidence_rows"], 2)
+                    self.assertGreater(receipt["evidence_gradient_probe"]["unweighted_gradient_norm"], 0)
+                    self.assertIsNone(cases[1]["evidence_nll"])
+                    for log in cases[2:]:
+                        self.assertEqual(log["query_index"], len(prompt) + span[0] - 1)
+                        self.assertAlmostEqual(log["objective"], log["kl"] + 0.1 * log["evidence_nll"], places=5)
+                if label != "empty":
                     self.assertAlmostEqual(
                         receipt["gradient_norm"],
                         expected_norm,

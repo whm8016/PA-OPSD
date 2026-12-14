@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>被删掉的旧题，还能影响导师判断吗？</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f4ef;color:#182d34;font:16px/1.7 "Microsoft Yahei",sans-serif}main{max-width:1000px;margin:auto;padding:4vw 24px}header{display:flex;justify-content:space-between;align-items:center;color:#306e67;font:bold 13px monospace;letter-spacing:1px}h1{font-size:clamp(26px,4vw,42px);line-height:1.3;letter-spacing:-1px;margin:.6em 0}p{max-width:850px}select,button{background:white;color:inherit;font:inherit;border:1px solid #b2c5c1;border-radius:5px;padding:5px 11px;cursor:pointer}button:hover{background:#d8e8e1}nav{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:24px 0}#n{margin-left:auto}article{margin-top:12px;padding:16px;background:white;border-left:4px solid #c18339}article:last-child{border-color:#257566}h3{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;margin:0;font-size:16px}.lane{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:10px}.tile{padding:10px;background:#edf3f2;border-radius:5px;font-size:14px}.tile b{display:block;font-size:16px}.off{background:#f9eddf;color:#935416}.off b{text-decoration:line-through}.small,footer{font-size:13px;color:#526767}#note{padding:20px 0;font-size:18px;font-weight:600;color:#235952}footer{border-top:1px solid #b4c2c2;padding-top:12px}@media(max-width:620px){.lane{grid-template-columns:repeat(2,1fr)}main{padding:20px 12px}#n{width:100%}}
+</style>
+<main><header><span>OPSD LAB　/　教学自进化</span><span>2026.12.14</span></header>
+<h1>被删掉的旧题，还能影响导师判断吗？</h1>
+<p>同一名学生，同一组旧题。前两行只改变第一条记录的正误，导师会据此选出后面三条。即使删掉第一条的分数，后面选中的题也可能不同。第三行在查询前就禁用第一条。</p>
+<nav><select id="ds" aria-label="数据源"><option value="0">XES · 数学</option><option value="1">EdNet · 英语</option></select><select id="g" aria-label="示例类型"><option>正向影响</option><option>负向影响</option><option>没有影响</option></select><button id="prev">上一例</button><button id="next">下一例</button><span id="n"></span></nav>
+<div id="chart"></div><div id="note"></div>
+<footer>每条残差等于实际正误（对为 1，错为 0）减去独立参考学生的平滑正确率。前两行取后三条均值，第三行取四条均值。数值均在四舍五入前计算。第一条为模拟干预，其余为实录。按影响方向各选前六例用于解释，不能据此估算发生率。题号来自各库。此页不含学生标识或网络请求。</footer></main>
+<script>
+const dataset=/*DATA*/[], el=id=>document.getElementById(id);
+let num=0;
+function show(){
+ const v=dataset[+el('ds').value][6*el('g').selectedIndex+num];
+ el('n').textContent='目标题 '+v.q+' · 第 '+(num+1)+' / 6 例';
+ const mean=[];
+ el('chart').innerHTML=v.paths.map((path,k)=>{
+ let sum=0;
+ const lane=path.map((j,t)=>{
+ const first=k<2&&t===0, y=first?k:v.y[j], z=y-v.p[j];if(!first)sum+=z;
+ return '<div class="tile '+(first?'off':'')+'"><b>旧题 '+v.past[j]+'</b>'+(first?'设为':'实录')+(y?'对':'错')+'　'+(first?'剔除':z.toFixed(3))+'<br>参考正确率 '+(100*v.p[j]).toFixed(1)+'%</div>';
+ }).join('');
+ mean.push(sum/(k===2?4:3));
+ return '<article><h3><span>'+['假设第一条答错，事后删除','假设第一条答对，事后删除','先禁用第一条，再重新查询'][k]+'</span><span>参照值 '+mean[k].toFixed(4)+'</span></h3><div class="lane">'+lane+'</div></article>';
+ }).join('');
+ const delta=mean[1]-mean[0];
+ el('note').textContent='翻转首条正误，事后删除的参照值'+(Math.abs(delta)<1e-10?'不变':(delta>0?'增加 ':'减少 ')+Math.abs(delta).toFixed(4))+'。提前禁用时，两种假设得到的参照值均为 '+mean[2].toFixed(4)+'。';
+}
+el('prev').onclick=()=>{num=(num+5)%6;show()};el('next').onclick=()=>{num=(num+1)%6;show()};el('ds').onchange=el('g').onchange=()=>{num=0;show()};show();
+</script></html>

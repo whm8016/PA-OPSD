@@ -151,6 +151,12 @@ def run(args):
     tok = AutoTokenizer.from_pretrained(args.model, local_files_only=True)
     formal = getattr(args, "formal", False)
     records = load_records(args.bundle, formal)
+    evidence_protocol = None
+    if getattr(args, "evidence_targets", None):
+        from scripts.experiments.diagnosis_probe import online_evidence
+
+        evidence_protocol = online_evidence.attach(records, args.evidence_targets)
+        (out / "evidence_protocol.json").write_text(json.dumps(evidence_protocol), encoding="utf8")
     model = baseline.new_student(args.model)
     reduce_mlp_peak(model, training_only=True)
     # The math fallback materializes a quadratic attention tensor for 28k histories.
@@ -174,6 +180,7 @@ def run(args):
         if (
             state["order"] != [r["id"] for r in records]
             or state["base"] != info["base_revision"]
+            or state.get("evidence_protocol") != evidence_protocol
         ):
             raise ValueError("Checkpoint sample order or base mismatch")
         set_peft_model_state_dict(model, state["adapter"])
@@ -208,6 +215,7 @@ def run(args):
         state = dict(
             order=order,
             base=info["base_revision"],
+            evidence_protocol=evidence_protocol,
             completed=completed,
             adapter=get_peft_model_state_dict(model),
             optimizer=opt.state_dict(),
@@ -224,6 +232,13 @@ def run(args):
         batches=len(completed),
         final_adapter=f"batch_{len(completed):03d}/adapter",
     )
+    if evidence_protocol is not None:
+        receipt["evidence_protocol"] = evidence_protocol
+        receipt["evidence_rows"] = sum(r["evidence_rows"] for r in completed)
+        adapter = out / receipt["final_adapter"]
+        receipt["adapter_files"] = {
+            n: baseline.archive.digest(adapter / n) for n in ("adapter_model.safetensors", "adapter_config.json")
+        }
     (out / "receipt.json").write_text(json.dumps(receipt, indent=2), encoding="utf8")
 
 
@@ -273,6 +288,8 @@ def train_batch(
     start = sync_time()
     anchor = None
     missing = []
+    evidence_rows = 0
+    evidence_probe = None
     for i, row in enumerate(records):
         public = row["prompt_ids"]
         teacher = privileged(tok, public, row["gold"])
@@ -309,7 +326,7 @@ def train_batch(
         try:
             span = diagnosis_span(tok, response, generation_limit=GENERATION_LIMIT)
         except MissingStudentDiagnosis as exc:
-            if not getattr(args, "formal", False):
+            if not getattr(args, "formal", False) and "evidence" not in row:
                 raise
             reason, span = str(exc), None
         record = {
@@ -344,14 +361,32 @@ def train_batch(
             if save_adapter:
                 reference = target.cpu()
         model.train()
+        check_probe = ("evidence" in row and row["evidence"]["positive"] and
+                       not getattr(args, "formal", False) and evidence_probe is None)
+        if check_probe:
+            from scripts.experiments.diagnosis_probe import online_evidence
+
+            evidence_probe = {"id": row["id"], **online_evidence.probe_gradient(
+                model, public, response, first, last, row["evidence"], decision_logits)}
         with (
             torch.autograd.graph.save_on_cpu(pin_memory=True),
             torch.autocast("cuda", dtype=torch.bfloat16),
         ):
-            scores = decision_logits(model, public, response, first, last)
-            loss = action_kl(scores, target)
+            aux = None
+            if "evidence" in row:
+                from scripts.experiments.diagnosis_probe import online_evidence
+
+                scores, aux = online_evidence.student_forward(
+                    model, public, response, first, last, row["evidence"], decision_logits
+                )
+            else:
+                scores = decision_logits(model, public, response, first, last)
+            kl = action_kl(scores, target)
+            loss = kl if aux is None else kl + online_evidence.WEIGHT * aux
         if not torch.isfinite(loss):
-            raise ValueError("Nonfinite KL")
+            raise ValueError("Nonfinite training objective")
+        if check_probe and aux.detach().item() != evidence_probe["evidence_nll"]:
+            raise ValueError("Citation probe and training forward disagree")
         (loss / len(records)).backward()
         t3 = sync_time()
         log_case(
@@ -362,18 +397,28 @@ def train_batch(
                 label_tokens=response[first:last],
                 start=first,
                 end=last,
-                kl=float(loss.detach()),
+                kl=float(kl.detach()),
+                **({"evidence_nll": float(aux.detach()) if aux is not None else None,
+                    "objective": float(loss.detach()), "query_index":len(public) + first - 1}
+                   if "evidence" in row else {}),
                 teacher_s=t2 - t1,
                 student_s=t3 - t2,
             ),
         )
-        del loss, scores, target
+        evidence_rows += int(aux is not None)
+        del loss, kl, aux, scores, target
     coverage = {
         "rows": len(records),
         "supervised_rows": len(records) - len(missing),
         "loss_denominator": len(records),
         "missing_diagnosis_ids": missing,
     }
+    if "evidence" in records[0]:
+        coverage["evidence_rows"] = evidence_rows
+        if not getattr(args, "formal", False):
+            if evidence_probe is None:
+                raise ValueError("Citation smoke requires at least one supervised citation rollout")
+            coverage["evidence_gradient_probe"] = evidence_probe
     if anchor is None:
         if any(p._version != versions[n] for n, p in model.named_parameters() if n in versions):
             raise ValueError("Frozen teacher changed")
@@ -438,6 +483,13 @@ def train_batch(
         "rollout": "official student greedy through diagnosis",
         "loss": "sum of per-case mean diagnosis KL(T||S) divided by all attempted cases; empty mask contributes zero",
     }
+    if "evidence" in records[0]:
+        receipt["loss"] += f"; add {online_evidence.WEIGHT} * reference selection NLL on eligible rollouts"
+        if save_adapter:
+            receipt["adapter_files"] = {
+                n: baseline.archive.digest(out / "adapter" / n)
+                for n in ("adapter_model.safetensors", "adapter_config.json")
+            }
     (out / "receipt.json").write_text(json.dumps(receipt, indent=2), encoding="utf8")
     print(receipt, flush=True)
     return receipt
@@ -455,6 +507,7 @@ if __name__ == "__main__":
         type=Path,
         help="Completed batch checkpoint from the same formal experiment",
     )
+    parser.add_argument("--evidence-targets", type=Path, help="Add training-only history citation supervision")
     args = parser.parse_args()
     if args.resume and not args.formal:
         parser.error("--resume requires --formal")

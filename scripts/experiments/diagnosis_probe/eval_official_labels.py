@@ -12,8 +12,11 @@ from scripts.experiments.diagnosis_probe.train_official_labels import (
     check_base_directory,
 )
 from scripts.experiments.gold_evidence_first import scale
-from scripts.experiments.longtutor_reeval.judge_provider import judge_provider, log_judge_calls
 from scripts.experiments.longtutor_reeval import run as archive
+from scripts.experiments.longtutor_reeval.judge_provider import (
+    judge_provider,
+    log_judge_calls,
+)
 
 BUNDLE = "4a661c28d70ee4992ac33a9173d1a6affcee3bb8a690be5c9d325295dcc1b861"
 ARM = "diagnosis_only"
@@ -127,7 +130,7 @@ def score_base(bundle, out):
     score_predictions(bundle, pred, out, archive.digest(pred), manifest["ids"])
 
 
-def score_predictions(bundle, pred, out, generation_hash, ids, *, gold_path=None):
+def score_predictions(bundle, pred, out, generation_hash, ids, *, gold_path=None, client_factory=None):
     from openai import OpenAI
 
     from scripts.experiments.gold_evidence_first.scale_judge import (
@@ -140,7 +143,9 @@ def score_predictions(bundle, pred, out, generation_hash, ids, *, gold_path=None
     if any(archive.inference_failure(r) for r in values.values()):
         raise ValueError("Incomplete model service generation")
     grader = archive.scorer_module(bundle)
-    with archive.lock_output(out), OpenAI(base_url=provider.url, api_key=provider.key(), max_retries=0) as client:
+    with archive.lock_output(out), (client_factory or OpenAI)(
+        base_url=provider.url, api_key=provider.key(), max_retries=0
+    ) as client:
         metrics = out / "official.metrics.jsonl"
         settings = out / "settings.json"
         if metrics.exists() and not settings.exists():

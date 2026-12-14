@@ -1,5 +1,70 @@
 # Gold evidence-first 对照
 
+## 复用 420 权重与 800 条全金标 SFT
+
+以下在线评分命令对应历史人民币账本。新的北邮评分在新的结果目录进行，使用同一裁判重评所有对照组。[当前项目裁判配置](../../../AGENTS.md#正式评测)
+
+11 月 29 日经用户批准另建 800 训练／200 盲评划分。训练取原 560 条训练、原 140 条开发和原封存集中按组划出的 100 条，剩余的 200 条组成冻结盲评集。先用固定随机种子按学生、当前题号、题干和历史指纹选择完整组，再验证两边交集。准备产生独立清单，原划分文件保留用于历史复现。盲评答案保存在本地 `blind_gold.jsonl`，GPU 推理包只含官方提示所需的历史、题面和 Q1–Q3 问句。200 道题逐条验证过删去参考答案前后的官方提示一致。
+
+```text
+python -m scripts.experiments.gold_evidence_first.repartition prepare outputs/pa_opsd/gold_sft_800_200_20261129
+```
+
+打包与上传上述结果目录内的 `bundle/`。从远端解压目录运行，训练环境沿用普通 SFT，推理使用 vLLM 0.9.2。
+
+```bash
+export PYTHONPATH="$PWD/official/upstream"
+export PYTHONHASHSEED=0 PYTHONIOENCODING=utf-8 PYTHONUNBUFFERED=1 OMP_NUM_THREADS=4
+"$TRAIN_PYTHON" -m scripts.experiments.gold_evidence_first.repartition gpu \
+  --bundle . --model "$MODEL" --eval-python "$EVAL_PYTHON" --output "$RESULTS"
+```
+
+旧 420 组复用已核验的普通 SFT 权重（105 步）。新组从同一基座用 800 条真金标训练一遍（200 步），沿用相同 QLoRA、输入形式、学习率及梯度累积。比较回答扩大训练集并跑一遍后，最终导师在盲评上的表现。两组训练步数分别记录。两组用固定 LongTutor 原版推理各生成 200 条，回传校验后可关机，离线诊断和官方评分均在本地。
+
+```text
+python -m scripts.experiments.gold_evidence_first.scale_judge --repartition --offline-only
+python -m scripts.experiments.gold_evidence_first.scale_judge --repartition
+```
+
+正式评分使用同一版 DK，共用本轮授权的支出账本。[本轮固定清单、回执和结果](../../../outputs/pa_opsd/gold_sft_800_200_20261129/)
+
+本轮 800 组已完成 200 步。AutoDL 在盲评生成期间关机，恢复命令入口为 `resume_repartition.py`。实例恢复后先回传校验 800 权重，再复用两组已有官方预测继续生成。续跑只从有效的原样记录恢复，原文件另存，服务故障占位和截断行重新交由官方推理入口处理。两批完整结果通过回传核验后自动关机。[中断与恢复状态](../../../outputs/pa_opsd/gold_sft_800_200_20261129/运行摘要.md)
+
+## 420 与 560 条人工金标等步数对照
+
+历史中止实验。420 组通过一步试跑，在正式训练第 4 步后按用户调整终止。560 组和两组评分均未启动。后续采用上面的 800／200 方案。
+
+两组从同一固定 Qwen2.5-7B-Instruct 开始，使用 `memory` 优先的同版监督格式和 r=8 QLoRA。每组 140 步，每步累积 4 条，种子 42。420 组在原训练样本中重复采样以匹配更新步数，560 组包含原 420 条和训练池内部原定二阶段的 140 条。固定开发 140 条进官方推理和评分。封存 300 条仅由原清单约束范围，训练包和评测包均不包含封存内容。
+
+```text
+python -m scripts.experiments.gold_evidence_first.scale prepare outputs/pa_opsd/gold_sft_scale_20261129/bundle
+```
+
+在 AutoDL 上校验压缩包后解压，从包目录运行。训练环境沿用普通 SFT，评测环境使用 vLLM 0.9.2。模型权重应符合包内 `official/base_model.json`。
+
+```bash
+export PYTHONPATH="$PWD/official/upstream"
+export PYTHONHASHSEED=0 PYTHONIOENCODING=utf-8 PYTHONUNBUFFERED=1 OMP_NUM_THREADS=4
+"$TRAIN_PYTHON" -m scripts.experiments.gold_evidence_first.scale gpu \
+  --bundle . --model "$MODEL" --eval-python "$EVAL_PYTHON" --output "$RESULTS"
+```
+
+运行先用最长的 4 条训练样本做一步试跑，再独立训练两个适配器。每组先跑两条官方推理，再跑全部 140 条。结果包括训练配置、逐步日志、模型哈希、原始预测和完成回执。按本轮 `driver.sh` 打包并写 SHA-256，回传核验后保留本地 `backup_receipt.json`。本地离线诊断和正式 DK 评分入口如下，正式两组共用 3 元授权账本。
+
+```text
+python -m scripts.experiments.gold_evidence_first.scale_judge --offline-only
+python -m scripts.experiments.gold_evidence_first.scale_judge
+```
+
+[中止运行的清单和日志](../../../outputs/pa_opsd/gold_sft_scale_20261129/)。
+
+### 扩至 800 或 900 条金标
+
+1. 从 XES3G5M 原始训练日志筛选真实学生情境。每名学生最多取一个窗口，按学生、当前题号、规范化题干和历史指纹，与官方 Gold 固定划分及已有候选去重。沿用[现有训练日志核查](../../../docs/LongTutor训练数据来源核查.md#当前最适合的数据供给)。
+2. 先标注 30 条校准题。标注者看原始历史、当前题与参考解，独立填写 Q1–Q3、四类诊断、引用的历史依据、教学策略和反馈。只用日志中可见的事实支持诊断。复核者核对三问及引文、独立判断诊断、检查教学动作和数学正确性。依据不足或意见分歧未裁定的样本留在审核队列。
+3. 正式收齐 240 条复核通过的新金标即可冻结 800 条，收齐 340 条可另行冻结 900 条。按类和知识点分层选题，保留人工标注和裁定记录。公开原有和新增金标的来源、类分布、复核覆盖率与同题一致性，便于判断标注来源变化的影响。
+4. 首轮测试 560 对 800，匹配 200 步、同一模型起点及评测参数。560 组重复抽取现有训练样本来匹配更新次数。固定开发 140 条使用原始 LongTutor 流程和同一个 DK 裁判。主看四类诊断 Macro-F1 和各类召回、Q1–Q3、教学四维均分及配对区间。
+
 ## 当前实验与仓库准备
 
 11 月 23 日的实验使用 420 条训练新顺序 SFT，再在 140 条开发题上比较基座和新顺序 SFT。证据语义及教学反馈已完成官方复评。 [基座与新顺序 SFT 结果](../../../docs/PA-OPSD近期进展与下一轮方案.md#longtutor-官方复评--基座与现有-sft)

@@ -132,3 +132,14 @@ python -m scripts.experiments.training_free_memory.prepare_cards --tokenizer .co
 基座两臂复用 11 月 26 日的普通检索和纯时序检索预测，限定冻结开发集 140 道。两组使用同一版本的 LongTutor 官方脚本和 deepseek-flash 非思考模式，接口接入保留请求账本。此次授权上限每臂 2.5 元，合计 5 元，对应唯一输出目录 `outputs/pa_opsd/proposal_evidence_20261127/dk`。从项目根目录运行 `python -m scripts.experiments.training_free_memory.judge_retrieval ARM OUTPUT`，ARM 取 rag 或 temporal。已完成样本由上游程序按键复用。未结算请求继续占用其预算预留。日志记录估算金额和保守上界。
 
 同批新顺序 SFT 只更换已核验的模型适配器。GPU 运行包和配置保存在这次的结果目录；与基座共用官方提示、逐题输入、温度 0、四并发和 3,000 token 输出上限。SFT 新生成的两臂使用本地精确匹配。统计命令 `python -m scripts.experiments.training_free_memory.paired_report --sft SFT_FULL_PREDICTION_DIR` 会将四组预测逐题对齐，输出 10,000 次按当前题号整簇重抽样的区间，并在同一模型内区分普通检索和时序检索。Q1 的题号覆盖分析只核对题问里明确标出的方括号数字和输入原文的题号，此项属于解释性分析。
+## 固定基座的同知识点正误对照
+
+三组预测和部分评分已归档。用 `python -m scripts.experiments.training_free_memory.compare_contrast PREPARED RETURNED_FULL NEW_OUTPUT` 核对回执，依照逐题路由组装三组预测，再汇总已有 Evidence 和 Diagnosis 判分。详见[三组比较和待判清单](../../../outputs/pa_opsd/contrast_memory_dev140/three_arm_50821/结果.md)。
+
+主基线为原始 Qwen2.5-7B-Instruct 加当前作答之前的全部可见历史。时序组是等条数的检索对照，正误配对组是待验证的方法。三组使用同一批开发题、公开问题、提示模板、解码设置及评分流程。正误配对组对全历史回答筛选历史的整体效果，正误配对组对时序组回答同样条数下配对规则的增益。已归档的全历史预测须逐题核对时间边界、实际提示和生成配置，匹配才可复用。以下准备命令只构建两个检索组。
+
+报告时分别标注官方原始输入和时间边界对齐的全历史输入。固定开发集每题原始 `history_info` 有 199 条，官方默认 `long` 读取末尾至多 200 条。140 题中有 72 题含与当前作答同一时间戳的历史。原始基线保留发布数据的顺序和全部 199 条，可衡量整套输入处理的效果；单独归因于检索选择时，全历史对照须与两个检索组使用相同的严格时间边界。方法仅使用模型可见的历史、当前题面与公开记忆问题；金标答案、诊断和教学参考不参与选择。
+
+本地设置 `PYTHONHASHSEED=0`，运行 `python -m scripts.experiments.training_free_memory.prepare_contrast --output outputs/pa_opsd/contrast_memory_dev140/run1 --tokenizer .codex_tmp/opd_qwen_teacher_tokenizer`。复跑选择新目录。只处理固定开发集 140 题。两组都移除与当前作答时间相同的历史，同题共用公开记忆问题和原始 Qwen。时序组复用原选择算法，正误组优先补入同知识点的成功和失败记录。
+
+输出的 `all.*.jsonl` 是完整对照，`routing.jsonl` 给出每题输入及预测来源。`inference.zip` 包含官方 LongTutor 推理代码和需要补生成的输入。解包后按本 README 的原始基座服务流程启动，先跑 smoke，再跑 full。恢复完整逐题输出时按组别和样本键取原条目：`archived_temporal` 对应已核对哈希的历史时序预测，`generate` 对应本次 full 输出，`same_sample_temporal` 复用该题本轮时序组条目。保留每题原始回复及格式失败。两组各 140 条齐备后进行同一版本官方 DK 评分，报告 Evidence、Diagnosis、Teaching Ability。首次本地准备见[实验登记](../../../docs/实验留痕.md)。
