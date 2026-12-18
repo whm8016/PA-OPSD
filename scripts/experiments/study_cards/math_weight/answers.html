@@ -1,0 +1,56 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>数学偏好训练 · 单次生成与评分</title>
+<style>
+*{box-sizing:border-box}body{font:16px/1.65 "Microsoft Yahei",system-ui,sans-serif;color:#162f3f;margin:0;background:#f5f6f4}
+main{max-width:1470px;padding:24px 3%;margin:auto}h1{margin:4px 0;font-size:clamp(25px,3vw,38px)}
+p{margin:8px 0}.top{border-top:4px solid #153c53;padding-top:12px}small,label{font-size:14px;color:#47616c}button,select{border-radius:6px;background:white;border:1px solid #a7bec8;color:inherit;padding:8px 10px;font:inherit;cursor:pointer}select{width:100%;display:block}
+nav{display:flex;gap:8px;align-items:end;flex-wrap:wrap;margin:18px 0}label{flex:1 1 220px}nav label:first-child{flex:2 1 280px}
+#answers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}pre{font:inherit;white-space:pre-wrap;overflow-wrap:anywhere;margin:0}
+article,section,details{background:#fff;border:1px solid #d4dfe0;border-radius:9px;padding:17px}section,details{margin:12px 0}
+h2{margin:0;font-size:18px;display:flex;justify-content:space-between;align-items:center}
+span{font-size:26px;font-variant-numeric:tabular-nums}
+article{border-top:4px solid #4a647e}#equal{border-top-color:#98662f}#math{border-top-color:#007b73}
+header{display:flex;gap:12px;justify-content:space-between;align-items:center;flex-wrap:wrap}.note{font-size:14px;line-height:1.6;margin:12px 0;padding:8px 10px;background:#eef4f4;border-radius:5px}
+summary{cursor:pointer}details pre{padding:10px;border-left:3px solid #b1c6cb;font-size:14px;margin-top:10px}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);text-align:center;gap:4px;font-size:14px;margin:10px 0}.metrics div{border-radius:5px;padding:3px;background:#eff3f4}
+@media(max-width:960px){#answers{grid-template-columns:1fr}article{padding:14px}}
+</style><main><div class="top"><small>LongTutor　/　固定开发集　·　140 人　·　92 道当前题</small><h1>数学偏好训练改变了什么？</h1>
+<p>三列均为一次生成。每组的粗体分数为历史、策略、连贯、易懂四项的算术平均。独立总体分另列。保留缺分、同文、截断和原始排版。</p></div>
+<nav><label>按结果查看<select id="filter"></select></label><label>选学生<select id="person"></select></label><button id="prev">上一人</button><button id="next">下一人</button></nav>
+<section><header><small id="position"></small><strong id="diff"></strong></header><pre id="problem"></pre></section>
+<details><summary>展开模型可见的旧题、作答结果与时间</summary><pre id="card"></pre></details>
+<div id="answers"><article id="parent"></article><article id="equal"></article><article id="math"></article></div>
+<p><small>首引按方括号中第一个异题编号判断。时间冲突仅检查将全历史中至少 24 小时前的作答称作“刚才”。无明确编号时不补算。图片标记按原文保留。评分来自北邮 deepseek-v4-flash。</small></p></main>
+<script>
+const data=ROWS_HERE;
+const $=id=>document.getElementById(id);
+const group=['全部','加权高于等权','加权低于等权','两组同分','两组逐字相同','原稿首引答对，加权后无编号','加权组时间冲突','任一组缺分'];
+function change(t){return t.math.score && t.equal.score?t.math.score[4]-t.equal.score[4]:null}
+function accept(t,i){
+ const v=change(t);
+ return [true,v!==null&&v>0,v!==null&&v<0,v===0,t.same,t.parent.hit&&!t.math.first,t.math.stale,!t.equal.score||!t.math.score||!t.parent.score][i];
+}
+let rows=[];
+function show(){
+ const t=rows[+$('person').value],d=change(t);
+ $('position').textContent='第 '+t.j+' 人　·　'+t.pred;
+ $('diff').textContent=d===null?'缺分，保留原文':'加权减等权　'+(d>0?'+':'')+d.toFixed(2)+(t.same?'　同文':'');
+ $('problem').textContent=t.problem;$('card').textContent=t.history.join('\n\n')||'无可引用历史';
+ for(const [k,label] of [['parent','原联合 42'],['equal','等权追加训练'],['math','数学加权训练']]){
+   const z=t[k],m=z.score,where=$(k);
+   const metric=['历史','策略','连贯','易懂'].map((name,i)=>'<div>'+name+'<br>'+(m?m[i]:'—')+'</div>').join('');
+   const a=z.first?'首引 ['+z.first+'] '+(z.hit?'明确答对':'未达标'):'无异题编号';
+   where.innerHTML='<h2>'+label+'<span>'+(m?m[4].toFixed(2):'缺分')+'</span></h2><div class="metrics">'+metric+'</div><small>独立总体分 '+(m?m[5]:'—')+'　·　'+z.n+' 词元'+(z.end?'':'　未正常终止')+'</small><div class="note">'+a+(z.stale?'　·　时间冲突':'')+'</div><pre></pre>';
+   where.querySelector('pre').textContent=z.text;
+ }
+}
+function choose(){
+ rows=data.filter(t=>accept(t,+$('filter').value));
+ $('person').replaceChildren(...rows.map((t,i)=>new Option('第 '+t.j+' 人　题 '+t.q,i)));show();
+}
+$('filter').replaceChildren(...group.map((v,i)=>[v,i,data.filter(t=>accept(t,i)).length]).filter(x=>x[2]).map(([v,i,n])=>new Option(v+'（'+n+'）',i)));
+$('filter').onchange=choose;$('person').onchange=show;
+$('prev').onclick=()=>{$('person').value=String((+$('person').value+rows.length-1)%rows.length);show()};
+$('next').onclick=()=>{$('person').value=String((+$('person').value+1)%rows.length);show()};
+choose();
+</script></html>

@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>LongTutor · 第一问逐稿对照</title>
+<style>
+:root{color-scheme:light;--ink:#182f34;--weak:#50646a;--line:#d5deda;--green:#006652;--red:#933d27;--warm:#fff0e5;--paper:#fff;--mint:#e4f3ec}
+*{box-sizing:border-box}
+body{margin:0;background:#f5f6f2;color:var(--ink);font:15px/1.65 "Microsoft YaHei UI","PingFang SC",sans-serif;font-variant-numeric:tabular-nums}
+main,header>div{max-width:1240px;padding-inline:34px;margin:auto}
+header{background:#133c3c;color:white}
+header>div{padding-block:24px;display:grid;grid-template-columns:1fr auto;gap:22px;align-items:center}
+h1,h2,h3,p{margin:0}h1{font-size:29px;letter-spacing:.03em;margin:3px 0;font-weight:650}h2{font-size:19px;line-height:1.52}h3{font-size:16px}
+.small,small{font-size:13px;color:var(--weak)}.kicker{font-size:12px;letter-spacing:.13em;font-weight:600;color:#a8dec7}
+.lead{font-size:14px;color:#e0efea}
+table{border-collapse:collapse;font-size:14px}
+td,th{padding:3px 13px;text-align:center;font-weight:400}tr+tr{border-top:1px solid #ffffff33}th{color:#c0e4d8;font-size:13px}th:first-child{text-align:left}
+nav,.flex,.settings{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+nav{justify-content:space-between;margin:21px 0 15px}button,select{appearance:auto;font:inherit;color:var(--ink);border:1px solid #bdcdc4;background:white;border-radius:7px;padding:7px 12px;min-height:40px;cursor:pointer}
+button:hover,select:hover{background:#e9f3ee}button:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #c89640;outline-offset:3px}
+[aria-pressed=true],[aria-pressed=true]:hover{background:var(--green);color:white;border-color:var(--green)}
+.settings{gap:5px}select{font-weight:600;padding-inline:10px}.grow{flex:1}
+.part{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:18px 22px}
+#problem{display:grid;grid-template-columns:1.12fr 1fr;gap:26px}
+#problem>div+div{border-left:1px solid var(--line);padding-left:24px}
+.line{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+.titlekind{font-size:12px;letter-spacing:.05em;font-weight:bold;color:var(--green)}
+#question{font-weight:600;font-size:17px;line-height:1.7;margin:9px 0}
+#math{margin-top:7px}.tag{display:inline-block;background:var(--mint);color:var(--green);padding:2px 9px;border-radius:6px;font-size:13px}
+.tag.bad{background:var(--warm);color:var(--red)}
+#old{margin:8px 0}.short{font-size:13px;color:var(--weak);margin-top:5px}
+details{font-size:14px;margin-top:8px}summary{cursor:pointer;color:#006353;font-weight:600}
+.raw{white-space:pre-wrap;font:13px/1.7 "Microsoft YaHei UI",sans-serif;color:var(--weak);background:#f3f6f2;padding:10px;word-break:break-word;margin-top:8px}
+#compare{display:grid;gap:14px;grid-template-columns:1fr 1fr;margin:12px 0 16px}
+#compare>article{display:flex;flex-direction:column;min-width:0;gap:11px}
+#compare>article.own{border-color:#69a89b;box-shadow:inset 0 3px #278271}
+section h2{margin:19px 0 5px}.idx{font-size:12px;font-weight:600;color:#536662;letter-spacing:.06em}
+.verdict{background:var(--mint);color:var(--green);font-size:13px;font-weight:600;padding:2px 9px;border-radius:6px}
+.fail{background:var(--warm);color:var(--red)}
+.draft{font-size:16px;line-height:1.85;overflow-wrap:anywhere;white-space:pre-wrap;padding:0 0 3px}
+.desc{font-size:14px;color:var(--weak);padding-bottom:8px;border-bottom:1px solid #e3e9e4}
+.bits{margin-top:5px;font-size:13px;display:flex;gap:4px 12px;flex-wrap:wrap}
+.y{color:var(--green)}.n{color:var(--red);font-weight:bold}.crit{font-size:14px;margin-top:6px}
+.intro{display:flex;justify-content:space-between;gap:9px;align-items:baseline;flex-wrap:wrap}
+.choice{margin-top:auto;border-top:1px solid #e3e9e4;padding-top:8px}
+.example{padding:18px 22px;border-left:4px solid #16806b;background:#e5f1e9;border-radius:5px}
+.example p{font-size:16px;margin-top:5px}
+#probe{margin-top:18px}.tokens{margin:12px 0;font-size:16px;line-height:2.1;overflow-wrap:anywhere}
+span.token{border-radius:3px;margin-right:1px;padding:3px 1px;color:#46555a}
+span.early{background:#e7eaed;color:#3e5059}span.cite{color:#773714;background:#fae4bc}
+span.role{background:#ceede4;color:#07493d}.flip{text-decoration:underline;text-decoration-color:#a65023;text-underline-offset:4px;text-decoration-thickness:2px}
+.legend{font-size:13px;display:flex;gap:5px 10px;align-items:center;flex-wrap:wrap;margin:8px 0}
+#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(157px,1fr));gap:4px 8px}
+.entry{display:flex;gap:6px;align-items:center;font-size:13px;border-bottom:1px solid var(--line);min-width:0;padding-block:5px}
+.entry b{font-weight:400;overflow-wrap:anywhere}
+footer{padding:22px 0 32px;font-size:13px;line-height:1.8;color:var(--weak)}
+@media(max-width:860px){header>div,#problem,#compare{grid-template-columns:1fr}header>div{gap:11px}
+#problem>div+div{border-left:none;padding:14px 0 0;border-top:1px solid var(--line)}#problem{gap:10px}
+main,header>div{padding-inline:16px}.part{padding:15px}.flex{gap:6px}h1{font-size:24px}th,td{padding:3px 5px}
+nav{margin:13px 0}button,select{font-size:14px;padding-inline:9px}.settings{flex-wrap:wrap}.draft{font-size:15px}}
+@media print{header{background:white;color:#182f34}th,.lead,.kicker{color:#182f34}button{display:none}.part{break-inside:avoid}details{display:none}}
+</style>
+</head>
+<body>
+<header><div>
+ <div><div class="kicker">LONGTUTOR　 /　2026.12.18</div>
+ <h1>同一名学生，四种教学提问</h1>
+ <p class="lead">训练池 23 人 · 两道题 · 184 份原稿　<wbr>Qwen2.5-7B-Instruct + live3 权重冻结</p></div>
+ <table aria-label="两种历史顺序下通过人数，每组23人"><tbody id="summary"></tbody></table>
+</div></header>
+<main>
+<nav aria-label="选择样本">
+<div class="flex"><button id="prev" aria-label="上一人">上一人</button>
+<select id="pick" aria-label="训练行号"></select>
+<button id="next" aria-label="下一人">下一人</button><span class="small" id="index"></span></div>
+<div class="settings"><span class="small">历史展示顺序　</span><button id="forward" aria-pressed="true">正序</button><button id="reverse" aria-pressed="false">倒序</button></div>
+</nav>
+<section aria-label="公开输入" class="part" id="problem">
+<div><div class="line"><strong class="titlekind" id="number"></strong><span class="small" id="lineage"></span></div>
+<p id="question"></p><div class="small" id="route"></div>
+<p class="short" id="stats"></p>
+<details><summary>展开当前题原始记录（上方补齐了空格）</summary><div class="raw" id="source"></div></details>
+</div>
+<div><div class="titlekind">可引用历史 · 按模型看到的顺序排列</div>
+<div class="line" id="old"></div>
+<details id="evidence"><summary>展开旧题题面、时间与结果</summary><div id="records"></div></details>
+<p id="math"></p></div>
+</section>
+<section aria-labelledby="comparetitle">
+<div class="intro"><h2 id="comparetitle">四份原稿</h2><span class="small" id="pairing"></span></div>
+<p class="small">每项均通过才计入合格。由 Codex 隐去组别单人复核，保留达到长度上限的稿件。判读用于本地排查，未做官方 Content 评分。</p>
+<div id="compare" aria-live="polite"></div>
+</section>
+<aside class="example"><div class="titlekind">依据同一份记录改写的示范 · 实验后撰写，不计入成绩</div><p id="demo"></p></aside>
+<section class="part" id="probe">
+<h2 style="margin-top:0">备课信息在哪些位置改变了预测？</h2>
+<p class="small">固定原始记录组的同一份草稿。每个位置都给两组相同的已生成正文，比较本人建议组到原始记录组的正向 KL。标记反映预测变化，无法据此判断教学质量。</p>
+<div class="legend"><span class="token early">正文前八个词元</span><span class="token cite">区分题号的数字与正误词</span><span class="token role">当前角色或数值起 16 词元</span><span class="flip">两组首选不同</span></div>
+<p class="tokens" id="tokens"></p>
+<p id="position"></p>
+<details id="lookup"><summary>逐个查看词元与 KL</summary><div class="small">依次为正文位置、原稿词元、正向 KL。跨词元的汉字在字节齐全后显示。包含停止符。首选在施加重复惩罚前比较。</div><div id="list"></div></details>
+</section>
+<footer><p id="history"></p><p>两项实验的样本与目标不同。当前页面仅展示训练池教学原稿。9 人参与过 live3 适配，不能用这 23 人估计跨学生或跨题泛化。所有内容保存在本地，不发送网络请求。</p></footer>
+</main>
+<script type="application/json" id="paper">__PAYLOAD__</script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const paper=JSON.parse($('paper').textContent);
+const rows=paper.rows;
+const arms=['raw','math','own','swap'];
+const titles=['原始记录','加数学关系','再加本人建议','同题错配建议'];
+const criteria=['首步正确','整稿数学','学生事实','旧题联系','可执行','完整不代答'];
+const names={forward:'正序',reverse:'倒序'};
+const tr={'Procedural Error':'步骤错误','Conceptual Gap':'概念缺口','Recall Failure':'回忆失败','Stepwise Scaffolding':'分步引导','Retrieval Practice':'回忆练习','Conceptual Explanation':'概念解释'};
+function el(tag,txt='',css=''){const a=document.createElement(tag);a.textContent=txt;a.className=css;return a}
+const put=(id,t)=>$(id).textContent=t;
+const trim=s=>s.split('\n')[1].replace(/^填空: /,'').replaceAll('$$','').replace('共有人','共有（　）人').replace('错误减数的倍','错误减数的（　）倍').replace('分别是和','分别是（　）和（　）');
+let i=rows.findIndex(r=>r.i===154),order='forward';
+for(const r of rows){
+  const p=el('option','训练行 '+r.i+'　·　题 '+r.q);
+  p.value=r.i;$('pick').append(p);
+}
+const head=el('tr');
+for(const col of ['通过人数','原记录','数学','本人','错配'])head.append(el('th',col));
+$('summary').append(head);
+for(const o of Object.keys(names)){
+ const row=el('tr');row.append(el('th',names[o]+' / 23'));
+ for(const key of arms)row.append(el('td',paper.totals[o+'_'+key]));
+ $('summary').append(row);
+}
+function fillTokens(z){
+ const target=$('tokens'),items=$('list'),m=z.marks;
+ target.replaceChildren();items.replaceChildren();
+ let changes=0;
+ z.tokens.forEach(([piece,kl,flip],idx)=>{
+  changes+=flip;
+  let cls='token';
+  if(idx===m.unique||idx===m.correctness)cls+=' cite';
+  else if(idx<8)cls+=' early';
+  else if(idx>=m.start&&idx<m.start+16)cls+=' role';
+  if(flip)cls+=' flip';
+  const elem=el('span',piece.includes('<|im_end|>')?'⟨停止⟩':piece,cls);
+  elem.title='第 '+(idx+1)+' 个词元 · KL '+kl.toFixed(6)+(flip?' · 首选不同':'');
+  target.append(elem);
+  const entry=el('div','','entry');
+  entry.append(el('small',idx+1),el('b',piece===''?'⟨字内片段⟩':piece===' '?'⟨空格⟩':piece,'grow'),el('span',kl.toFixed(5),flip?'flip':'small'));
+  items.append(entry);
+ });
+ put('position','第 '+(m.unique+1)+' 个词元才能区分旧题，第 '+(m.correctness+1)+' 个报告正误。当前题号后首次出现“'+m.role+'”在第 '+(m.start+1)+' 个。全稿 '+z.tokens.length+' 个位置中有 '+changes+' 处首选不同。');
+}
+function paint(){
+ const r=rows[i],z=r[order];
+ $('pick').value=r.i;
+ put('index',(i+1)+' / '+rows.length);
+ for(const k in names)$(k).setAttribute('aria-pressed',k===order?'true':'false');
+ put('number','第 '+r.q+' 题　·　学生答错');
+ put('lineage',r.live3_update?'该行参加过 live3 适配':'未列入 live3 直接适配样本');
+ put('question',trim(r.source));
+ put('source',r.source);
+ put('route','固定折外预测　'+(tr[r.prediction]||r.prediction)+'　/　'+(tr[r.strategy]||r.strategy));
+ $('route').title=r.prediction+' / '+r.strategy;
+ const days=r.base.距最近相关作答天数;
+ const elapsed=days>=1?days.toFixed(1)+' 天':days*24>=1?(days*24).toFixed(1)+' 小时':(days*1440).toFixed(1)+' 分钟';
+ put('stats','严格早于本题的相关作答 '+r.base.相关作答数+' 次，其中 '+r.base.正确数+' 次正确。最近一次相隔约 '+elapsed+'。');
+ put('math','后三组共用的数学关系　'+r.math);
+ $('old').replaceChildren();$('records').replaceChildren();
+ const shown=order==='forward'?r.visible:[...r.visible].reverse();
+ for(const raw of shown){
+    const ref=raw.match(/^\[(\d+)\]/)[1],yes=r.results[ref]===1;
+    $('old').append(el('span',ref+(yes?' ✓ 对':' × 错'),yes?'tag':'tag bad'));
+    $('records').append(el('div',raw,'raw'));
+ }
+ put('pairing','错配取自训练行 '+r.donor+'。'+(r.changed?'只替换建议，旧题与正误保持不变。':'两人的建议相同，作为重复对照。'));
+ $('compare').replaceChildren();
+ arms.forEach((a,j)=>{
+  const h=z[a],b=el('article','','part '+(a==='own'?'own':'arm-'+a)),s=el('div','','line');
+  s.append(el('span','0'+(j+1),'idx'),el('h3',titles[j],'grow'),el('span',h.pass_all?'通过':'未通过',h.pass_all?'verdict':'verdict fail'));
+  const prompt=[ '只看本人的历史与公共任务要求。','加入上方数学关系，不指定下一步。', r.advice_own, r.advice_swap][j];
+  b.append(s,el('p',prompt,'desc'),el('p',h.draft,'draft'));
+  const final=el('div','','choice');
+  final.append(el('div','先引 ['+h.ref+']　·　'+(h.exact_fact?'正误一致':'正误有误')+'　·　'+h.kind+'　·　'+(h.ended?'正常结束':'达到 192 词元上限'),'small'));
+  const bits=el('div','','bits');
+  criteria.forEach((name,k)=>{
+    const yes=h.reader_bits[k]==='1';
+    bits.append(el('span',(yes?'✓ ':'× ')+name,yes?'y':'n'));
+  });
+  final.append(bits,el('p',h.reason,'crit'));b.append(final);$('compare').append(b);
+ });
+ put('demo',r.example);
+ fillTokens(z);
+}
+$('pick').onchange=()=>{i=$('pick').selectedIndex;paint()};
+$('prev').onclick=()=>{i=(i+rows.length-1)%rows.length;paint()};
+$('next').onclick=()=>{i=(i+1)%rows.length;paint()};
+for(const k in names)$(k).onclick=()=>{order=k;paint()};
+put('history','另一个实验用 '+paper.history.toLocaleString('zh-CN')+' 次较晚作答预测下一次正误。按学生平均的对数损失越低越好。原统计和题干为 '+paper.loss.A.toFixed(4)+'，加整体表现为 '+paper.loss.global.toFixed(4)+'，加整体与近期表现为 '+paper.loss.window.toFixed(4)+'。后两者差异仍有不确定性。');
+paint();
+</script>
+</body>
+</html>

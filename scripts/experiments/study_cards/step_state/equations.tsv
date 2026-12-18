@@ -1,0 +1,325 @@
+90	mult
+92	mult
+103	S	1	0	1	0	22	11	x+6	internal	reverse
+245	D	5	0	1	0	24	6	x	age
+256	V	3	2	0	0	26	8	x
+259	V	2	3	0	0	25	11	x
+327	S	3	-4	1	0	24	7	A,x
+328	S	2	0	1	0	30	10	A,x
+329	S	3	2	1	0	34	8	A,x
+332	S	5	0	1	0	360	60	2x,3x,x	group
+333	S	2	15	1	0	75	20	A,x
+334	S	5	0	1	0	60	10	A,x
+335	constant
+336	S	4	0	1	0	20	4	x,A
+337	bound
+341	D	5	0	2	0	60	20	A	group
+344	D	3	0	1	0	100	50	A,x
+345	constant
+353	D	4	0	1	0	60	20	A,x
+371	other
+376	mult
+397	S	1	6	1	0	30	12	A	age
+401	V	3	90	0	0	120	10	x	age	shift	group
+402	S	5	3	1	3	54	8	5x	age	shift
+414	E	3	5	4	0	0	5	x
+417	E	14	10	16	2	0	4	x
+418	E	20	130	25	0	0	26	x
+419	E	15	-10	12	5	0	5	x
+420	E	6	-12	9	-24	0	4	x
+421	E	4	19	5	1	0	18	x
+441	S	1	10	1	0	50	20	A
+607	S	3	32	1	0	560	132	x+40	group
+608	S	9	0	1	0	300	30	x,3x,6x	chain	group
+609	S	6	-3	1	0	102	15	4x-3	chain	group	age
+610	S	6	5	1	0	222	31	A,x	divrem	scope
+611	S	6	3	1	0	129	18	4x+3	chain	group
+612	D	3	0	1	0	50	25	A,x
+613	S	80	0	10	0	450	5	A,B	scale
+614	D	4	0	1	5	7	4	A	chain
+615	E	1	30	3	-60	0	45	x+30,2x+30	internal	branch
+616	D	5	0	2	0	36	12	A	group
+617	S	4	0	1	0	120	24	A	div	scope
+618	D	2	0	1	0	10	10	A
+623	mult
+640	E	2	20	5	2	0	6	x,A
+641	E	4	-2	6	-14	0	6	x,A
+642	E	4	28	5	-2	0	30	x,A	vary
+643	E	5	10	6	-8	0	18	A	scale
+644	E	1	50	3	-150	0	100	x	vary
+645	E	5	4	7	-28	0	16	A	vary
+662	S	4	0	1	0	40	8	A,x	scale
+667	multi
+668	multi
+674	other
+676	other
+711	other
+748	bound
+769	V	3	0	0	0	27	9	x
+770	V	2	-5	0	0	31	18	x
+771	D	3	-8	1	0	100	54	x
+772	D	6	0	1	0	30	6	A	age
+773	S	6	3	1	3	55	7	x+3	age	shift
+921	S	3	0	1	0	36	9	A,x
+927	S	4	-3	1	0	47	10	x
+928	S	4	4	1	0	49	9	3x,x,x+4	group
+942	D	2	0	1	0	10	10	A,x	external	equalchange
+943	D	2	20	1	0	80	60	x,A
+1023	other
+1029	S	1	4	1	0	50	23	x	age
+1030	S	5	1	1	1	50	8	5x	age	shift
+1031	S	6	5	1	5	45	5	x	age	shift
+1032	S	1	13	1	10	101	39	A,B	age	shift
+1033	D	3	0	1	0	20	10	x-1	age	shift
+1034	S	1	10	1	5	35	10	A,B	age	shift
+1035	D	3	0	1	0	12	6	A	age
+1036	constant
+1041	symbolic
+1044	symbolic
+1060	F	2	10	0	0	10	10	A
+1061	bound
+1062	E	3	10	5	2	0	4	x
+1063	E	2	-10	1	-2	0	8	x,A
+1064	E	4	6	6	-4	0	5	x,A
+1065	E	8	-23	5	-5	0	6	A
+1066	E	2	12	5	-6	0	6	A
+1082	E	8	50	12	-10	0	15	x+50	vary
+1088	E	5	20	9	-16	0	9	A	vary
+1092	S	3	0	1	0	240	60	A,x
+1094	D	1	-4	0	4	-2	6	x	internal	reverse
+1095	S	2	30	1	0	180	50	x	external
+1096	D	4	-30	1	30	0	20	4x	internal
+1100	D	7	-24	1	24	0	8	x	internal
+1101	S	3	0	1	0	32	8	x	internal
+1104	S	4	20	1	0	520	100	A,x	external
+1105	S	3	-10	1	6	80	21	A	external
+1106	D	3	-20	1	20	10	25	3x,x	internal
+1117	bound
+1118	V	4	1	0	0	17	4	x	divrem
+1119	bound
+1120	S	4	8	1	0	403	79	A	divrem	scope	partial
+1121	F	30	14	0	0	15	15	A	divrem	limit
+1122	F	4	5	0	0	11	11	A	divrem
+1123	V	8	7	0	0	95	11	x	divrem
+1124	F	4	8	0	0	9	9	A	divrem	limit
+1125	symbolic
+1140	D	4	0	1	0	24	8	A
+1141	D	3	80	1	0	500	210	4x+80
+1142	D	2	10	1	30	0	20	B	external
+1143	D	3	0	1	0	50	25	A,x
+1152	D	2	10	1	0	110	100	x,A
+1153	D	4	-30	1	0	150	60	A,x
+1154	D	3	-180	1	-40	0	70	3x,x	external
+1155	D	6	0	1	0	270	54	A
+1156	D	5	0	2	0	24	8	B,A	group
+1157	D	4	19	1	31	0	4	B	external
+1158	D	3	0	1	0	8	4	-x+5	external	equalchange
+1159	D	3	-46	1	0	154	100	x,A	external
+1160	S	3	0	1	0	160	40	A,x
+1161	S	2	-2	1	0	22	8	A,x	age
+1162	S	5	2	1	0	50	8	x,A
+1172	D	5	20	1	0	300	70	x
+1173	D	4	0	1	0	240	80	x
+1175	S	5	0	1	0	300	50	x,3x,2x	group
+1176	S	3	0	1	0	464	116	x,A
+1177	D	4	-9	1	0	60	23	x,A
+1178	S	3	4	1	0	60	14	x
+1206	image
+1210	other
+1212	other
+1214	mult
+1220	mult
+1227	image
+1239	S	1	3	1	0	25	11	A,x	age
+1240	S	4	-5	1	-5	40	10	A	age	shift
+1241	V	2	15	0	0	61	23	x+15	age	shift
+1242	V	3	2	0	0	59	19	2x+2,x+2	age	shift
+1243	V	4	146	0	0	170	6	x	age	shift	group
+1244	S	8	-2	1	-1	69	8	x	group	age	shift
+1245	S	1	8	1	10	30	6	A,B	age	shift
+1246	S	1	6	1	0	72	33	x	age
+1254	other
+1287	E	20	0	24	-72	0	18	A
+1288	E	5	90	7	0	0	45	x
+1289	E	9	5	7	15	0	5	A	vary
+1290	E	3	4	4	-3	0	7	x,A
+1291	E	9	40	12	10	0	10	x,A
+1292	E	2	20	3	-30	0	50	A,x	vary
+1293	E	4	-66	2	0	0	33	x,A
+1294	E	45	15	60	-60	0	5	A	vary
+1295	E	4	48	6	8	0	20	A
+1296	E	6	-10	8	-24	0	7	A
+1297	E	4	12	6	-12	0	12	A
+1308	E	3	8	5	2	0	3	x
+1310	E	4	0	5	-10	0	10	x,A
+1313	E	5	70	7	-10	0	40	x,A
+1314	E	3	23	5	-11	0	17	A
+1330	D	6	-20	1	20	5	9	x	internal
+1331	S	2	0	1	0	24	8	-x+10	internal
+1333	D	4	-9	1	9	-6	4	4x,x	internal	reverse
+1334	D	3	-10	1	10	0	10	B	internal
+1335	D	3	-7	1	7	0	7	3x,x	internal
+1336	D	2	-8	1	8	-4	12	B	internal	reverse
+1337	S	2	40	1	-10	561	177	2x	external
+1338	D	1	-5	0	5	0	10	x	internal
+1339	S	3	-20	1	20	160	40	A,B	internal
+1468	S	1	12	1	0	58	23	x,A	chain
+1469	S	2	-2	2	1	23	6	A,x+1,x	group	chain
+1470	S	9	0	1	0	220	22	x,3x,6x	chain	group
+1480	E	3	12	5	-8	0	10	A
+1482	E	2	16	4	-14	0	15	A,x	vary
+1483	E	1	50	3	-150	0	100	x,A	vary
+1484	E	4	5	5	-3	0	8	x,A
+1485	E	4	19	7	-2	0	7	A	vary
+1487	E	10	18	16	-6	0	4	A	scale
+1488	E	4	7	5	-10	0	17	A	vary
+1489	E	6	-5	5	15	0	20	A	vary
+1491	S	4	0	4	0	104	13	2x,x	scale
+1496	E	2	8	4	-10	0	9	A,x	vary
+1498	D	2	0	1	0	18	18	4x-13	group
+1526	V	-2	42	0	0	24	9	x	reverse
+1527	D	6	0	1	0	25	5	A	age
+1727	E	10	1000	20	-200	0	120	A	scale
+1740	mult
+1800	image
+1910	D	3	80	1	0	280	100	x
+1914	S	5	-6	1	0	60	11	x	group
+1915	S	7	0	1	0	88	11	4x	group
+1916	S	9	-9	1	0	51	6	3x-3	chain	group
+1917	V	1	10	0	0	100	90	x	internal	reverse
+1919	bound
+1921	E	3	10	4	-1	0	11	x	vary
+1922	E	3	9	4	-4	0	13	A	vary
+1923	E	14	19	18	-17	0	9	A	scale
+1958	S	5	0	1	0	600	100	x	group
+1963	other
+1978	D	4	-12	1	12	0	8	A	internal
+1979	S	2	0	1	0	24	8	-x+9	internal
+1982	S	2	-20	1	0	100	40	A	external
+2100	S	8	1	1	0	109	12	5x+1	chain	group
+2101	S	3	2	1	0	110	27	A,x	divrem	scope
+2102	D	5	-11	2	1	24	12	B,x,A	group
+2103	S	6	3	1	0	73	10	4x+3	chain	group
+2106	mult
+2115	E	4	17	7	-10	0	9	x,A
+2116	E	2	20	3	-30	0	50	x,A	vary
+2117	E	7	31	8	-2	0	33	A,x+3,x	vary
+2118	E	12	14	14	-8	0	11	A	scale
+2119	E	6	18	8	-24	0	21	A	vary
+2129	other
+2130	other
+2131	other
+2132	other
+2133	other
+2134	other
+2135	other
+2136	other
+2137	other
+2138	other
+2189	V	2	6	0	0	24	9	x
+2192	D	10	0	1	0	27	3	x+5	age	shift
+2228	F	3	-2	0	0	8	8	4x-2
+2229	S	8	0	1	0	72	8	4x,x	age	group
+2230	S	3	20	1	0	180	40	x,A
+2231	F	6	0	0	0	5	5	A	group
+2232	S	9	0	1	0	300	30	x,3x,6x	chain	group
+2233	D	4	0	1	0	12	4	4x-3	external	equalchange
+2234	D	3	80	1	0	500	210	A
+2235	D	3	0	1	0	64	32	A	external
+2236	D	3	4	1	0	18	7	A,x
+2239	S	2	0	1	0	21	7	x
+2240	V	4	0	0	0	32	8	x-7	external
+2267	E	3	0	5	-14	0	7	x,A
+2268	E	20	-10	18	-2	0	4	x,A
+2276	S	3	-10	1	6	80	21	3x	external
+2277	D	3	-6	1	6	0	6	B	internal
+2278	D	1	-5	0	5	0	10	x	internal
+2285	F	15	6	0	0	7	7	A	divrem
+2286	F	9	4	0	0	5	5	A	divrem	limit
+2287	V	22	5	0	0	137	6	x	divrem
+2288	S	49	19	1	0	2019	40	A	divrem
+2289	symbolic
+2290	F	18	13	0	0	24	24	A	divrem
+2291	F	49	16	0	0	17	17	A	divrem	limit
+2293	S	4	0	1	0	75	15	A	div	partial
+2341	other
+2342	S	2	0	1	0	660	220	x-190	internal
+2343	S	6	0	1	-5	100	15	B,x,5x	chain	group
+2350	mult
+2371	S	4	-2	1	-2	36	8	x	age	shift
+2374	D	5	0	1	0	28	7	x	age	shift
+2382	E	4	5	5	0	0	5	x
+2383	E	2	20	4	6	0	7	x,A
+2384	E	1000	10000	1500	-5000	0	30	x,A	partial
+2385	E	4	-2	6	-14	0	6	x,A
+2398	D	4	-9	1	9	0	6	B	internal
+2422	F	20	8	0	0	9	9	A	divrem	limit
+2423	S	7	0	1	0	48	6	A	div	partial
+2424	S	49	8	1	0	2408	48	A	divrem
+2425	F	9	7	0	0	8	8	A	divrem	limit
+2426	F	15	6	0	0	7	7	A	divrem
+2427	symbolic
+2428	bound
+2429	V	3	1	0	0	16	5	x	divrem
+2430	F	49	16	0	0	17	17	A	divrem	limit
+2431	S	6	3	1	0	59	8	A	divrem	scope
+2432	symbolic
+2433	S	25	0	1	0	520	20	x	div
+2583	D	8	0	1	0	21	3	x+7,8x+7	age	shift
+2584	D	8	0	1	0	28	4	x	age	shift
+2617	other
+2621	V	3	0	0	0	96	32	x+4,x+4,x-8	internal	group
+2623	mult
+2624	mult
+2633	S	1	30	1	0	90	30	x	geometry
+2675	conflict
+2678	F	30	14	0	0	15	15	A	divrem	limit
+2679	S	5	0	1	0	60	10	x	div	partial
+2721	symbolic
+2756	S	5	0	1	0	420	70	x,2x,3x	group
+2822	V	3	3	0	0	39	12	x+3,2x+3	age	shift
+2900	S	1	3	1	-3	48	24	x+6,x	age	shift
+3100	other
+3186	mult
+3245	other
+3254	E	6	18	8	-24	0	21	A	vary
+3258	V	25	0	0	0	575	23	50x	scale
+3261	V	2	-3	0	0	27	15	x+27
+3284	S	-1	35	-1	6	33	4	x	age	shift
+3285	D	3	0	1	0	24	12	x	age	shift
+3449	D	3	0	1	0	20	10	x	external
+3486	other
+3493	S	3	0	1	0	360	90	x
+3494	D	1	-10	0	10	0	20	x	internal
+3495	D	5	0	1	0	120	30	x
+3530	S	4	0	1	0	20	4	x,A
+3581	F	9	2	0	0	11	11	A	divrem
+3637	S	1	-20	1	0	100	60	A	group
+3638	E	15	135	60	0	0	3	30x	scale	rate
+3640	S	2	2	1	0	320	106	A
+3641	S	2	2	1	0	320	106	x
+3642	D	3	-8	1	0	100	54	A
+3646	S	3	5	1	-2	43	10	A,B	external
+3647	conflict
+3657	E	5	-30	3	-2	0	14	x
+3666	S	-1	15	-1	12	15	6	x	age	shift
+3687	V	6	0	0	0	60	10	x	chain
+3688	symbolic
+3689	image
+3713	S	3	2	1	0	22	5	A,x
+3817	E	10	14	1	122	0	12	A,10x	place	partial
+4080	mult
+4086	mult
+4087	mult
+4128	V	25	0	0	0	375	15	50x	scale
+4132	V	2	3	0	0	29	13	x
+4195	image
+4344	V	4	146	0	0	170	6	x	age	shift	group
+4345	S	1	3	1	-3	48	24	x+6,x	age	shift
+4836	mult
+4839	mult
+4841	V	1	26	0	0	30	4	x	internal	group
+4883	image
+5052	bound
+5105	bound
+5813	other

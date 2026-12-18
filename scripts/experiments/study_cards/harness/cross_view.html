@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>证据与教学正文 · 140 人逐题核对</title>
+<style>
+:root{font:16px/1.7 system-ui,"Microsoft YaHei",sans-serif;color:#192d39;background:#f4f5f1;--teal:#00645e;--edge:#d5ddd8}
+body{margin:0 auto;max-width:1220px;padding:28px 4%}header{border-top:5px solid var(--teal);padding-top:16px}
+h1{font:700 clamp(24px,3.6vw,40px)/1.35 "Microsoft YaHei",sans-serif;margin:6px 0}
+h2{font-size:19px;margin:10px 0}b{color:var(--teal)}small,footer{color:#50626b;font-size:14px}
+p{margin:8px 0}table{font-variant-numeric:tabular-nums;border-collapse:collapse;width:100%;white-space:nowrap;font-size:15px}
+th,td{border-bottom:1px solid var(--edge);text-align:right;padding:7px 14px}th:first-child,td:first-child{text-align:left}
+th{background:#e0ebe7;color:#174948}tr:hover{background:#f2f6f5}section,article{background:#fff;border:1px solid var(--edge);border-radius:10px;padding:18px;margin:15px 0}
+nav{display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:12px 0;position:sticky;top:0;background:#f4f5f1;z-index:2}
+button,select,input{background:white;border:1px solid #829394;color:#1d3439;border-radius:6px;padding:8px;font:inherit;font-size:15px}
+button{background:#005d57;color:white;border-color:#005d57;cursor:pointer}button:disabled{opacity:.5}
+input{width:135px}#columns{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+article{margin:0;min-width:0}.body,details p{overflow-wrap:anywhere;white-space:pre-wrap}summary{cursor:pointer;color:#164e53;padding:6px 0}
+details{border-top:1px solid var(--edge);padding:4px 0}details p{font-size:15px}.body{margin:10px 0 18px}
+.grade{background:#edf5f3;border-radius:6px;padding:10px;color:#214f4c;font-size:14px}
+.warn{color:#973d17}mark{background:#fff1bd;padding:0 2px}
+@media(max-width:760px){#columns{grid-template-columns:1fr}body{padding:15px 3%}nav{position:static}section,article{padding:12px}}
+</style>
+<header><b>LONGTUTOR　/　2026.12.16</b>
+<h1>找回的旧题，导师用上了吗？</h1>
+<p>固定同一写作模型，比较 140 名开发学生的证据卡、诊断和教学反馈。每个条件保留全部学生。</p></header>
+<section><div style="overflow:auto"><table><thead><tr><th>写作输入</th><th>找回 / 69</th><th>正文引用 / 69</th><th>卡外引用 / 140</th><th>有效评分</th><th>Content 四维均分</th></tr></thead><tbody id="summary"></tbody></table></div>
+<small>找回与引用按人计，要求命中可定位的参考旧题。方括号题号只反映引用行为。四维均分按全体算，缺分取 1 和 5 给出范围。R 和 E 只检查引用。</small></section>
+<nav><select id="contrast" aria-label="对照"></select><select id="filter" aria-label="筛选"></select><input id="search" placeholder="按当前题号查找" aria-label="当前题号">
+<button id="prev">上一人</button><select id="person" aria-label="学生"></select><button id="next">下一人</button><small id="n"></small></nav>
+<main id="detail"></main>
+<footer>原文来自开发集。内容评分沿用 LongTutor 的单字段函数，北邮 deepseek-v4-flash。参考正文仅用于分析。E 为看到 A 和 B 后提出的探索性顺序调整。数据仅保存在本地文件中。</footer>
+<script>
+const data=/*PAYLOAD*/,rows=data.rows;
+const names={A:'旧卡 · 旧诊断',B:'新卡 · 旧诊断',C:'旧卡 · 新诊断',D:'新卡 · 新诊断',R:'新卡逆序 · 旧诊断',E:'共同答对题优先 · 旧诊断'};
+const $=id=>document.getElementById(id);
+function el(parent,tag,txt,cls){let n=document.createElement(tag);if(txt!=null)n.textContent=txt;if(cls)n.className=cls;parent.append(n);return n}
+function opt(id,key,text){el($(id),'option',text).value=key}
+for(const [a,name] of Object.entries(names)){
+ const s=data.summary.arms[a],tr=el($('summary'),'tr'),count=k=>rows.filter(r=>r[a][k]).length;
+ let vals=s?[...new Set(s.bounds.map(v=>v[4].toFixed(3)))].join(' – '):'未送评';
+ for(const v of [a+'　'+name,count('retrieved'),count('matched'),count('outside'),s?s.valid:'—',vals])el(tr,'td',v)
+}
+for(const [k,v] of Object.entries({AB:'只换卡',AC:'只换诊断（旧卡）',BD:'只换诊断（新卡）',AD:'同时更换',BR:'只反转新卡',BE:'共同答对题优先',AE:'旧卡与追加组',RE:'逆序与追加组'}))opt('contrast',k,k[0]+' → '+k[1]+'　'+v)
+for(const [k,v] of Object.entries({all:'全部学生',gain:'新增参考引用',lose:'丢失参考引用',skip:'找回但未引用',sw:'诊断变化',out:'卡外题号',wrong:'引用只答错的题',cap:'达到生成上限',up:'四维分上升',down:'四维分下降',miss:'缺失评分'}))opt('filter',k,v)
+const dims=['history_score','strategy_score','coherence_score','comprehension_score'];
+function score(z){return z.scores?dims.reduce((t,k)=>t+z.scores[k],0)/4:null}
+function matches(x){
+ let [a,b]=$('contrast').value,l=x[a],r=x[b],s=score(l),t=score(r);
+ if(!x.qid.includes($('search').value.trim()))return false;
+ return {all:true,gain:!l.matched&&r.matched,lose:l.matched&&!r.matched,skip:r.retrieved&&!r.matched,sw:x.old!=x.released,out:r.outside,wrong:r.wrong,cap:r.cap,up:s!=null&&t!=null&&s<t,down:s!=null&&t!=null&&s>t,miss:'ABCD'.includes(b)&&(s==null||t==null)}[$('filter').value]
+}
+function fold(parent,title,text){let e=el(parent,'details');el(e,'summary',title);el(e,'p',text);return e}
+function show(){
+ let i=Number($('person').value),x=rows[i-1],main=$('detail');main.replaceChildren();
+ let index=$('person').selectedIndex;$('prev').disabled=index<=0;$('next').disabled=index<0||index>=$('person').length-1;
+ if(!x){el(main,'p','没有符合条件的学生，请调整筛选。');return}
+ let prompt=el(main,'section');el(prompt,'b','第 '+i+' 人　/　当前题 '+x.qid+'　/　'+(x.strict?'无同刻记录':'存在同刻记录'));
+ el(prompt,'p',x.current,'body');el(prompt,'small','参考诊断　'+x.gold+'　　可核参考旧题　'+(x.refs.join('、')||'无'));fold(prompt,'查看参考正文',x.reference);
+ let grid=el(main,'div');grid.id='columns';
+ for(const a of $('contrast').value){
+  let z=x[a],col=el(grid,'article');el(col,'b',a+'　'+names[a]);el(col,'h2',z.prediction);
+  el(col,'small','模型引用　'+(z.used.join('、')||'无异题')+'　　'+(z.matched?'命中参考':z.retrieved?'找回未引用':x.refs.length?'未找回':'无可核参考')+'　　'+z.length+' 词元');
+  if(z.cap||z.wrong||z.outside)el(col,'p',[z.cap?'到达长度上限':'',z.wrong?'引用只答错的题':'',z.outside?'有卡外引用':''].filter(Boolean).join('　'),'warn');
+  const body=el(col,'div',null,'body');
+  for(let part of z.text.split(/(\[\d+\])/g))el(body,/^\[\d+\]$/.test(part)?'mark':'span',part);
+  const s=score(z);el(col,'p',s!=null?'四维均分 '+s.toFixed(2)+'　历史 / 策略 / 连贯 / 易懂　'+dims.map(k=>z.scores[k]).join(' / ')+'　总体 '+z.scores.overall_score:'RE'.includes(a)?'只分析引用，未送评':'缺失评分，保留分母','grade');
+  if(z.reason)fold(col,'查看裁判理由',z.reason);
+  el(col,'h2','可引用记录　'+z.records.length+' 条');
+  z.records.forEach((text,j)=>{let q=z.visible[j];fold(col,'第 '+(j+1)+' 条　['+q+']　'+(text.endsWith('正确')?'答对':'答错')+(x.refs.includes(q)?'　参考题':'')+(z.used.includes(q)?'　已引用':''),text)})
+ }
+}
+function filter(){
+ let current=$('person').value,sub=rows.filter(matches);$('person').replaceChildren();
+ for(const x of sub)opt('person',x.i,'第 '+x.i+' 人 · '+x.qid);
+ if(sub.some(x=>x.i==current))$('person').value=current;
+ $('n').textContent=sub.length+' / 140 人';show()
+}
+for(let k of ['filter','contrast','search'])$(k).oninput=filter;
+$('person').onchange=show;
+for(const k of ['prev','next'])$(k).onclick=()=>{$('person').selectedIndex+=k=='prev'?-1:1;show()};
+filter();
+</script></html>

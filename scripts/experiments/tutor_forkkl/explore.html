@@ -1,0 +1,51 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>导师在同一个位置建议写什么</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;background:#f5f4ef;color:#192f34;font:16px/1.75 "Microsoft YaHei",sans-serif}main{max-width:1150px;margin:auto;padding:26px 20px 60px}
+header{font-size:13px;color:#306559;letter-spacing:.12em}h1,h2{line-height:1.45;margin:10px 0}h1{font-size:clamp(24px,3vw,34px)}h2{font-size:18px}p{margin:8px 0;white-space:pre-wrap;overflow-wrap:anywhere}small,.note{color:#506166;font-size:14px}
+section,article,nav{background:white;border:1px solid #d8dddc;border-radius:12px;padding:15px 18px;margin-top:14px}
+nav{display:flex;gap:12px;align-items:center;flex-wrap:wrap}select,button{background:white;color:inherit;font:inherit;padding:4px 9px;border:1px solid #acc1bc;border-radius:6px;cursor:pointer}
+section.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(265px,1fr));gap:12px;background:none;border:0;padding:0}article{margin:0;border-top:4px solid #467e78}article:first-child{border-top-color:#6e767a}article:last-child{border-top-color:#bf622c}
+b{color:#96491b}.token{padding:2px 3px;margin:1px;border-color:transparent;background:#eef3f2;font-size:15px}
+.diff{background:#fce2be;color:#7d3e0c}.selected{background:#184b48;color:white}#tokens{margin:10px 0;line-height:2.4}input{width:100%;accent-color:#184b48}
+table{width:100%;text-align:left;border-collapse:collapse;font-variant-numeric:tabular-nums}th,td{padding:7px;border-bottom:1px solid #d9dddd}td:last-child,th:last-child{text-align:right}th{font-size:14px;color:#495860}.bar{display:inline-block;background:#327c71;height:10px;margin-right:8px;max-width:42%;vertical-align:middle}
+</style><main>
+<header>LONGTUTOR　/　冻结教师　/　真实训练记录</header><h1>同一段学生回答，教师会建议下一步写什么？</h1>
+<p>先看 376 号。旧记录只说做错，导师却写了“当时你把……”。点选橙色词元，可以比较有卡和无卡教师在那个位置各自最想写的词。</p>
+<nav><label>训练学生 <select id="who"></select></label><label>实际前缀 <select id="path"><option value="plain">父代原稿</option><option value="generic">无卡训练时</option><option value="skill">加卡训练时</option></select></label><button id="next">下一处首选词分歧</button></nav>
+<section><p id="question"></p></section>
+<section class="grid"><article><h2>父代原稿</h2><p id="orig"></p></article><article><h2>无卡建议</h2><p id="gen"></p></article><article><h2>加卡建议</h2><p id="sk"></p></article></section>
+<section><h2 id="where"></h2><input id="slider" aria-label="词元位置" type="range" min="0" value="0"><p id="prefix"></p>
+<table><thead><tr><th>教师所见内容</th><th>教师首选词</th><th id="prob"></th></tr></thead><tbody id="values"></tbody></table>
+<p id="hint" class="note"></p></section>
+<section><h2 id="legend"></h2><div id="tokens"></div><details><summary>查看连贯原文</summary><p id="answer"></p></details></section>
+<p class="note">同一份冻结权重逐位置打分，全部比较都沿用选定的真实学生前缀。概率来自未施加生成惩罚的教师分布。首选词分歧仅表示分布排序变化。只在建议稿与当前轨迹首次分开时另有建议词的概率。字节词元在单独解码不完整时显示编号。此页不发出网络请求。</p>
+</main><script>
+const rows=__ROWS__, el=id=>document.getElementById(id);
+let x,idx;const labels={plain:"普通任务",copy:"要求复述原稿",generic:"要求复述无卡建议",skill:"要求复述加卡建议"};
+for(const i of new Set(rows.map(x=>x.i)))el('who').add(new Option(i+' 号',i));
+el('who').value='376';
+function selectCase(){
+ x=rows.find(x=>x.i==el('who').value&&x.path===el('path').value);
+ for(let [id,key] of [['question','q'],['orig','original'],['gen','generic'],['sk','skill'],['answer','answer']])el(id).textContent=x[key];
+ el('slider').max=x.text.length-1;
+ el('legend').textContent='逐词元读原稿　·　'+x.diff.length+' / '+x.text.length+' 处有卡与无卡首选不同';
+ el('next').disabled=x.diff.length===0;
+ el('tokens').replaceChildren(...x.text.map((word,j)=>{let b=document.createElement('button');b.className='token'+(x.diff.includes(j)?' diff':'');b.textContent=word.replaceAll('\n','↵')||'·';b.onclick=()=>show(j);return b}));
+ show(x.diff[0]??x.candidate.skill?.j??0)
+}
+function show(j){
+ idx=j;el('slider').value=j;
+ [...el('tokens').children].forEach((v,i)=>v.classList.toggle('selected',i===j));
+ el('where').textContent='第 '+(j+1)+' 个词元　·　学生实际写了「'+x.text[j]+'」';
+ el('prefix').textContent='已经写到　'+(x.text.slice(0,j).join('')||'尚未开始');
+ el('prob').textContent='教师给实际词的概率';
+ el('values').replaceChildren();
+ for(let k of Object.keys(labels)){
+ let tr=el('values').insertRow();tr.insertCell().textContent=labels[k];tr.insertCell().textContent=x.top[k][j];
+ let td=tr.insertCell(),v=x.prob[k][j],b=document.createElement('span');b.className='bar';b.style.width=(v*42)+'%';td.append(b,(100*v).toFixed(2)+'%')}
+ el('hint').textContent=Object.entries(x.candidate).filter(([k,v])=>v.j===j).map(([k,v])=>(k==='skill'?'加卡':'无卡')+'建议从这里改写为「'+v.word+'」，相应教师给该词 '+(v.probs[k]*100).toFixed(1)+'%。').join(' ');
+}
+el('who').onchange=el('path').onchange=selectCase;el('slider').oninput=e=>show(+e.target.value);
+el('next').onclick=()=>show(x.diff.find(j=>j>idx)??x.diff[0]);selectCase();
+</script></html>

@@ -1,0 +1,37 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>数学纠错得失 · 7B</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f7f6f1;color:#1a3437;font:16px/1.7 system-ui,"Microsoft YaHei",sans-serif}main{max-width:1420px;padding:30px 4%;margin:auto}small{color:#476367}h1{font-size:29px;margin:.25em 0}h2{font-size:18px;margin:0}nav,.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}nav{padding:14px 0;border-block:1px solid #c2d1cc;margin:20px 0}button,select,input{font:inherit;background:white;border:1px solid #acbebb;border-radius:6px;padding:6px 11px;color:inherit}button{cursor:pointer}button:hover,button:focus-visible{background:#e1efea}input{max-width:125px}article{background:white;border-radius:9px;padding:17px 20px;margin:12px 0}section{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}pre{white-space:pre-wrap;font:inherit;overflow-wrap:anywhere;margin:8px 0}b{border-radius:4px;padding:2px 7px;font-size:14px;background:#eceae5}.P{background:#d7f2e2;color:#105c4d}.E{background:#fce4da;color:#933815}.bar{background:#dfe6e4;height:6px;margin:9px 0 15px}.bar div{background:#187969;height:6px}summary{cursor:pointer;color:#166559}#stat{flex:1}#note{font-size:14px} @media(max-width:840px){section{grid-template-columns:1fr}main{padding:18px}article{margin:4px 0}}
+</style><main><small>LONGTUTOR　/　固定开发集　/　2026.12.17</small>
+<h1>数学步骤改对了多少，又改坏了多少？</h1>
+<div>86 名文字题学生中，联合 42 有 35 人得到可行讲解。正误两词组新增 16 人，失去 17 人。以下为 Codex 单人审阅，未计入官方 Content。</div>
+<nav><select id="filter" aria-label="筛选">
+<option value="all">全部 140 人</option><option value="new">两词组新达标</option><option value="lost">两词组不再达标</option><option value="keep">两词组保持达标</option><option value="fix">全词表组新达标</option><option value="break">全词表组不再达标</option><option value="old">旧错 38 人</option><option value="seen">训练卡历史中出现过</option><option value="pic">含图题</option></select>
+<input id="search" type="search" placeholder="序号或题号" aria-label="序号或题号"><span id="stat"></span>
+<button id="prev">上一人</button><button id="next">下一人</button></nav><div id="body"></div>
+<small>可行指至少给出一个可执行的数学步骤，未发现明显错误、关键歧义或直接代答。引用合格仅说明所有明确引用的异题号在卡上均答对且无冲突，未核实每条文字描述。含图题不判数学。各组回复原样保留。</small></main>
+<script>
+const data=/*ROWS*/,el=id=>document.getElementById(id),tag=(name,text,cl='')=>{const t=document.createElement(name);t.textContent=text;t.className=cl;return t}
+let idx=0
+function render(){
+const kind=el('filter').value,term=el('search').value.trim(),rows=data.filter(x=>{
+const [u,v,b]=x.answers.map(a=>a.mark==='P')
+return (!term||String(x.num)===term||term===x.q)&&({all:true,new:!u&&b,lost:u&&!b,keep:u&&b,fix:!u&&v,break:u&&!v,old:x.old,seen:x.overlap,pic:!x.answers[0].mark})[kind]})
+const target=el('body');target.replaceChildren()
+if(!rows.length){el('stat').textContent='没有匹配记录';return}
+idx=(idx+rows.length)%rows.length;el('stat').textContent=(idx+1)+' / '+rows.length
+const x=rows[idx],p=tag('article',''),h=tag('details','')
+p.append(tag('h2','学生序号 '+x.num+'　'+(x.overlap?'训练卡中出现过此题　':'')+(x.old?'旧错子集':'')),tag('pre',x.question))
+h.append(tag('summary','查看可引用历史 · '+x.history.length+' 条'),...x.history.map(y=>tag('pre',y)));p.append(h);target.append(p)
+let grid=tag('section','')
+x.answers.forEach((a,i)=>{
+let card=tag('article',''),head=tag('div','','row'),bar=tag('div','','bar'),level=tag('div','')
+head.append(tag('h2',['联合 42','全词表组','正误两词组'][i]),tag('b',({P:'可行',E:'有误',U:'含混',D:'代答'})[a.mark]||'含图未判',a.mark||''))
+const n=rows.filter(r=>r.answers[i].mark).length,ok=rows.filter(r=>r.answers[i].mark==='P').length
+level.style.width=(n?100*ok/n:0)+'%';bar.append(level)
+card.append(head,tag('small','当前筛选中可行 '+ok+' / '+n+' 份已判稿'),bar,tag('b',a.safe?'引用合格':a.refs.length?'引用需复核':'未引异题号',a.safe?'P':''),tag('small',a.cap?'　达到 192 词元上限':''),tag('pre',a.text||'（空回复）'))
+grid.append(card)})
+target.append(grid)
+}
+el('filter').onchange=el('search').oninput=()=>{idx=0;render()};el('prev').onclick=()=>{idx--;render()};el('next').onclick=()=>{idx++;render()};render()
+</script></html>

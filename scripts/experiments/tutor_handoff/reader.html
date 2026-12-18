@@ -1,0 +1,41 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'"><title>LongTutor · 逐句对照</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;padding:32px 24px;max-width:1140px;background:#f4f5f3;color:#182d35;font:16px/1.6 system-ui,"Microsoft Yahei",sans-serif}small,.note{font-size:14px;color:#496268}header{border-bottom:2px solid #195b5a;padding-bottom:18px}h1{margin:5px 0;font-size:clamp(23px,3vw,34px);line-height:1.3}h2{font-size:20px;margin:8px 0}p{margin:8px 0}nav{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}select,button{font:inherit;border:1px solid #b6cbc8;color:inherit;border-radius:6px;padding:7px 11px;max-width:100%;background:white;cursor:pointer}button:hover,select:hover{border-color:#116158}button:disabled{opacity:.5;cursor:default}.link{color:#106156;background:#dfefeb;border:0}.cards{display:grid;grid-template-columns:1fr 1fr;gap:14px}article,section{min-width:0;padding:18px;background:white;border:1px solid #dce4e1;border-radius:10px;overflow-wrap:anywhere}section{margin:12px 0;background:#edf2f1}article+article{border-top:4px solid #006a64}.row{position:relative;padding:6px 8px 6px 36px;white-space:pre-wrap}.num{position:absolute;left:8px;font-size:14px;color:#708180}.badge{padding:1px 6px;font-size:13px;display:inline-block;margin-right:6px;border-radius:4px;background:#d1eee0;color:#105843}.warn{background:#fbe4d5;color:#91411c}.err{background:#fff4ee}.divide{border-top:1px solid #dbe0db;padding-top:10px;margin-top:12px}strong{color:#00645f}summary{color:#115652;cursor:pointer;font-size:14px}details{margin-top:15px}#stem{white-space:pre-line}.foot{margin-top:16px}#tally{margin-bottom:10px;font-size:15px} @media(max-width:700px){body{padding:14px}.cards{grid-template-columns:1fr}article,section{padding:12px}button,select{font-size:14px}}
+</style><header><small>LongTutor　/　固定开发集 · 86 人 × 2 份权重</small><h1>导师说到哪一句，该轮到学生？</h1><p class="note">左侧保留原稿，右侧只允许提前结束。每个编号对应一个候选句段，按原文顺序排列。</p></header>
+<nav><button class="link" id="a">老虎与孔雀 · 说反了</button><button class="link" id="b">等式 · 停早了</button><button class="link" id="c">找除数 · 漏了式子</button><button class="link" id="d">被减数 · 单位混淆</button></nav>
+<nav><select aria-label="权重" id="arm"><option value="joint42">联合 42</option><option value="joint314">联合 314</option></select><select aria-label="方案" id="method"><option value="live3">动态找错</option><option value="fixed3">冻结找错</option><option value="static">110 字后句末</option><option value="ask110">110 字后首问</option></select><select aria-label="过滤" id="filter"><option value="all">全部</option><option value="won">数学被救回</option><option value="lost">数学合格变不合格</option><option value="mixed">数学救回但教学分降</option><option value="inside">已有问题移到结尾</option><option value="different">动态与冻结不同</option><option value="empty">没留下步骤也没错句</option><option value="silent">原文没有合格追问</option></select><select aria-label="记录" id="which"></select><button id="prev">上一份</button><button id="next">下一份</button></nav>
+<div id="tally"></div><main><section><small id="title"></small><h2 id="stem"></h2><div id="result"></div></section><div class="cards"><article id="orig"></article><article id="reply"></article></div></main>
+<div class="note foot">步骤、错句和直接答案只标首次出现。可回应的问题要求能做一个具体中间任务，且此前无错、无直接答案。标签由 Codex 单人核算，欢迎按原文复核。计数只含当前题无图的学生。联合 42 展示北邮 DeepSeek V4 Flash 对历史、策略、连贯、易懂的评分及四维均分，沿用原版 Content 函数。联合 314 只做数学复核。没有观察到学生看到改稿后的反应。</div>
+<script>
+const data=/*DATA*/;
+const el=k=>document.getElementById(k);
+const pick=k=>el(k).value;
+const option=k=>el(k).selectedOptions[0].text;
+const add=(root,tag,s,cls='')=>{let a=document.createElement(tag);a.textContent=s;a.className=cls;root.append(a);return a};
+const label=z=>z.ok?"步骤合格":[z.err?"有错句":"",z.empty?"未到步骤":"",z.leak?"直接给答案":""].filter(Boolean).join("、");
+function delta(r,m){const a=r.grade.full?.avg,b=r.grade[m]?.avg;return a!=null&&b!=null?b-a:null}
+function matches(r){if(r.arm!=pick("arm"))return false;let m=pick("method"),z=r.flags[m],f=r.flags.full;
+return {all:true,won:z.ok&&!f.ok,lost:!z.ok&&f.ok,mixed:z.ok&&!f.ok&&delta(r,m)<0,inside:z.turn&&f.any&&!f.turn,different:r.flags.live3.b!=r.flags.fixed3.b,empty:z.empty,silent:!r.a.length}[pick("filter")]}
+let active=[];
+function card(r,m,root){
+ root.replaceChildren();let z=r.flags[m],g=r.grade[m];
+ add(root,"h2",(m=="full"?"原稿":option("method"))+"　"+z.chars+" 字");
+ add(root,"strong",g?.avg!=null?"四维均分 "+g.avg.toFixed(2)+"　"+(g.origin=="cached"?"复用":"本轮"):"本组未评分");
+ add(root,"div",g?.vals.length?"历史、策略、连贯、易懂　"+g.vals.join(" / "):"仅显示本地核算","note");
+ add(root,"p",label(z)+(z.turn?" · 留下可回答的问题":z.any?" · 正文有可回答的问题":""));
+ const rows=add(root,"div","","divide");
+ for(let j=1;j<=z.b;j++){let x=add(rows,"div","","row"+(j===r.e?" err":""));add(x,"span",String(j),"num");
+ for(let [yes,text,bad] of [[j===r.p,"有效步骤",0],[j===r.e,"错句",1],[j===r.d,"答案",1],[r.a.includes(j),"追问",0]])if(yes)add(x,"span",text,bad?"badge warn":"badge");
+ add(x,"span",r.t.slice(j>1?r.ends[j-2]:0,r.ends[j-1]).trim())}
+ if(g?.reason){let b=add(root,"details","");add(b,"summary","查看裁判原评语");add(b,"p",g.reason,"note")}}
+function show(){let r=active[el("which").selectedIndex],m=pick("method");document.querySelector("main").hidden=!r;el("next").disabled=el("prev").disabled=active.length<2;
+ el("tally").textContent=active.length?"第 "+(el("which").selectedIndex+1)+" / "+active.length+" 份":"当前条件没有记录";if(!r)return;
+ el("title").textContent="开发序号 "+r.i+"　·　题号 "+r.q;el("stem").textContent=r.stem;
+ let d=delta(r,m);el("result").textContent=label(r.flags.full)+" → "+label(r.flags[m])+"　｜　"+(r.flags[m].stop?"保留前 "+r.flags[m].b+" 段":"保持原稿")+(d===null?"":"　｜　四维均分变化 "+(d>0?"+":"")+d.toFixed(2));card(r,"full",el("orig"));card(r,m,el("reply"))}
+function refresh(i=Number(pick("which"))){active=data.filter(matches);let w=el("which");w.replaceChildren();for(let x of active)add(w,"option","#"+x.i+" · 题 "+x.q).value=x.i;if(active.some(x=>x.i===i))w.value=i;show()}
+for(let k of ["arm","method","filter"])el(k).onchange=()=>refresh();
+el("which").onchange=show;
+for(let [k,n] of [["prev",-1],["next",1]])el(k).onclick=()=>{let w=el("which");w.selectedIndex=(w.selectedIndex+n+active.length)%active.length;show()};
+for(let [k,i] of [["a",40],["b",21],["c",9],["d",52]])el(k).onclick=()=>{el("arm").value="joint42";el("filter").value="all";el("method").value="live3";refresh(i)};
+refresh(40);
+</script></html>

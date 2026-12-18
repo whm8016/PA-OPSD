@@ -155,3 +155,9 @@ python -m scripts.experiments.study_cards.bridge_opd --packet packet --panel pan
 online 用更新中的学生采样，fixed 关闭适配器采样，每步都重采。学生和固定教师在同一条公开回复前缀上分别使用公开输入和带备课说明的输入。逐样本前 64 个生成位置含首次 EOS，前 8 个权重 3，其余 1，按权重和归一再除以批量 4。只最小化教师到学生的全词表 KL。reverse 分支切换方向。训练采样温度 0.8、top_p 0.95，LoRA 初始化固定 42，学习率 5e-5。每步保存 rollouts.jsonl、steps.jsonl，最终保存 adapter、receipt.json 和 generate/responses.jsonl。学生部署与冻结对照均为公开输入、贪心、批量 4、最多 192 token。
 
 [正式归档](../../../outputs/pa_opsd/bridge_opd_20261213_r3/) 的 verify.py 核对生成和训练 token，summary.py 无参复算诊断，指定全部已评分组名则按题号配对自举复算 Content。grade.py 只封装固定 LongTutor 上游 Content 函数与北邮网关，运行前须另行取得本轮授权。裁判只看到参考和候选，不会独立核验旧题是否真实。各目录包含输入与失败记录，复跑应新建目录。
+
+### 2026-12-14　双旧题、备课算式与教学反馈
+
+- 同人换题换序使用 cf_switch.py、cf_readout.py、cf_confirm.py，分别见 [77 人](../../../outputs/pa_opsd/cf_switch_20261214_r4/README.md) 与 [131 人复验](../../../outputs/pa_opsd/cf_confirm_20261214_r9/README.md)。观察自由生成与强制引用前缀的差异。
+- 两行算式从 cf_math_clean.py 进入 cf_math.py。cf_regret.py 计算草稿分歧，cf_arithmetic.py 与 cf_execute.py 用算式执行结果修正候选。公开输入与回传后评分见 [数学主试验](../../../outputs/pa_opsd/cf_math_20261214_r5/README.md)。cf_role_read.py 用于 [改条件](../../../outputs/pa_opsd/cf_roles_20261214_r7/README.md)，cf_svamp.py 用于 [英文双题](../../../outputs/pa_opsd/cf_svamp_20261214_r8/README.md)。
+- 自然教学用 cf_feedback.py 复用 cf_train.py 的示范和 cf_public.py 的公开提示，按 [独立的 188 条训练协议](../../../outputs/pa_opsd/cf_feedback_20261214_r6/README.md) 执行。算式模型没有接入这一轮教学。

@@ -1,0 +1,56 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>同一道旧题，可以怎么迁移？</title>
+<style>
+:root{font:16px/1.65 "Microsoft YaHei",sans-serif;color:#162f3b;background:#f3f4f1;--ink:#135d5a;--thin:#d7dfdb}
+*{box-sizing:border-box}body{margin:0}main{max-width:1240px;margin:auto;padding:28px}
+h1{font-size:clamp(24px,3.2vw,35px);margin:.2em 0}h2{font-size:18px;margin:0 0 10px}
+span,small,summary{font-size:14px}small{color:#52656e}.cap{color:var(--ink);font-size:13px;letter-spacing:.08em;font-weight:bold}
+header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap}
+nav,.tabs{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+button,select{font:inherit;background:white;border:1px solid #b9cac4;color:var(--ink);border-radius:6px;padding:6px 12px;cursor:pointer}
+button:disabled{color:#94a6a2;cursor:default}
+button[aria-pressed=true]{color:white;background:var(--ink);border-color:var(--ink)}
+#old{margin:20px 0 12px;padding:16px 20px;background:#dfede8;border-left:4px solid var(--ink);white-space:pre-wrap}
+#views{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:14px 0}
+article{padding:20px;background:white;border:1px solid var(--thin);border-radius:9px;min-width:0;overflow-wrap:anywhere}
+section{padding:12px 0;white-space:pre-wrap;border-bottom:1px solid var(--thin)}
+details{padding:9px 0;white-space:pre-wrap;color:#52656e}summary{cursor:pointer;color:var(--ink)}
+.note{background:#fbf5e9;padding:14px;margin-top:12px;font-size:15px;border-radius:5px}
+.mark{font-weight:bold;color:#9c461e}.pass{color:#155f55;font-weight:bold}
+#joint{font-size:15px;margin-left:auto}.mute{font-size:14px;color:#5d6771}
+@media(max-width:780px){main{padding:14px}#views{grid-template-columns:1fr}button,select{font-size:14px}}
+</style><main>
+<div class="cap">LONGTUTOR　 /　 7B　 ·　 真实学情对照</div><header><h1>同一道旧题，可以怎么迁移？</h1>
+<nav><button id="prev" aria-label="上一对">←</button><select id="pick" aria-label="选择旧题"></select><button id="next" aria-label="下一对">→</button></nav></header>
+<small>每对学生做过同一道旧题，结果相同。切换备课方式，查看两份完整辅导是否都能准确利用旧题。</small>
+<div id="old"></div><div id="tabs" class="tabs"></div><div id="views"></div>
+<small>判定来自额外 DK 盲审和指定题号核对，可能误判。H 旧题错误　A 无据推断　M 当前数学错误　D 代答　U 无可执行提示　X 缺旧题　O 无上述错误　+ 有具体联系。全页仅含训练池样本，关闭页面即可退出。</small>
+</main><script>
+const cases=/*CASES*/;
+const names={plain:'普通输入',anchor:'指定旧题',single:'单题备课',shuffle:'错配备课',pair:'配对备课'};
+const $=id=>document.getElementById(id);
+function add(parent,tag,text,cls){const e=document.createElement(tag);e.textContent=text;if(cls)e.className=cls;parent.append(e);return e}
+let idx=0,arm='pair';
+for(const [i,c] of cases.entries())$('pick').add(new Option((i+1)+' / '+cases.length+'　旧题 '+c.anchor,i));
+function detail(col,heading,txt){const e=add(col,'details','');add(e,'summary',heading);add(e,'div',txt)}
+function draw(){
+ const c=cases[idx];$('pick').selectedIndex=idx;$('next').disabled=idx===cases.length-1;$('prev').disabled=idx===0;
+ $('old').textContent='旧题 ['+c.anchor+']　两人都'+(c.right?'答对':'答错')+'\n'+c.old;
+ $('tabs').replaceChildren();$('views').replaceChildren();
+ for(const k of Object.keys(names)){
+ const btn=add($('tabs'),'button',names[k]);btn.setAttribute('aria-pressed',k===arm);btn.onclick=()=>{arm=k;draw()}}
+ const good=c.students.filter(s=>s.arms[arm].passed).length;
+ add($('tabs'),'span','有效联系　'+good+' / 2',good===2?'pass':'mark').id='joint';
+ for(const s of c.students){
+ const card=add($('views'),'article',''),r=s.arms[arm],m=s.meta;
+ add(card,'h2','学生 '+m.i+'　当前题 ['+m.current+']');
+ add(card,'small',s.prediction+(m.seen?'　·　有本题旧记录':'')+(m.peer_seen?'　·　另一新题在历史中':''));
+ add(card,'section',s.current);detail(card,'核对可见记录',s.context.join('\n\n'));
+ if(r.note)add(card,'section','给导师的备课建议\n'+r.note,'note');
+ if(r.foil)detail(card,'备课时额外比较的题面',r.foil);
+ add(card,'section',r.text||'（空稿）');add(card,'section',(r.passed?'有效联系':'未满足联系要求')+'　'+r.code+'　'+(r.observed?'指定题与正误可核':'请核对指定题与正误'),r.passed?'pass':'mark');
+ add(card,'section',r.reason,'mute');
+ detail(card,'对照阅读其余四组',Object.keys(names).filter(k=>k!==arm).map(k=>names[k]+'\n'+s.arms[k].text).join('\n\n'))
+ }}
+$('prev').onclick=()=>{idx--;draw()};$('next').onclick=()=>{idx++;draw()};$('pick').onchange=()=>{idx=$('pick').selectedIndex;draw()};draw();
+</script></html>

@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LongTutor · 哪道旧题可以引用</title>
+<style>
+:root{--ink:#173342;--blue:#153f54;--accent:#046d62;--faint:#e3f1ec;--paper:#fbfaf6;--line:#ccd8d6;--muted:#506674;--brick:#974325;--orange:#ffefdf}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--paper);font:16px/1.66 "Segoe UI","Microsoft YaHei UI","PingFang SC",sans-serif;font-variant-numeric:tabular-nums}
+main,header>div,footer{width:min(1140px,94%);margin:auto}
+header{border-top:6px solid var(--accent);background:#fff;border-bottom:1px solid var(--line)}
+header>div,.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+header>div{padding:14px 0}
+header small{font-weight:600;letter-spacing:.06em;color:var(--muted)}
+strong{font-weight:650}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(23px,3.25vw,33px);line-height:1.38;letter-spacing:-.02em}
+h2{font-size:19px}h3{font-size:16px}p{overflow-wrap:anywhere}
+label{cursor:pointer}select,button{font:inherit;color:inherit;min-height:41px;border:1px solid #90a7a9;border-radius:6px;background:white;padding:6px 11px;max-width:100%;cursor:pointer}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #d87725;outline-offset:3px}
+button:hover:not(:disabled){box-shadow:0 0 0 2px #9acbbd}
+button:disabled{opacity:.52;cursor:default}
+button[aria-pressed=true]{background:var(--blue);color:white;border-color:var(--blue)}
+input{accent-color:var(--accent);width:17px;height:17px;vertical-align:-3px}
+small,.note{font-size:14px;color:var(--muted)}
+.filters{display:grid;grid-template-columns:1fr 1fr 1.25fr;gap:18px;margin:18px 0 10px}
+.filters label{display:grid;gap:4px;font-size:14px;color:var(--muted);min-width:0}
+.filters select{width:100%;color:var(--ink);font-size:16px}
+.map{display:flex;min-height:13px;border-radius:2px;overflow:hidden}
+.map span{transition:width .15s}
+#solid,.dot.ok{background:var(--accent)}#open,.dot.unclear{background:#c96a38}#absent,.dot.none{background:#cfd6d5}
+.legend{display:flex;flex-wrap:wrap;gap:3px 24px;font-size:14px;margin-top:6px}
+.dot{display:inline-block;width:11px;height:11px;margin-right:6px;border-radius:2px}
+.nav{margin:22px 0 12px;padding-top:14px;border-top:1px solid var(--line)}
+.tools{display:flex;flex-wrap:wrap;align-items:center;gap:7px}
+#idx{font-size:15px}
+#case{max-width:280px}
+.grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:20px;align-items:start}
+.sheet{padding:20px;border:1px solid var(--line);background:white;border-radius:10px;min-width:0}
+.lead{font-size:18px;font-weight:650;margin:8px 0}
+.group{color:var(--accent);font-size:14px;font-weight:650;letter-spacing:.05em}
+.sep{border:0;border-top:1px solid var(--line);margin:15px 0}
+.data{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 18px;margin:13px 0}
+.data b{display:block;color:var(--blue);font-size:19px}
+.evidence{padding:15px 0 0;border-top:1px solid var(--line);margin-top:17px}
+.evidence h3{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:5px}
+.evidence p{margin:7px 0 0}
+.outcome{font-size:14px;background:var(--faint);color:var(--accent);padding:2px 9px;border-radius:5px}
+.outcome.bad{color:var(--brick);background:var(--orange)}
+.callout{background:var(--faint);padding:16px 17px;border-left:4px solid var(--accent);border-radius:4px;margin:15px 0}
+.callout.warn{background:var(--orange);border-color:var(--brick)}
+.callout h3{margin-bottom:5px}
+.callout.warn h3{color:var(--brick)}
+#quoted{font-size:17px;color:var(--blue);font-weight:600;margin:5px 0 10px}
+#answer{margin:7px 0}#field{font-size:15px}
+#choices{margin-top:9px}
+#switch{margin-top:8px}#try[aria-pressed=true]{background:var(--brick);border-color:var(--brick)}
+#changed{padding:10px 0 2px;color:var(--muted);font-size:14px}
+#used{font-weight:600;margin:6px 0}
+details{margin-top:16px;border-top:1px solid var(--line);padding-top:12px}
+summary{cursor:pointer;font-weight:600}
+details p,footer p{margin:8px 0}
+footer{font-size:14px;margin:20px auto 25px;color:var(--muted)}
+a{color:var(--accent);text-underline-offset:4px}
+@media(max-width:790px){.grid,.filters{grid-template-columns:1fr}.filters{gap:9px}.sheet{padding:15px}.nav{gap:10px}.grid{gap:12px}header small{font-size:12px}main,header>div,footer{width:92%}button,select{min-height:44px}#case{max-width:100%}.data{gap:10px}.tools{gap:6px}.data b{font-size:17px}}
+@media print{header{border-top:0}.sheet{break-inside:avoid}.nav .tools button{display:none}details{break-inside:avoid}body{font-size:13px}.filters{margin:5px 0}.nav{margin:7px 0}}
+</style></head>
+<body>
+<header><div><h1>哪道旧题可以引用？</h1><small>LongTutor　/　280 道公开当前错题　/　离线复核</small></div></header>
+<main>
+<div class="filters">
+<label>怎样找旧题<select id="rel"><option value="math">人工核过的主关系相同</option><option value="leaf">最后一个知识标签相同</option><option value="overlap">至少有一个知识标签相同</option></select></label>
+<label>已知的信息<select id="view"><option value="total">每批答对总数</option><option value="diagnosis">总数和预测的诊断类别</option><option value="features" selected>总数和全部本地诊断特征</option></select></label>
+<label>浏览范围<select id="filter"><option value="all">所有当前题</option><option value="unknown">旧题正误仍有多种可能</option><option value="known">可确定所选旧题的正误</option><option value="none">没有可选旧题</option></select></label>
+</div>
+<div class="row"><div class="note" id="coverage"></div><div class="note">每次最多检索两条，固定先后顺序</div></div>
+<div class="map" aria-hidden="true"><span id="solid"></span><span id="open"></span><span id="absent"></span></div>
+<div class="legend">
+<span><i class="dot ok"></i>正误可确定 <b id="nk"></b></span>
+<span><i class="dot unclear"></i>正误有歧义 <b id="nu"></b></span>
+<span><i class="dot none"></i>没有可选旧题 <b id="nn"></b></span>
+</div>
+<div class="row nav">
+<div class="tools"><button type="button" id="prev">上一例</button><label><select aria-label="选择匿名样本" id="case"></select></label><button type="button" id="next">下一例</button><span id="idx"></span></div>
+<button type="button" id="home">回到年龄与气球示例</button>
+</div>
+<section id="main" class="grid" aria-live="polite">
+<article class="sheet">
+<div class="row"><strong class="group" id="head"></strong><span class="note" id="chapter"></span></div>
+<p id="question" class="lead"></p>
+<div class="note" id="relation"></div>
+<div class="sep"></div>
+<div class="row"><h2>查看两种历史</h2><span class="note" id="source"></span></div>
+<div class="tools" id="switch">
+<button type="button" aria-pressed="true" id="actual">原始记录</button>
+<button type="button" aria-pressed="false" id="try">模拟互换正误</button>
+</div>
+<div id="history"></div>
+<div id="changed"></div>
+</article>
+<aside class="sheet">
+<h2>本地分类器的判断</h2>
+<div class="data">
+<div><small>预测的诊断类别</small><b id="diag"></b></div>
+<div><small>相关练习答对 / 总数</small><b id="hits"></b></div>
+<div><small>距最近一次答对</small><b id="gap"></b></div>
+<div><small>末尾连续答对</small><b id="streak"></b></div>
+</div>
+<p class="note" id="certainty"></p>
+<div class="callout" id="status"><h3 id="state"></h3><p id="field"></p><p class="note" id="choices"></p></div>
+<h2>导师可以怎样回应</h2>
+<p id="used"></p>
+<label><input type="checkbox" id="check"> 允许回查本例的逐题记录</label>
+<p id="quoted"></p><p class="note" id="qualify"></p>
+</aside>
+</section>
+<details><summary>如何复算这些结果</summary>
+<p>把当前题、199 条原始历史中的严格更早记录、题干、知识标签、时间、顺序和每一批的答对总数固定。在可行的正误排列中，分别固定本地分类器的输出或其全部输入特征。通过逐题递推核对每种排列可达到的特征，再用另一份按批计算的结果逐项检查计数。这里只显示事件级证据，模型并未看到诊断金标。</p>
+<p>每条候选旧题都早于当前题，且当时仅出现一次。排除本题和同一模板。先按时间，再按题干相似度排序。诊断器的相关练习按任一标签相交定义，和左侧的旧题检索条件可以不同。显示的统计数字只是诊断器的一部分。连续答对按原记录顺序计算，同一时刻没有可证实的内部先后。</p>
+<p>蓝绿色表示选出的旧题正误都已唯一确定。橙色表示至少一道仍不能确定。模拟记录是依条件构造的可能情况，不代表另外一位真实学生。原记录和模拟结果始终在左侧明示，右侧示范只有在事实能唯一确定或允许回查后才引用正误。整题作答无法说明学生用过哪种解法。</p>
+</details>
+</main>
+<footer><p>研究用途 · 公开二阶段和开发各 140 人。人工关系限于受审题库中的总量、差量和两种分配。部分题需要图片，页面只展示已有文字。示例题 441、1160、1161 补画了原文省略的填空线。示范问句由规则撰写，未做语义评分。所有操作仅在本机完成。</p></footer>
+<script id="bundle" type="application/json">@@AUDIT@@</script>
+<script>
+
+'use strict';
+const get = key => document.getElementById(key);
+const put = (key, v) => { get(key).textContent = v; };
+const data=JSON.parse(get("bundle").textContent);
+const cases=data.cases, items=data.items;
+const zh={'Conceptual Gap':'概念缺失','Transfer Deficit':'迁移困难','Procedural Error':'过程错误','Recall Failure':'回忆失败'};
+const desc={math:'只比较主关系。两道题的目标、其他条件和可选解法可能不同。',overlap:'任意相同标签可能只是较宽的数学模块。不能据此推断解法相同。',leaf:'末级标签相同只表示题库分类相同。不能据此断言学生用过同一解法。'};
+let u=614,rel='math',level='features',pool=[],alt=false;
+function kind(s){
+  return s.old.length===0?'none':s[level].options.length===1?'known':'unknown';
+}
+function menu(){
+  alt=false;
+  rel=get('rel').value;
+  level=get('view').value;
+  const filter=get('filter').value;
+  const stats=data.stats[rel];
+  let n=cases.length,unknown=stats[level].changes,known=stats.available-unknown;
+  put('coverage','在 '+n+' 道当前题中，'+stats.available+' 道检索到了候选旧题。');
+  put('nk',known);put('nu',unknown);put('nn',n-stats.available);
+  get('solid').style.width=(100*known/n)+'%';
+  get('open').style.width=(100*unknown/n)+'%';
+  get('absent').style.width=(100*(n-stats.available)/n)+'%';
+  pool=cases.filter(e=>filter==='all'||kind(e[rel])===filter);
+  const pick=get('case');
+  pick.replaceChildren();
+  for (const item of pool){
+    const option=document.createElement('option');
+    option.value=String(item.u);
+    option.textContent=(item.u<=560?'二阶段 ':'开发组 ')+item.u+' · 题 '+item.q;
+    pick.append(option);
+  }
+  if(!pool.some(x=>x.u===u))u=pool[0].u;
+  pick.value=String(u);
+  draw();
+}
+function body(q) {
+  const text=items[q].t;
+  if(q==='441')return text.replace('共有棵','共有____棵').replaceAll(',','，').replaceAll('.','。');
+  if(q==='1160')return text.replaceAll('球有个','球有____个').replaceAll(',','，').replaceAll('.','。');
+  if(q==='1161')return text.replaceAll('今年岁','今年____岁').replaceAll(',','，').replaceAll('.','。');
+  return text;
+}
+function assign(name,x,tag){
+  const e=document.createElement(name);
+  e.textContent=x;
+  if(tag)e.className=tag;
+  return e;
+}
+function draw(){
+  const j=pool.findIndex(x=>x.u===u), a=pool[j],s=a[rel],z=s[level],q=items[a.q];
+  const two=z.options.length>1;
+  if(!two)alt=false;
+  const bits=alt?z.alt:s.value, h=alt?z.h:a.h, label=alt?z.label:a.label;
+  put('idx',(j+1)+' / '+pool.length);
+  get('case').value=String(u);
+  put('head','当前错题　'+q.q);
+  put('chapter',q.leaf);
+  put('question',body(a.q));
+  put('relation',desc[rel]);
+  get('actual').setAttribute('aria-pressed',String(!alt));
+  get('try').setAttribute('aria-pressed',String(alt));
+  get('try').disabled=!two;
+  put('source',alt?'构造的对照':'真实作答');
+  const history=get('history');
+  history.replaceChildren();
+  if(!s.old.length)history.append(assign('p','按当前条件没有候选旧题，不能由此断言学生从没学过。','evidence'));
+  s.old.forEach((b,i)=>{
+    const correct=bits[i]==='1';
+    const card=assign('div','','evidence');
+    const t=assign('h3','旧题'+('甲乙'[i])+'　'+b.q);
+    t.append(assign('span',correct?'当时答对':'当时答错','outcome'+(correct?'':' bad')));
+    card.append(t,assign('p',body(b.q)),assign('p',items[b.q].leaf+'　·　所在批次 '+b.n+' 题答对 '+b.k+' 题','note'));
+    history.append(card);
+  });
+  const stmt=two?'对照改动题号 '+z.flips.map(x=>x.q).join('、')+' 的正误。'+(z.same?'每批内每组知识标签的答对数也保持不变。':'每个时间戳的答对数保持不变。'):'';
+  put('changed',stmt);
+  put('diag',zh[label]||label);
+  put('hits',h[1]+' / '+h[0]);
+  put('gap',h[2]<0?'无成功记录':h[2]<1?(h[2]*24).toFixed(2)+' 小时':h[2].toFixed(2)+' 天');
+  put('streak',h[3]+' 次');
+  put('certainty',a.fixed?'本例仅凭各批总分就能确定这个模型的输出。':'本例在同总分条件下有多个可能的模型输出。');
+  get('status').classList.toggle('warn',two);
+  const reveal=get('check').checked;
+  put('state',!s.old.length?'没有候选证据':two?'指定事实仍有多种可能':'指定事实可以确定');
+  put('field',!s.old.length?'题目仍保留在 280 道分母中。':two?'当前已知信息允许 '+z.options.length+' 种旧题正误组合。':'所有满足条件的历史对这些旧题的记录都一致。');
+  put('choices',s.old.length?'依甲乙顺序可为 '+z.options.map(x=>[...x].map(b=>b==='1'?'对':'错').join('、')).join('　或　'):'');
+  const known=i=>reveal||z.options.every(x=>x[i]===z.options[0][i]);
+  const jWin=s.old.findIndex((x,i)=>known(i)&&bits[i]==='1');
+  const jLoss=s.old.findIndex((x,i)=>known(i)&&bits[i]==='0');
+  let text='',used='',suffix='示范只依据记录核对正误，不判断错因。';
+  const selected=jWin>=0?jWin:jLoss;
+  if(a.q==='441'&&rel==='math'&&u===614){
+    const shared='这道题里，50 棵是哪两种树的总数？';
+    if (jWin>=0){
+      const intro=s.old[jWin].q==='1161'?'还记得你做对的姐妹年龄题吗？两人的年龄合起来是 22 岁。':'还记得你做对的红白气球题吗？两种颜色的气球合起来有 160 个。';
+      text=intro+shared;
+    } else text=shared;
+    suffix='树木题还给了相差 10 棵的条件。这里只回顾“两个量合起来”的关系。';
+  } else if(jWin>=0){
+    text='你之前做对了第 '+s.old[jWin].q+' 题。先看看当时题目给了什么条件，和眼前这题又有什么不同？';
+  } else if(jLoss>=0){
+    text='第 '+s.old[jLoss].q+' 题当时没答对。我们先把这道新题的已知条件列出来，再看看能否一起核对那一题。';
+  } else text='先看当前题。你能指出要找的量和用得到的条件吗？';
+  if(selected<0)used='暂不引用个人正误';
+  else used=(reveal?'已回查记录':'由已知信息确定')+' · 旧题 '+s.old[selected].q;
+  put('used',used);
+  put('quoted','“'+text+'”');
+  put('qualify',suffix+(alt?' 当前显示模拟情境。':''));
+}
+for(const id of ['rel','view','filter'])get(id).onchange=menu;
+get('check').onchange=draw;
+get('case').onchange=()=>{u=Number(get('case').value);alt=false;draw();};
+get('actual').onclick=()=>{alt=false;draw();};
+get('try').onclick=()=>{alt=true;draw();};
+function step(d){
+  u=pool[(pool.findIndex(x=>x.u===u)+d+pool.length)%pool.length].u;
+  alt=false;draw();
+}
+get('prev').onclick=()=>step(-1);get('next').onclick=()=>step(1);
+get('home').onclick=()=>{
+  get('rel').value='math';get('view').value='features';get('filter').value='all';
+  get('check').checked=false;u=614;menu();
+};
+menu();
+</script>
+</body></html>

@@ -1,20 +1,5 @@
 # 教学动作级蒸馏与三轮技能验证
 
-## 裸基座诊断监督 A/B
-
-此训练入口使用 Python 3.11 或更新版本，并需要 PyTorch、Transformers、PEFT、SciPy 和 Safetensors。
-
-固定 Qwen2.5-7B-Instruct 基座、初始 LoRA、固定教师、训练样本及顺序。A 使用 `--arm pa`，B 使用 `--arm pa_gold_diag`，两组共用 `--material records --start-from-base`。A 优化动作 KL、话术 JSD 和格式损失。B 另在学生的诊断位置增加权重 1 的四分类金标交叉熵。正式训练为 72 条、36 次更新、种子 20261127。
-
-```bash
-python -m scripts.experiments.action_distillation.v3 --bundle "$BUNDLE" --model "$MODEL" --out "$RUN/A" --start-from-base --teacher-mode fixed --material records --arm pa
-python -m scripts.experiments.action_distillation.v3 --bundle "$BUNDLE" --model "$MODEL" --out "$RUN/B" --start-from-base --teacher-mode fixed --material records --arm pa_gold_diag
-```
-
-`BUNDLE` 指向按下文准备的裸基座输入包，`MODEL` 指向回执核验的权重目录，`RUN` 是已创建的实验目录。各组回执包含起点、教师模式、材料和最终权重哈希。准备和训练需要本地数据及模型。
-
-LongTutor 正式对照使用上游提交 `ba40af3b9e976f5960c42a15a645c0e9c3a7d718` 的 `eval_ai_tutor.py` 与 `compute_ai_tutor_eval_metrics.py`。A/B 用同一批开发集 140 条、相同生成参数及同一 `deepseek-flash` 裁判。生成时服务加载各组 LoRA，温度 0，输出上限 3,000 token。训练内结构化生成由 `evaluate.py` 提供，仅用于排查。
-
 新运行的 GPU 实例、共享存储、SSH/SCP 和账单收尾按 [北邮平台接入指南](../../../docs/北邮普惠算力平台接入指南.md) 执行。下文的 AutoDL 目录和自动关机参数用于对应历史运行。
 
 ## Baseline 3 训练侧分类器软标签

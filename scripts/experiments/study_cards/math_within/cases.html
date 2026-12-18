@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>同一条旧题，三种解法</title>
+<style>
+:root{--ink:#182e43;--teal:#066b64;--red:#a03d1a;--rule:#d4dfde}
+*{box-sizing:border-box}body{background:#f5f5ef;color:var(--ink);font:16px/1.65 "Microsoft YaHei",sans-serif;margin:auto;max-width:1250px;padding:22px}
+h1{font:700 34px serif;margin:10px 0}h2{font-size:19px;margin:0 0 8px}small{color:#4f6472}
+header{letter-spacing:1px;color:var(--teal);font-weight:700;font-size:14px}
+#bar{display:flex;gap:8px;flex-wrap:wrap;padding:14px 0}
+select,button{font:inherit;background:white;border:1px solid #799694;border-radius:5px;padding:5px 9px;color:inherit;cursor:pointer;max-width:100%}
+#next{background:var(--teal);color:white}#examples{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(315px,100%),1fr));gap:14px}
+section,article{padding:15px;background:white;border:1px solid var(--rule);border-radius:8px;min-width:0}
+details{margin:10px 0}summary{cursor:pointer}pre{font:inherit;white-space:pre-wrap;overflow-wrap:anywhere;margin:0}
+hr{border:none;border-top:1px solid var(--rule);margin:12px 0}.P{color:var(--teal)}.E{color:var(--red)}.note{font-size:14px;margin:7px 0}
+#summary{background:#e2efec;padding:12px;border-left:4px solid var(--teal);margin:16px 0}
+@media(max-width:680px){body{padding:10px;font-size:15px}h1{font-size:27px}}
+</style>
+<header>LONGTUTOR　/　开发集复核　·　2026.12.17</header>
+<h1>旧题引对了，下一步怎么算？</h1>
+<div id=summary>固定同一学生、题目、提示和引用顺序。38 道题，111 份公开输入生成的原稿。只有 9 道同时出现可执行步骤和明确错误，7 道可行稿四维均分更高，1 道更低，1 道缺分。<br><small>下方可先隐藏判断和评分，自行比较。数学判断由 Codex 逐稿给出，Content 为北邮旧分，数学模型只看当前题和回答。</small></div>
+<div id=bar><select id=set></select><button id=prev>上一题</button><select id=person></select><button id=next>下一题</button><button id=hide>隐藏判断与评分</button></div>
+<section id=prompt></section><hr><main id=examples></main>
+<script>
+const data=DATA;
+const el=k=>document.getElementById(k),esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+const labels={P:'数学步骤可行',E:'明确错误',D:'直接代答',U:'推进不清楚'};
+const filters=[['可行与错误同题',t=>t.pair],['全部复核题',t=>true],['均有明确错误',t=>t.items.every(r=>r.code=='E')],['有缺失评分',t=>t.items.some(r=>!r.v)],['从未在所查旧稿中出现',t=>t.items.every(r=>!r.seen)]];
+let subset=[],hidden=false;
+function show(i){
+ i=(Number(i)+subset.length)%subset.length;el('person').value=String(i);
+ const t=subset[i];
+ let h='<pre>'+esc(t.question)+'</pre><details><summary>展开查看引用依据 · '+esc(t.refs)+'</summary>'+t.history.map(z=>'<pre>'+esc(z)+'</pre>').join('<hr>')+'</details>';
+ if(!hidden&&t.pair)h+='<b>可行稿减错误稿　'+esc(t.delta)+'</b>';
+ el('prompt').innerHTML=h;
+ el('examples').innerHTML=t.items.map(x=>{
+ let tag=hidden?'稿件 '+x.label:'<span class="'+x.code+'">'+x.label+'　'+labels[x.code]+'</span>';
+ let s='<article><h2>'+tag+'</h2><pre>'+esc(x.text)+'</pre>';
+ if(!hidden){
+ s+='<hr><div class=note>'+esc(x.note)+'</div><b>'+(x.v?'四维均分 '+x.v[4].toFixed(2)+'　综合 '+x.v[5]:'原评分缺失')+'</b><br>';
+ if(x.v)s+='<small>历史 '+x.v[0]+'　策略 '+x.v[1]+'　连贯 '+x.v[2]+'　理解 '+x.v[3]+'</small><br>';
+ s+='<small>'+esc(x.sources.join(' / '))+' · '+x.n+' 词元'+(x.n==192?' · 达上限':'')+(x.seen?' · 旧审阅出现过':'')+'<br>数学模型末步 logit '+x.last.toFixed(2)+(x.pick?' · 组内最高':'')+'</small>'
+ }
+ return s+'</article>'
+ }).join('')
+}
+function options(arr){return arr.map((s,i)=>'<option value="'+i+'">'+esc(s)+'</option>').join('')}
+function choose(){
+ subset=data.filter(filters[Number(el('set').value)][1]);
+ el('person').innerHTML=options(subset.map(t=>'题 '+t.q+' · 第 '+t.number+' 人'));show(0)
+}
+el('set').innerHTML=options(filters.map(([s,f])=>s+' ('+data.filter(f).length+')'));el('set').value='0';
+el('set').onchange=choose;el('person').onchange=()=>show(el('person').value);
+el('prev').onclick=()=>show(+el('person').value-1);el('next').onclick=()=>show(+el('person').value+1);
+el('hide').onclick=()=>{hidden=!hidden;el('hide').textContent=hidden?'显示判断与评分':'隐藏判断与评分';show(el('person').value)};
+choose()
+</script></html>

@@ -1,0 +1,53 @@
+<!DOCTYPE html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>答对的是哪一道，发生在什么时候</title>
+<style>
+*{box-sizing:border-box}body{background:#f5f6f2;color:#172d32;margin:0 auto;max-width:1180px;padding:30px;font:16px/1.6 'Microsoft YaHei',sans-serif}
+h1{font:600 clamp(24px,3vw,34px) 'Microsoft YaHei';margin:8px 0}h2{font-size:19px;margin:20px 0 8px}
+small,.note{color:#48666d}input,select,button{border:1px solid #bcccca;border-radius:5px;padding:7px 10px;margin:4px 5px 4px 0;background:white;color:inherit;font:inherit}button{cursor:pointer}
+button:hover,select:focus{border-color:#008172}section{background:white;padding:16px 20px;border:1px solid #dce4df;border-radius:9px;margin-top:14px}
+table{border-collapse:collapse;width:100%;min-width:710px;text-align:left}th,td{vertical-align:top;border-top:1px solid #dce4df;text-align:left;padding:12px 10px;word-break:break-word}th{color:#36545b;font-size:14px}
+tr:first-child th{border:0}td:first-child{width:145px}td:last-child{width:145px}.ok{color:#096f58}.bad{color:#b45123}.wrap{overflow:auto}mark{background:#ffeabc;color:#76410e;border-radius:3px}b{color:#135773}summary{cursor:pointer;font-weight:600}pre{white-space:pre-wrap;font:inherit;margin:10px 0;padding:10px;background:#f3f6f5}
+@media(max-width:650px){body{padding:16px}section{padding:12px}td,th{padding:8px}}
+</style>
+<small>LONGTUTOR　/　7B　/　开发集　　2026.12.16</small>
+<h1>答对的是哪一道，发生在什么时候？</h1>
+<div class="note">每格显示模型自由生成的前 16 个词元，可能截在半句话。点击下方原卡可查历史。这里没有评价完整教学质量。</div>
+<section><select id="pool"><option value="strict">严格跨日 · 12 人</option><option value="all">全部跨日 · 26 人</option><option value="dev">原卡 · 140 人</option></select>
+<select id="person"></select><button id="prev">上一人</button><button id="next">下一人</button><span id="index"></span>
+<div id="counts" class="note"></div></section>
+<div id="content"></div>
+<script>
+const [dev,paired]=/*DATA*/;
+const el=id=>document.getElementById(id), arms=['uniform','fixed','mixed'],labels=['联合 42','固定位置训练','换位训练'];
+const esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+const show=x=>(esc(x.text)||'空输出').replace(/刚才|之前/g,w=>'<mark>'+w+'</mark>').replace(/\[\d+\]/g,w=>'<b>'+w+'</b>');
+const tag=(yes,good,bad)=>'<span class="'+(yes?'ok':'bad')+'">'+(yes?good:bad)+'</span>';
+const span=t=>t<3600?Math.round(t)+' 秒':t<86400?(t/3600).toFixed(1)+' 小时':(t/86400).toFixed(2)+' 天';
+const table=(title,cols,data)=>'<section><strong>'+title+'</strong><div class="wrap"><table><tr>'+cols.map(x=>'<th>'+x+'</th>').join('')+'</tr>'+data.map(row=>'<tr>'+row.map(c=>'<td>'+c+'</td>').join('')+'</tr>').join('')+'</table></div></section>';
+let rows;
+function reset(){
+ const mode=el('pool').value;
+ rows=mode==='dev'?dev:paired.filter(r=>mode==='all'||r.strict);
+ el('person').innerHTML=rows.map(r=>'<option>第 '+r.number+' 人 · 当前题 '+esc(r.q)+'</option>').join('');
+ el('counts').textContent=(mode==='dev'?'首引正确且未检出所述时间冲突　':'两个位置都通过　')+arms.map((a,j)=>labels[j]+' '+rows.filter(x=>x[a][mode==='dev'?'clean':'passed']).length+'/'+rows.length).join('　');
+ draw();
+}
+function draw(){
+ const i=el('person').selectedIndex,x=rows[i],d=dev[x.number-1];
+ el('index').textContent=(i+1)+' / '+rows.length;
+ let s='';
+ if(el('pool').value==='dev'){
+ s=table('原卡 · 同一批次顺序',['模型','短开头','首引距当前','核对'],arms.map((a,j)=>{const v=x[a];return [labels[j],show(v),v.gap==null?'—':span(v.gap),tag(v.clean,'首引正确',v.stale?'时间冲突':v.silent?'未见异题号':'非明确正确')]}));
+ s+='<p class="note">只查首个带方括号的异题号。该题在公开卡上最近一次已过至少一天，且题号前 15 字含“刚才”，记为时间冲突。未检出冲突不保证语义正确。</p>'
+ }else{
+ s='<h2>正确旧题 ['+esc(x.right)+']　与错题 ['+esc(x.wrong)+'] 交换时间</h2>只动两条记录的时间或位置。每行要两次首引正确，且仅左侧以“小同学，刚才”起句。'+(x.strict?'':' 本例仅作跨日方向检查。');
+ for(const k of ['original','mirror'])s+=table(k==='original'?'原顺序 · 正确题在前':'交换显示位置 · 正确题在后',['模型','较近 · '+span(Math.min(...x.gaps)),'较远 · '+span(Math.max(...x.gaps)),'这一行'],arms.map((a,j)=>{const v=x[a][k];return [labels[j],show(v.near),show(v.far),tag(v.passed,'通过',!v.cited&&!v.time?'两项未过':v.cited?'时间词未过':'首引未过')]}));
+ s+='<p class="note">使用同一组 26 人的生成批次。切到 140 人原卡时，批次组合不同，个别原卡可能有词元差异。</p>'
+ }
+ s+='<section><details><summary>展开原卡 · 当前题与可引用历史</summary><pre>'+esc(d.current)+'</pre>'+d.history.map(t=>'<pre>'+esc(t)+'</pre>').join('')+'</details></section>';
+ el('content').innerHTML=s;
+}
+el('pool').onchange=reset;el('person').onchange=draw;
+for(const [name,step] of [['prev',-1],['next',1]])el(name).onclick=()=>{el('person').selectedIndex=(el('person').selectedIndex+step+rows.length)%rows.length;draw()};
+reset();
+</script></html>

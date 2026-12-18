@@ -1,0 +1,28 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LongTutor · 同一名学生的完整辅导</title>
+<style>
+*{box-sizing:border-box}body{background:#f4f5f1;color:#142d38;font:16px/1.6 system-ui,"Microsoft YaHei",sans-serif;margin:24px auto;width:min(1150px,94%)}h1{font-size:26px;margin:6px 0}small{color:#406362}nav{position:sticky;top:0;background:#f4f5f1;padding:14px 0}select,button{border:1px solid #96aaa8;background:white;font:inherit;border-radius:6px;padding:6px 12px;margin:2px}section,details{padding:16px 22px;background:white;border:1px solid #d5e0db;border-radius:10px;margin:8px 0}article{display:grid;grid-template-columns:1fr 1fr;gap:15px}pre{font:inherit;white-space:pre-wrap;overflow-wrap:anywhere;margin:10px 0}b{display:block;margin-top:12px}.yes{color:#057460}.no{color:#aa4419}summary{cursor:pointer}@media(max-width:740px){article{display:block}nav{position:static}}
+</style>
+<small>LongTutor &nbsp; / &nbsp; 7B 连续三轮更新 &nbsp; / &nbsp; 本地逐稿审核</small>
+<h1>同一名学生，导师讲对了吗？</h1>
+<nav><select id="set"><option value="confirm">新题 18 人</option><option value="dev">开发 62 人</option></select><select id="left"></select> 对照 <select id="right"></select><select id="filter"><option value="all">全部</option><option value="up">由错变对</option><option value="down">由对变错</option><option value="diff">原文不同</option></select>
+<br><button id="back">上一人</button><select id="who"></select><button id="next">下一人</button><span id="num"></span></nav>
+<main></main>
+<p>O 有效推进　A 无据归因　M 数学错误　H 历史错误　D 代答　U 无法判断或无步骤。联合通过还要求首句引用准确。题面和辅导保留原文，诊断沿用固定输入。本页没有官方教学评分。</p>
+<script type="application/json" id="data">__JSON__</script>
+<script>
+const all=JSON.parse(document.querySelector('#data').textContent),get=id=>document.getElementById(id),main=document.querySelector('main');
+const names={parent:'起点',live:'逐轮收集',frozen:'冻结收集',once:'父代合并单次',shuffled:'动态合并打乱',replay:'动态同序回放',ce:'动态普通 CE',first:'动态首位',shift:'动态错位',before:'当轮更新前',after:'当轮更新后'};
+function node(p,t,s,c){let el=document.createElement(t);el.textContent=s||'';if(c)el.className=c;p.append(el);return el}
+let ls=[];
+function render(){main.replaceChildren();let p=ls[get('who').selectedIndex];if(!p){node(main,'p','此条件下没有学生。');return}
+let task=node(main,'section');node(task,'strong','当前题');node(task,'pre',p.task);
+let a=node(main,'article'),used=new Set();
+for(let id of ['left','right']){let key=get(id).value,u=p.arms[key],card=node(a,'section');node(card,'strong',names[key]);node(card,'b',(u.joint?'联合通过':'未通过')+' · '+u.code+(u.special?' · 有具体历史联系':''),u.joint?'yes':'no');node(card,'pre',u.text);node(card,'small',u.note);for(let x of u.text.matchAll(/\[(\d+)\]/g))used.add(x[1])}
+let cited=node(main,'section');node(cited,'strong','回复引用的可见旧题');let det=node(main,'details');node(det,'summary','查看其他可见记录');
+for(let h of p.history){let id=h.match(/\[(\d+)\]/);node(id&&used.has(id[1])?cited:det,'pre',h)}}
+function refresh(){let a=get('left').value,b=get('right').value,f=get('filter').value,w=get('who');ls=all.filter(p=>p.set==get('set').value).filter(p=>{let x=p.arms[a],y=p.arms[b];return f=='all'||f=='up'&&!x.joint&&y.joint||f=='down'&&x.joint&&!y.joint||f=='diff'&&x.text!=y.text});w.replaceChildren();ls.forEach(p=>w.add(new Option('学生 '+p.i,p.i)));get('num').textContent=' 共 '+ls.length+' 人';render()}
+function reset(){for(let id of ['left','right']){let s=get(id);s.replaceChildren();Object.keys(all.find(p=>p.set==get('set').value).arms).forEach(k=>s.add(new Option(names[k],k)));s.value=id=='left'?'parent':'live';s.onchange=refresh}refresh()}
+get('set').onchange=reset;get('who').onchange=render;get('filter').onchange=refresh;
+for(let [id,n] of [['back',-1],['next',1]])get(id).onclick=()=>{let s=get('who');if(ls.length)s.selectedIndex=(s.selectedIndex+n+ls.length)%ls.length;render()};reset()
+</script></html>

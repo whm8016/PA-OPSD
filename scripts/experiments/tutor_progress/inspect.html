@@ -1,0 +1,43 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>刚才是哪一天 · LongTutor 证据核验</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f5ef;color:#182e37;font:16px/1.7 "Microsoft YaHei",sans-serif}main{max-width:1120px;padding:28px 4%;margin:auto}
+h1{margin:4px 0 12px;line-height:1.4;font-size:clamp(24px,4vw,37px)}small{font-size:14px;color:#44616a}
+header{border-bottom:1px solid #b4c2c0;padding-bottom:14px}nav{display:flex;flex-wrap:wrap;gap:9px;align-items:center;margin:18px 0}
+article,details{border:1px solid #d6dfde;border-radius:9px;padding:15px;background:white;min-width:0}p{margin:4px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+button,select{padding:7px 10px;border:1px solid #b4c2c0;border-radius:5px;color:inherit;background:white;font:inherit;max-width:100%;cursor:pointer}
+button:hover{background:#ecf7fa}summary{cursor:pointer;color:#355d67}section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(315px,100%),1fr));gap:12px;margin:13px 0}
+h2{font-size:17px;margin:0 0 6px;color:#005c63}article.old{border-top:4px solid #ad4822}article.new{border-top:4px solid #00826f}
+mark{border-radius:3px;color:#8f350c;background:#ffebcc}mark.fix{color:#046050;background:#d1f2e3}#stamp{background:#dfeceb;padding:12px 16px;border-radius:6px}
+#history article{padding:10px 14px}#history details{padding:6px;border:0;font-size:14px}.late{color:#a43f14}details p{font-size:14px}
+</style>
+<main><header><small>LONGTUTOR　 /　时间证据　 /　2026-12-16</small>
+<h1>导师说的“刚才”是哪一天？</h1><p>2,626 份旧稿中，268 份把一天前的作答说成“刚才”。逐句核对这些原稿，另列 10 份因重复题号无法唯一定位的改写。</p></header>
+<nav><select id="scope" aria-label="范围"><option value="all">所有待核对</option><option value="high">超过一周且旧稿历史分 ≥ 4</option><option value="far">超过一周</option><option value="extra">重复题号</option><option value="skip">保护近题而未改</option></select>
+<button id="prev">上一条</button><select id="case" aria-label="旧稿"></select><button id="next">下一条</button><small id="size"></small></nav>
+<div id="stamp"></div><section id="history"></section><details><summary>查看当时的错题</summary><p id="current"></p></details>
+<nav>比较方式<select id="mode" aria-label="策略"><option value="new">训练草稿提取的局部规则</option><option value="alt">一并改写远近并列题号</option><option value="all">替换所有“刚才”</option></select></nav>
+<section><article class="old"><h2 id="title"></h2><p id="before"></p></article><article class="new"><h2 id="afterTitle"></h2><p id="after"></p></article></section>
+<small>第 837 份同时提到四分多钟前和两天前的作答。局部规则为了保留近题而留下了一处冲突。切换比较方式可检查“刚才的结果”有没有被误改。原稿分数是已有历史利用分，不是时间准确率。所有改写稿均未送评。</small></main>
+<script>
+const data=/*EVIDENCE*/, $=s=>document.getElementById(s);
+function txt(n,t){$(n).textContent=t}
+function add(p,k,t){let e=document.createElement(k);e.textContent=t;p.append(e);return e}
+function show(id,s){let el=$(id);el.replaceChildren();for(let part of s.split(/(刚才|之前)/)){if(part==='刚才'||part==='之前')add(el,'mark',part).className=part==='之前'?'fix':'';else el.append(document.createTextNode(part))}}
+function draw(){
+ const r=data.find(x=>x.row===Number($('case').value)),newBody=r[$('mode').value];
+ txt('stamp','第 '+r.i+' 人　·　当前题 '+r.q+'　·　'+r.time.replace('T',' '));
+ $('history').replaceChildren();
+ for(const v of r.evidence){
+ let el=add($('history'),'article',''),hrs=(Date.parse(r.time+'Z')-Date.parse(v.when+'Z'))/3600000;
+ let title=add(el,'h2','旧题 '+v.id+'　·　'+(hrs>=24?(hrs/24).toFixed(1)+' 天前':hrs>=1?hrs.toFixed(1)+' 小时前':Math.round(hrs*60)+' 分钟前'));
+ if(hrs>24)title.className='late';
+ add(el,'small',v.when.replace('T',' '));let d=add(el,'details','');add(d,'summary','查看当时记录');add(d,'p',v.text)}
+ txt('current',r.cur);txt('title','旧稿　·　历史利用 '+(r.grade===null?'缺分':r.grade+' / 5'));show('before',r.old);
+ txt('afterTitle',newBody===r.old?'未触发改写':'改写后　·　未评分');show('after',newBody);
+}
+function fill(){let mode=$('scope').value,el=$('case');el.replaceChildren();
+ for(const r of data)if(({all:true,far:r.far>168,high:r.far>168&&r.grade>=4,extra:r.far<=24,skip:!r.changed})[mode])el.add(new Option('旧稿 '+r.row+'　·　第 '+r.i+' 人',r.row));
+ txt('size',el.length+' 份');draw()}
+$('scope').onchange=fill;$('case').onchange=$('mode').onchange=draw;
+for(let s of ['prev','next'])$(s).onclick=()=>{let el=$('case');el.selectedIndex=(el.selectedIndex+(s==='prev'?-1:1)+el.length)%el.length;draw()};fill()
+</script></html>

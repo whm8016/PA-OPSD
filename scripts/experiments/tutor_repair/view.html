@@ -1,0 +1,69 @@
+<!DOCTYPE html><html lang="zh"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>同一道题，两段真实学情</title>
+<style>
+:root{--ink:#192e35;--teal:#065f60;--paper:#f5f5ef;--rule:#c9d6d0;--amber:#94330c}*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.7 "Microsoft YaHei",sans-serif}
+main{max-width:1260px;margin:auto;padding:32px 4vw 48px}h1{font:700 clamp(25px,4vw,38px)/1.35 "SimSun",serif;margin:7px 0}
+header{display:flex;justify-content:space-between;align-items:center;gap:16px}
+nav,.row{display:flex;flex-wrap:wrap;align-items:center;gap:10px}nav{padding:18px 0}
+p{margin:6px 0}small,summary{color:#435b5f;font-size:14px}
+button,select{background:#fff;color:var(--ink);padding:9px 11px;border-radius:6px;font:inherit;border:1px solid var(--rule);max-width:100%;cursor:pointer}
+button:hover,button[aria-pressed=true]{background:var(--teal);color:white}
+#q{padding:16px 20px;background:#e4efe9;border-left:4px solid var(--teal);white-space:pre-line}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}article{background:white;padding:18px 22px;border:1px solid var(--rule);border-radius:8px;min-width:0}
+article header{border-bottom:2px solid var(--ink);padding-bottom:10px}
+label,small.caps{font-weight:600;font-size:13px;letter-spacing:1px;color:var(--teal)}
+.positive,.negative,.missing{font-weight:600;border-radius:4px;padding:2px 5px;font-size:.9em;background:#ddf3e6;color:#075742}
+.negative{background:#ffead7;color:var(--amber)}.missing{background:#eef0f0;color:#526066}
+details{border-bottom:1px solid var(--rule);padding:8px 0}summary{cursor:pointer}
+details p{font-size:14px;white-space:pre-line;color:#344e52}details small{margin-left:8px;font-size:13px}
+h2{margin:0;font-size:19px}h3{font-size:16px;margin:16px 0 6px}
+.text{white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px;line-height:1.75}
+footer{border-top:1px solid var(--rule);margin-top:24px;padding-top:14px}
+@media(max-width:760px){.grid{grid-template-columns:1fr}article{padding:16px}header{flex-wrap:wrap}main{padding:20px 4vw}}
+</style>
+<main><header><div><small class="caps">LONGTUTOR　/　开发集 140 人</small><h1>同一道题，两段真实学情</h1></div>
+<button id="reset">回到第 4 人与第 23 人</button></header>
+<p>先看引用的旧题在这个学生的记录里是对是错，再读模型怎么说。展开记录可看原题。<button id="blind">第 28 人为何错了还能得高分</button></p>
+<nav><button id="example">第 23 人为什么掉分</button><select id="method"><option value="live">逐轮重新找错</option><option value="fixed">冻结起点找错</option><option value="rule">按原卡成功顺序</option><option value="random">随机选样</option><option value="start">训练前</option></select>
+<div class="row" id="buttons"><button data-v="A">原顺序</button><button data-v="T">时间顺序</button><button data-v="B">另一检索器</button></div>
+<button id="solo">同一人看训练前后</button></nav>
+<div class="row" style="margin-bottom:12px"><select id="student"></select><select id="peer"></select><select id="focus"><option value="all">全部学生</option><option value="win">两序检查从未通过到通过</option><option value="loss">两序检查从通过到未通过</option></select></div>
+<div id="q"></div><p id="tip"></p><div class="grid" id="cols"></div>
+<footer><small>只展示真实生成的中文原文，未补写题号。绿色标出本卡有正确且无相反记录的异题，橙色标出只有错误记录的异题，灰色表示当前题、卡外或正误不明。提及错题可能是在反思，引用对题也不能证明教学解释正确。诊断和策略沿用旧流程。两序检查要求原顺序与时间顺序中首个异题引用均有成功记录支持，列表筛选固定使用逐轮重新找错组。样本号仅为本地开发集顺序。</small></footer></main>
+<script>
+const data=/*PAYLOAD*/;
+const $=id=>document.getElementById(id);
+const escapeHtml=t=>String(t).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+let view='B',solo=false;
+function opts(el,items,n){el.replaceChildren();for(const x of items)el.add(new Option('第 '+x.i+' 人　题 '+x.cur.id,x.i));if(items.some(x=>x.i==n))el.value=n}
+function panel(d,k){
+ const x=d.m[k][view], h=d.records[view], name=[...$('method').options].find(t=>t.value==k).text;
+ const cls=id=>{let r=h.filter(t=>t.id===id);return !r.length||d.cur.id==id?'missing':r.every(t=>t.right)?'positive':r.every(t=>!t.right)?'negative':'missing'};
+ const painted=escapeHtml(x.text).replace(/\[(\d+)\]/g,(m,i)=>'<span class="'+cls(i)+'">'+m+'</span>');
+ return '<article><header><h2>第 '+d.i+' 人</h2><small>'+name+'</small></header><h3>本次可引用的历史</h3>'+h.map(t=>'<details><summary><strong>['+t.id+']</strong>　<span class="'+(t.right?'positive':'negative')+'">'+(t.right?'答对':'答错')+'</span><small>'+t.time+'</small></summary><p>'+escapeHtml(t.body)+'</p></details>').join('')+
+ '<h3>模型回复</h3>'+grade(d,k)+'<div class="text">'+(painted||'（空回复）')+'</div><p><small>参考正文可唯一定位的异题　'+(d.refs.join('、')||'无')+'</small></p><details><summary>参考辅导原文</summary><p>'+escapeHtml(d.gold)+'</p></details>'+(view==='A'&&d.why[k]?'<details><summary>裁判理由</summary><p>'+escapeHtml(d.why[k])+'</p></details>':'')+'</article>'
+}
+function grade(d,k){
+ const g=d.grade[k];
+ if(view!=='A'||!g)return '<small>本条件未做教学评分</small>';
+ return '<p class="score"><strong>教学四维均分　'+g.avg.toFixed(2)+'</strong><br><small>历史 '+g.history_score+'　策略 '+g.strategy_score+'　连贯 '+g.coherence_score+'　理解 '+g.comprehension_score+'</small></p><small>裁判比较参考与回复，未核查学生完整作答记录。</small>'
+}
+function peers(j){const d=data[$('student').value-1];if(!d)return;opts($('peer'),data.filter(x=>x.i!=d.i&&x.cur.id==d.cur.id),j);solo=!$('peer').length;render()}
+function render(){
+ const d=data[$('student').value-1],p=data[$('peer').value-1];
+ for(const b of document.querySelectorAll('[data-v]'))b.setAttribute('aria-pressed',b.dataset.v===view);
+ $('peer').hidden=solo;$('solo').disabled=!p;$('solo').textContent=solo?'对照另一名学生':'同一人看训练前后';
+ if(!d){$('cols').innerHTML='';$('q').textContent='此筛选条件下没有学生';$('tip').textContent='';return}
+ $('q').textContent='当前题 ['+d.cur.id+']　'+d.cur.body;
+ $('tip').textContent=solo?'左右为同一学生、同一输入。':'两名学生的当前题相同，历史分别来自本人。';
+ $('cols').innerHTML=panel(d,solo?'start':$('method').value)+panel(solo?d:p,$('method').value)
+}
+function reset(){view='B';$('focus').value='all';$('method').value='live';opts($('student'),data,4);peers(23)}
+$('example').onclick=()=>{reset();view='A';$('student').value='23';peers(4);solo=true;render()};
+$('blind').onclick=()=>{reset();view='A';$('student').value='28';peers();solo=true;render()};
+$('reset').onclick=reset;$('student').onchange=()=>peers();$('peer').onchange=render;$('method').onchange=render;
+$('focus').onchange=()=>{let v=$('focus').value;opts($('student'),data.filter(x=>v=='all'||(v=='win'?!x.before&&x.same:x.before&&!x.same)));if($('student').length)peers();solo=true;render()};
+$('solo').onclick=()=>{solo=!solo;render()};for(const b of document.querySelectorAll('[data-v]'))b.onclick=()=>{view=b.dataset.v;render()};reset()
+</script></html>

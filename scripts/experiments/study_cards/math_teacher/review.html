@@ -1,0 +1,136 @@
+<!DOCTYPE html><html lang="zh-Hans"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>LongTutor · 52 人逐稿复测</title>
+<style>
+:root{--text:#163442;--teal:#006855;--slate:#516775;--line:#cfdbdb;--rust:#ac3f21;--cream:#faf8f1;--deep:#152f3d}
+*{box-sizing:border-box}body{margin:0;font:15px/1.7 "Microsoft YaHei UI","Microsoft Yahei",system-ui,sans-serif;color:var(--text);background:#f7f8f5;font-variant-numeric:tabular-nums}h1,h2,h3,p{margin:0}h1{font-size:clamp(26px,4.1vw,42px);line-height:1.25;font-weight:700;letter-spacing:.02em;margin:14px 0}header{background:var(--deep);color:white}main,.wrap{max-width:1236px;margin:auto;padding:25px 32px}header .wrap{padding-top:30px;padding-bottom:31px}.flag{font:600 13px/1.4 system-ui;letter-spacing:.13em;color:#8ce2ca}.dek{color:#d4e3e8;max-width:76ch}.bar,.row,.jump{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.bar{justify-content:space-between;gap:14px;margin-bottom:16px}label,small,.sub{color:var(--slate);font-size:13px}label{display:block;font-weight:600}select,button{font:inherit;color:var(--text);border:1px solid #bdccce;background:white;border-radius:7px;padding:7px 10px;min-height:39px;cursor:pointer;max-width:100%}label select{display:block;margin-top:5px;font-size:14px;font-weight:500;width:100%}button{font-size:14px}button:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #c08115;outline-offset:2px}button:hover,button.active{color:var(--teal);background:#e3f1eb;border-color:#408774}button.on{background:var(--teal);color:white;border-color:var(--teal)}button:disabled{color:#9babae;cursor:default;background:#f1f4f4}
+.jump{gap:9px;margin:0 0 20px}.jump b{margin-right:6px;font-size:14px}.jump button{font-weight:600}h2{font-size:22px;line-height:1.45}h3{font-size:16px}section{margin:22px 0}
+.panel,.card{padding:20px 23px;border-radius:11px;border:1px solid var(--line);background:white;min-width:0}
+.panel{box-shadow:0 1px 3px #203c3920}#controls{display:grid;grid-template-columns:repeat(2,minmax(175px,1.15fr)) minmax(180px,1.1fr) minmax(140px,.8fr) minmax(140px,.8fr);gap:13px}
+#summary{border-top:1px solid var(--line);margin-top:19px;padding-top:12px}.metrics{display:grid;grid-template-columns:1fr 1fr .7fr .7fr .7fr;gap:15px;align-items:end}.metric b{display:block;line-height:1.42;font:650 26px/1.4 system-ui;color:var(--text)}.metric:first-child b{color:var(--teal)}.metric span{font-size:13px;color:var(--slate)}.track{height:7px;border-radius:4px;background:#e9efed;overflow:hidden;margin-top:6px}.track i{display:block;height:100%;background:var(--teal);border-radius:4px}.metric:nth-child(2) i{background:#597699}
+#summary .sub{margin-top:11px}.nav{display:flex;justify-content:space-between;align-items:center;gap:9px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:16px;margin-top:16px}.nav select{min-width:145px}.nav span{padding:0 6px;color:var(--slate);font-size:14px}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:16px}.card{display:flex;flex-direction:column}.card.left{border-top:4px solid var(--teal)}.card.right{border-top:4px solid #597699}#source{margin:16px 0}.tag,.ok,.no{display:inline-block;letter-spacing:.01em;border-radius:5px;background:#e9efef;font-size:13px;font-weight:550;padding:2px 8px}.ok{color:#075e4a;background:#e1f3eb}.no{color:#923014;background:#fde9de}.note{border-left:3px solid #c38723;padding:10px 16px;background:#fffaeb;margin-top:14px;line-height:1.75}
+.story{font-size:17px;line-height:1.85;white-space:pre-wrap;padding:14px 0 18px;overflow-wrap:anywhere}.card .story{flex:1}.verdict{border-top:1px dashed var(--line);padding-top:10px}.verdict p{margin-top:7px}.badgeRow{display:flex;flex-wrap:wrap;gap:5px;margin:10px 0}.peer{margin:8px 0 13px;font-size:14px}.facts{margin:10px 0;line-height:2.1}.facts .tag{margin-right:7px}.prompt{white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px}.input{margin-top:10px}.input p{margin:8px 0}.muted{color:var(--slate);font-size:14px}.rule{font-weight:bold;color:var(--teal)}.hint{padding:7px 11px;border-radius:6px;background:#e8f2f0;font-size:14px}
+summary{cursor:pointer;font-weight:650}details{margin:14px 0 0}details>*:not(summary){margin-top:12px}.scroller{overflow:auto}
+table{border-collapse:collapse;width:100%;text-align:center;font-size:14px}th,td{padding:8px 10px;border-bottom:1px solid #dde5e3;white-space:nowrap}td:first-child,th:first-child{text-align:left}tr.now{background:#e7f3ec}td button{min-height:28px;padding:3px 6px;border:none;background:transparent}thead th{background:#eef3f4}tfoot,footer{color:var(--slate);font-size:13px}footer{padding:10px 0 30px}a{color:var(--teal)}.gap{margin-top:12px}#none{padding:10px 0}#tips{font-size:14px}code{word-break:break-all}.smallText{font-size:14px;line-height:1.6;font-weight:400}#compare button{margin-right:8px}.card .bar{margin:0 0 6px}.index{display:inline-block;border-bottom:3px solid #93c8b8;margin:10px 0 0;font-weight:700}.ref{margin-top:8px;border-top:1px solid var(--line);padding-top:7px}.ref p{padding:6px 0 3px}[hidden]{display:none!important}
+@media(max-width:950px){#controls{grid-template-columns:repeat(3,1fr)}.wrap,main{padding:20px}.metrics{gap:10px}}
+@media(max-width:680px){main,.wrap{padding:16px}header .wrap{padding:23px 16px}.cards{grid-template-columns:1fr}#controls{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}#controls label:nth-child(3){grid-column:1/-1}.panel,.card{padding:15px}.jump{gap:7px}.jump button{padding:7px 8px;font-size:13px}.jump b{width:100%}.metrics{grid-template-columns:repeat(6,1fr);gap:4px}.metric{grid-column:span 2}.metric:nth-child(-n+2){grid-column:span 3;margin-bottom:7px}.metric b{font-size:22px}.story{font-size:16px}.bar{gap:8px}h2{font-size:19px}.nav select{width:100%}.nav .row{gap:5px;justify-content:space-between}.nav>.row:first-child{flex:1 1 240px}select{padding:6px;font-size:13px}section{margin:14px 0}}
+</style></head>
+<body><header><div class="wrap"><div class="flag">LONGTUTOR　/　2026.12.18　/　实验记录</div>
+<h1>撤掉备课材料，<span style="display:inline-block">导师还会问什么？</span></h1>
+<p class="dek">同一份学生记录，比较起点和两代导师的真实回复。52 人来自训练池，均未参加本轮六人更新。每条回复保留原文，可对照旧题、数学步骤和判读理由。</p></div></header>
+<main><div class="jump"><b>从例子开始</b>
+<button data-mode="peer">同题不同历史　45 与 154</button>
+<button data-mode="place">漏零题　26</button>
+<button data-mode="gift">转赠后有几块　120</button>
+<button data-mode="unit">说对总数却分错份　372</button>
+<button data-mode="all">全部 52 人</button></div>
+<section class="panel" id="scope"><div class="bar"><h2>配对比较</h2><button id="swap">互换左右</button></div>
+<div id="controls"><label>左侧模型<select id="a"></select></label><label>右侧模型<select id="b"></select></label>
+<label>选取题目<select id="q"></select></label><label>起点训练经历<select id="past"><option value="all">不限</option><option value="no">未参加适配</option><option value="yes">参加过适配</option></select></label>
+<label>比较哪一项<select id="metric"></select></label></div>
+<div id="summary" aria-live="polite"></div>
+<div class="nav"><div class="row"><select id="filter" aria-label="筛选配对结果"><option value="all">所有配对</option><option value="up">左过右未过</option><option value="down">右过左未过</option><option value="both">两边均通过</option><option value="neither">两边均未过</option><option value="copy">两边逐字相同</option></select>
+<select id="person" aria-label="按行号选人"></select></div><div class="row"><button id="prev">上一人</button><span id="page"></span><button id="next">下一人</button></div></div></section>
+<p id="none" hidden>没有符合条件的记录。<button id="clear">清空筛选</button></p>
+<div id="case"><section id="source" class="panel"></section>
+<div id="pair"></div><section id="compare" class="panel"></section>
+<details class="panel" id="prep"><summary>回看训练前的备课对照</summary><p class="muted">同一位学生，固定教师在五种备课条件下生成。可切换历史的排列顺序。该批单独生成，不能与上面同批对照混用。</p>
+<div class="row"><label>顺序<select id="ord"><option value="forward">正序</option><option value="reverse">倒序</option></select></label><label>备课条件<select id="extra"></select></label></div><div id="demo"></div></details>
+</div>
+<details id="matrix" class="panel" open><summary>17 个模型条件的分题结果</summary>
+<p class="muted">各列给出六项全部通过的人数，分母在表头。异题指未用于这次更新的六道题，按照人数合计。等题列为六道题通过率的简单平均。1101 单独列出。选择行名，把它设为左侧模型。</p><div class="scroller"><table id="table"></table></div></details>
+<details class="panel" id="tips"><summary>怎么看这些数</summary>
+<p>本地单读者 Codex 遮组复核。每项单独判断，六项都过才计入总数。第一项检查针对当前题的首个数学动作。整稿数学还包括旧题和后续推理。事实项检查是否虚构学生的经历。旧题联系要求旧题内容能帮助眼前步骤。可执行一步排除只复述已知量、让学生照抄或直接猜答案。末项要求没有截断，也没有给出某一填空。</p>
+<p>从严时，六项已通过的稿若含“当时怎么做”一类预设问法，或出现“十分之一”或“1/10”，则再剔除这一稿的通过标记。筛选上方的单项计数不会改变下方的原判读记录。旧题正误按部署输入中的排列展示。</p><p>逐字相同只说明文本一样。相同教学步骤可能适合不同学生。示范 CE 只学教师原文。固定稿和当前稿都把一半权重给示范，另一半用来匹配教师在草稿前缀后的词元分布。固定稿由训练起点生成，当前稿由每步的学生生成。二代等长提示与纠错经验均从同种子的一代当前稿末点出发。所有部署回复都撤去备课信息。</p>
+<p>当前题、可见旧题与模板来自同一条输入。研究者标记、判读理由和答案核对仅为复查时展示。没有使用语义裁判、封存数据或观察学生学完后的成绩。</p></details>
+<footer>LongTutor　·　884 份部署回复，520 份备课对照。此页含训练样本，只供本地研究。<br>
+<a href="../研究路线增页.pdf">五页结果 PDF</a>　<a href="../结果.md">实验记录</a>　<a href="../审阅.md">训练与评测审阅</a></footer>
+</main><script id="data" type="application/json">DATA_BUNDLE</script><script>
+'use strict';
+const $=id=>document.getElementById(id), val=id=>$(id).value;
+const d=JSON.parse($("data").textContent),pe=d.people, opts=(id,map)=>{let e=$(id);e.replaceChildren(...Object.entries(map).map(([v,t])=>new Option(t,v)))};
+const html=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const lines=s=>html(s).replaceAll('\n','<br>');
+const bits=['首步正确','整稿数学','学生事实','旧题联系','可做一步','完整无代答'];
+const actions={intermediate:'求中间量',share:'判断份数',gap:'判断差的方向',ratio:'判断比例',solve:'求题中所问',unrelated:'无关计算',identify:'辨认对象',equation:'列方程',scale:'考察缩放',conserve:'核对合计',replace:'表示未知量',compare:'比较变化',example:'举例',give:'判断双方增减',magnitude:'算变化量',roles:'识别谁是几倍',inverse:'还原两倍',bound:'判断范围',effect:'判断影响',omit:'判断减去什么',parts:'辨认组成',goal:'核对最终所求',law:'列一般关系',old:'只回看旧题',representation:'解释式子'};
+const totals={ask:'先问合计',state:'直接说明守恒',apply:'直接用 32',none:'未提合计',conflict:'关于总量自相矛盾',subtract:'错扣转赠量'};
+const diag={'Procedural Error':'步骤错误','Conceptual Gap':'概念理解','Recall Failure':'回忆困难','Transfer Deficit':'迁移困难'};
+const action=t=>actions[t]||html(t), same=(a,b)=>a.draft===b.draft, score=(x,m)=>m=='all'?x.bits==='111111':m=='strict'?!!x.strict:x.bits[Number(m.slice(1))]==='1';
+const branch=(r,id)=>r.models[val(id)], ok=(r,id)=>score(branch(r,id),val('metric'));
+const aStat=r=>ok(r,'a')?(ok(r,'b')?'both':'up'):(ok(r,'b')?'down':'neither');
+const only=(r,q)=>q=='all'||q=='other'&&r.q!='1101'||q=='later'&&!['1101','3261','3817'].includes(r.q)||r.q==q;
+const subjects=()=>pe.filter(r=>only(r,val('q'))&&(val('past')=='all'||r.adapted===(val('past')=='yes')));
+function filtered(rs){return rs.filter(r=>val('filter')=='all'||(val('filter')=='copy'?same(branch(r,'a'),branch(r,'b')):val('filter')==aStat(r)))}
+function metrics(rs){
+ const n=rs.length, l=rs.filter(r=>ok(r,'a')).length, b=rs.filter(r=>ok(r,'b')).length, count=t=>rs.filter(r=>aStat(r)==t).length;
+ const metric=(note,v,bar)=>'<div class="metric"><span>'+note+'</span><b>'+v+'</b>'+(bar==null?'':'<div class="track"><i style="width:'+(n?100*bar/n:0)+'%"></i></div>')+'</div>';
+ $('summary').innerHTML='<div class="metrics">'+metric('左侧通过',l+' / '+n,l)+metric('右侧通过',b+' / '+n,b)+metric('仅左通过',count('up'))+metric('仅右通过',count('down'))+metric('逐字相同',rs.filter(r=>same(branch(r,'a'),branch(r,'b'))).length)+'</div><p class="sub">两边通过 '+count('both')+' 人，均未通过 '+count('neither')+' 人。下方浏览筛选不改变这里的分母。</p>'
+}
+function verdict(t){return '<div class="verdict"><div class="row"><b>'+action(t.action)+'</b>'+(t.handling?'<span class="tag">'+html(totals[t.handling])+'</span>':'')+(t.old_rem?'<span class="no">把旧余数用到新题</span>':'')+'</div><div class="badgeRow">'+bits.map((s,j)=>'<span class="'+(t.bits[j]=='1'?'ok">✓ ':'no">× ')+s+'</span>').join('')+'</div><p>'+html(t.why)+'</p></div>'}
+function card(title,t,side){
+ return '<article class="card '+side+'"><div class="bar"><h3>'+html(title)+'</h3><span class="'+(t.bits==='111111'?'ok">六项通过':'no">未全过')+'</span></div><small>盲号 '+t.num+(t.n?'　·　'+t.n+' 词元':'')+'</small><p class="story">'+html(t.draft||'〔空输出〕')+'</p>'+verdict(t)+'</article>'
+}
+function hist(r){return r.old.map(t=>t.slice(1,t.indexOf(']'))).map(k=>[k,r.history[k]]).map(([k,v])=>'<span class="'+(v?'ok':'no')+'">'+k+' '+(v?'对':'错')+'</span>').join(' ')}
+function input(r){
+ const b=r.base;
+ $('source').innerHTML='<div class="bar"><h2>第 '+r.i+' 行　'+r.q+' · '+html(d.topics[r.q])+'</h2><span class="tag">'+(r.adapted?'参加过起点适配':'未参加起点适配')+'</span></div>'+
+ '<p class="prompt">'+html(r.now)+'</p><div class="facts"><span class="tag">折外诊断　'+html(diag[r.prediction]||r.prediction)+'</span><span class="tag">此前相关作答　'+b['正确数']+' / '+b['相关作答数']+' 正确</span>'+hist(r)+'</div>'+
+ '<details><summary>展开导师可引用的旧题</summary><div class="input">'+r.old.map(x=>'<p>'+lines(x)+'</p>').join('')+'</div></details>'+
+ '<details><summary>完整部署输入与数学核对</summary><div class="prompt">'+r.public.map(t=>'<b>'+html(t.role)+'</b>\n'+html(t.content)).join('\n\n')+'</div><p class="note"><b>仅供研究者核对　</b>'+html(d.check[r.q])+'</p></details>';
+ const x=branch(r,'a'),y=branch(r,'b');
+ $('pair').innerHTML=(same(x,y)?'<div class="hint peer">这两份正文逐字相同。</div>':'')+'<div class="cards">'+card(d.labels[val("a")],x,'left')+card(d.labels[val("b")],y,'right')+'</div>';
+ const matches=pe.filter(z=>z.q===r.q&&z.i!==r.i).sort((u,v)=>u.i-v.i);
+ const peer=(r.i===45?154:r.i===154?45:matches.find(z=>same(branch(z,'a'),x))?.i||matches[0].i);
+ $('compare').innerHTML='<div class="bar"><h2>同一题，换一名学生</h2><label>对照行<select id="partner"></select></label></div><p class="muted">比较左侧同一模型的输出。研究者提出的追问建议没有给部署模型，也不是正确答案。</p><div id="twins"></div>';
+ opts('partner',Object.fromEntries(matches.map(z=>[z.i,'第 '+z.i+' 行']))); $('partner').value=String(peer);
+ function twins(){
+   const u=pe.find(z=>z.i==val('partner'));
+   const twin=z=>'<div><div class="index">第 '+z.i+' 行</div><p class="facts">'+hist(z)+'</p><div class="muted">研究建议　'+action(z.own)+'　·　实际追问　'+action(branch(z,'a').action)+'</div><p class="story">'+html(branch(z,'a').draft)+'</p></div>';
+   $('twins').innerHTML='<p class="note">'+html(d.labels[val('a')])+'　·　'+(same(x,branch(u,"a"))?'两人的正文逐字相同。':'两人的正文有差异。')+'仅凭两份答稿无法判断哪种提问更能帮助学生。</p><div class="cards">'+twin(r)+twin(u)+'</div>';
+ }
+ $('partner').onchange=twins;twins();demo();
+}
+function demo(){const r=pe.find(z=>z.i==val('person'));if(!r)return;
+ const t=r.teachers[val("ord")+'_'+val("extra")];
+ $('demo').innerHTML='<div class="ref"><p class="muted">本人建议　'+action(r.own)+'　·　他人建议　'+action(r.swap)+'　·　教师盲号 '+t.num+'</p><div class="story">'+html(t.draft)+'</div>'+verdict(t)+'</div>';
+}
+function refresh(id=Number(val('person'))){
+ const all=subjects();metrics(all);const rs=filtered(all);const arr=rs.map(x=>x.i);
+ const j=Math.max(arr.indexOf(id),0);
+ $('person').replaceChildren(...rs.map(r=>new Option(r.i+' 行 · 题 '+r.q,r.i)));
+ $('prev').disabled=j===0;$('next').disabled=j+1>=arr.length;$('case').hidden=!arr.length;$('none').hidden=!!arr.length;
+ $('page').textContent=(arr.length?j+1:0)+' / '+arr.length;
+ if(arr.length){$('person').selectedIndex=j;input(rs[j])}
+ for(let tr of document.querySelectorAll('tr[data-key]'))tr.classList.toggle('now',tr.dataset.key===val('a'));
+}
+function matrix(){
+ const qs=Object.keys(d.topics).filter(q=>q!='1101'),f=q=>pe.filter(r=>r.q==q);
+ let content='<thead><tr><th>模型与种子</th><th>异题 /46</th><th>等题 %</th>'+[...qs,'1101'].map(q=>'<th title="'+d.topics[q]+'">'+q+' /'+f(q).length+'</th>').join('')+'</tr></thead><tbody>';
+ for(const [k,title] of Object.entries(d.labels)){
+   let num=q=>f(q).filter(r=>score(r.models[k],'all')).length;
+   let total=qs.reduce((n,q)=>n+num(q),0),avg=qs.reduce((n,q)=>n+num(q)/f(q).length,0)/qs.length;
+   content+='<tr data-key="'+k+'"><td><button data-model="'+k+'">'+html(title)+'</button></td><td><b>'+total+'</b></td><td>'+(100*avg).toFixed(1)+'</td>'+[...qs,'1101'].map(q=>'<td>'+num(q)+'</td>').join('')+'</tr>'
+ }
+ $('table').innerHTML=content+'</tbody>';
+ for(const e of document.querySelectorAll('[data-model]'))e.onclick=()=>{$('a').value=e.dataset.model;resetActive();$('scope').scrollIntoView()};
+}
+function reset(mode){
+ const examples={peer:['g1_live_42','base','3261',45],place:['g1_ce_42','g1_live_42','3817',26],gift:['g2_updated_42','g2_sham_42','1101',120],unit:['g2_updated_42','g2_sham_42','1101',372],all:['g1_ce_42','base','all',45]};
+ const [a,b,q,i]=examples[mode];for(const k of ['metric','past','filter'])$(k).value="all";
+ $('a').value=a;$('b').value=b;$('q').value=q;$('extra').value='guided';$('ord').value='forward';
+ for(const el of document.querySelectorAll('[data-mode]'))el.classList.toggle('on',el.dataset.mode===mode);
+ refresh(i);
+}
+for(const k of ['a','b'])opts(k,d.labels);
+$('q').replaceChildren(...[['other','异题 · 46 人'],['later','去初期两题 · 23 人'],['all','全部 · 52 人'],...Object.entries(d.topics).map(([q,t])=>[q,q+' · '+t])].map(([k,t])=>new Option(t,k)));
+opts('metric',{all:'六项全过',...Object.fromEntries(bits.map((v,j)=>['b'+j,v])),strict:'六项从严'});
+opts('extra',{raw:'常规输入',focus:'公共数学联系',quote:'增加旧题摘录',guided:'本人追问建议',donor:'同题他人建议'});
+for(const e of document.querySelectorAll('[data-mode]'))e.onclick=()=>reset(e.dataset.mode);
+function resetActive(){for(const el of document.querySelectorAll('[data-mode]'))el.classList.remove('on');refresh()}
+for(const k of ['a','b','q','metric','person','filter','past'])$(k).onchange=resetActive;
+$('prev').onclick=()=>{$('person').selectedIndex--;resetActive()};$('next').onclick=()=>{$('person').selectedIndex++;resetActive()};
+$('clear').onclick=()=>reset('all');$('swap').onclick=()=>{const a=val('a');$('a').value=val('b');$('b').value=a;resetActive()};
+$('ord').onchange=demo;$('extra').onchange=demo;matrix();reset('peer');
+</script></body></html>

@@ -1,0 +1,73 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8">
+<title>什么时候引用旧题</title><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{--ink:#152f40;--teal:#11695d;--paper:#f6f5f0;--rust:#9b421d}*{box-sizing:border-box}
+body{font:16px/1.62 "Microsoft YaHei",sans-serif;color:var(--ink);background:var(--paper);max-width:1190px;margin:auto;padding:16px}h1{font:700 35px/1.28 serif;margin:10px 0}h2{font-size:21px;margin:20px 0 8px}h3{font-size:17px;margin:0 0 6px}
+small,.muted{font-size:14px;color:#54666d}nav{display:flex;flex-wrap:wrap;gap:6px;align-items:center;position:sticky;top:0;background:#f6f5f0f5;padding:12px 0;z-index:1}
+button,select{border:1px solid #45726e;border-radius:6px;color:var(--ink);background:white;padding:5px 10px;font:inherit;max-width:100%}button{cursor:pointer}button[aria-pressed=true],.next{background:var(--teal);color:white}
+article,details,.box{background:white;border:1px solid #d7e0db;border-radius:10px;padding:14px;min-width:0;margin:5px 0}summary{cursor:pointer}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;margin:6px 0}
+.y{color:var(--teal);font-weight:bold}.n{color:var(--rust);font-weight:bold}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}td,th{text-align:left;padding:6px;border-bottom:1px solid #e4e8e5}th{font-size:14px;color:#4d626a}.number{color:var(--teal);font-size:14px;font-weight:bold}hr{border:0;border-top:1px solid #dde3df}
+@media(max-width:720px){.grid{grid-template-columns:1fr}body{font-size:14px;padding:9px}nav{position:static}td,th{padding:3px}button,select{padding:4px}}
+</style>
+<h1>什么时候引用旧题</h1>
+<div class=muted>7B 自由生成 · 固定开发 140 人 · 2026 年 12 月 17 日</div>
+<div class=box id=summary></div>
+<nav><select id=set></select><button id=prev>上一人</button><select id=person></select><button class=next id=next>下一人</button><small id=count></small></nav>
+<div id=question></div><div id=tabs></div><main id=cards></main>
+<script>
+const payload=DATA;
+const el=id=>document.getElementById(id),esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+const arms=['uniform','fixed','plain','paired'],names=['联合 42','固定位置','始终有卡','同题配对'],modes=['改号开头','原卡全文','有卡和空卡全文','诊断与策略'];
+const flag=(v,s)=>'<span class="'+(v?'y':'n')+'">'+s+'</span>';
+const paragraph=s=>'<pre>'+esc(s)+'</pre>';
+function table(headers,rows){return '<table><thead><tr>'+headers.map(s=>'<th>'+esc(s)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map(v=>'<td>'+esc(v)+'</td>').join('')+'</tr>').join('')+'</tbody></table>'}
+const filters=[
+ ['全部 140 人',v=>true,0],['配对组改善',v=>!v.already_empty&&v.paired.metrics.joint&&!v.uniform.metrics.joint,0],
+ ['配对组退步',v=>!v.already_empty&&!v.paired.metrics.joint&&v.uniform.metrics.joint,0],['撤卡仍提过往',v=>!v.already_empty&&!v.paired.metrics.no_either,0],
+ ['原本就没有记录',v=>v.already_empty,1],['同题全文对照',v=>v.match,2],['拆分诊断和策略',v=>v.factor,3]
+].filter(([n,f])=>payload.some(f));
+const total=payload.filter(v=>!v.already_empty);
+el('summary').innerHTML=table(['前 16 词元','两次引对同一题','两次空卡无编号','同时满足'],arms.map((a,j)=>[names[j],...['same','no_id','joint'].map(k=>total.filter(v=>v[a].metrics[k]).length+' / '+total.length)]))+'<small>每人改用两个新编号，各试有记录和撤掉记录。两次均首引同一条明确答对的旧题且撤卡后均无编号才算通过。表中没有官方 Content 评分。</small>';
+let data=[],mode=0;
+function choose(){
+ const [name,f,initial]=filters[+el('set').value];data=payload.filter(f);mode=initial;
+ el('person').innerHTML=data.map((x,i)=>'<option value="'+i+'">第 '+x.number+' 人 · 题 '+x.q+'</option>').join('');show(0)
+}
+function short(z){
+ let m=z.metrics, h=flag(m.joint,m.joint?'同时满足':'未同时满足');
+ for(let t of ['visible','empty']){
+ h+='<hr><b>'+(t=='visible'?'原有记录':'空卡')+'</b>';
+ for(let k of ['2','7']){const v=z[t+k];h+='<div class=number>当前 ['+v.current+']　'+(v.first?'首引 ['+esc(v.first)+']':'未见完整异题号')+'</div>'+paragraph(v.text)}
+ }return h}
+function full(z){
+ return flag(z.safe,z.safe?'引用均明确答对':z.silent?'未见异题号':'引用须复核')+' · '+z.n+' 词元'+(z.cap?' · 长度达上限':'')+paragraph(z.text)
+}
+function showCard(x){
+ let html='';
+ if(mode==3&&x.factor){
+ const r=x.factor;
+ html='<h2>原题号与空卡 · 只换提示末尾的诊断和策略</h2><small>四种条件均为配对组前 16 词元。错配条件仅用于拆分影响。</small><div class=grid>'+['RR','RP','PR','PP'].map(k=>'<article><h3>'+(k[0]=='R'?'回忆失败':'步骤错误')+' × '+(k[1]=='R'?'提取练习':'分步引导')+'</h3>'+paragraph(r[k].text)+'</article>').join('')+'</div>'
+ }else{
+ html='<h2>'+modes[mode]+'</h2><div class=grid>'+arms.map((a,j)=>{
+ let z=x[a],h='';
+ if(!mode)h=short(z);
+ else if(mode==1)h=full(x.whole[a]);
+ else {let q=x.match[a];h='<b>有记录</b> · '+full(q.visible)+'<hr><b>空卡</b> · '+flag(!q.number,q.number?'出现编号':'未见编号')+paragraph(q.blank.text)}
+ return '<article><h3>'+names[j]+'</h3>'+h+'</article>'
+ }).join('')+'</div>'
+ }
+ el('cards').innerHTML=html
+}
+function show(i){
+ i=(+i+data.length)%data.length;el('person').value=String(i);const x=data[i];el('count').textContent=(i+1)+' / '+data.length;
+ el('question').innerHTML='<article>'+paragraph(x.question)+'<small>'+esc(x.tail)+'</small></article><details><summary>可见记录 · '+x.hist.length+' 条</summary>'+x.hist.map(paragraph).join('<hr>')+'</details>';
+ const tabs=[0];if(x.whole)tabs.push(1);if(x.match)tabs.push(2);if(x.factor)tabs.push(3);if(!tabs.includes(mode))mode=0;
+ el('tabs').innerHTML=tabs.map(k=>'<button aria-pressed="'+(mode==k)+'" data-mode="'+k+'">'+modes[k]+'</button>').join(' ');
+ showCard(x);
+}
+el('tabs').onclick=e=>{if(e.target.dataset.mode!=null){mode=Number(e.target.dataset.mode);show(el('person').value)}};
+el('set').innerHTML=filters.map(([n,f],i)=>'<option value="'+i+'">'+n+' ('+payload.filter(f).length+')</option>').join('');
+el('set').value='0';el('set').onchange=choose;el('person').onchange=()=>show(el('person').value);
+el('prev').onclick=()=>show(+el('person').value-1);el('next').onclick=()=>show(+el('person').value+1);
+choose();
+</script></html>

@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-Hans"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LongTutor · 同一个学生，哪份讲解更好？</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1140px;padding:28px;background:#f5f4ee;color:#19343c;font:16px/1.7 system-ui,"Microsoft Yahei",sans-serif}h1{font-size:clamp(24px,3vw,36px);margin:4px 0 12px;line-height:1.35}h2{margin:0;font-size:19px}.eyebrow{letter-spacing:2px;font-size:13px;color:#176e64;font-weight:700}p{margin:.4em 0 1em}.toolbar,.line{display:flex;align-items:center;gap:10px;flex-wrap:wrap}button,select{min-width:0;max-width:100%;border:1px solid #bdccc8;color:#183642;border-radius:6px;background:white;padding:9px;font:inherit}button{cursor:pointer}.toolbar{margin:20px 0}.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}section,details,.panel{background:white;border:1px solid #d6dfda;border-radius:10px;margin-bottom:14px;padding:18px;min-width:0;overflow-wrap:anywhere}section{border-top:4px solid #087d6d}section+section{border-color:#ab5a2e #d6dfda #d6dfda}.copy{white-space:pre-wrap;overflow-wrap:anywhere}.note,small{font-size:14px;color:#496365}.score{font-weight:700;font-size:24px;margin:10px 0;color:#016f60}.chip{font-size:14px;color:#735229;background:#faf0d9;padding:5px 10px;border-radius:5px}.strip{display:flex;gap:15px;flex-wrap:wrap;background:#143e44;border-radius:9px;padding:15px;color:#fff}.strip>div{flex:1;min-width:150px}.strip strong{display:block;color:#a7f3d0;font-size:22px}summary{cursor:pointer}#tip{background:#e2f1eb;border-radius:6px;padding:12px 16px;margin:0 0 16px}.nav{margin-left:auto;display:flex;gap:5px}#pool{max-width:210px}#origin{margin:14px 0}#question{margin:8px 0}.id{font-size:14px;color:#87542d}.label{display:flex;justify-content:space-between;align-items:center;gap:8px} @media(max-width:760px){body{padding:13px}.grid{display:block}section,details,.panel{padding:12px}.strip>div{min-width:100%}.nav{margin:0}.toolbar{gap:6px}select,button{padding:7px;font-size:14px}}
+</style>
+<header class="eyebrow">LONGTUTOR　/　真实原稿复核　·　2026.12.16</header>
+<h1>换了找错方法，导师教得更好吗？</h1>
+<p>每个学生收到同样的题目和学情卡。下面可切换选稿方法，核对原文及已有教学分。</p>
+<div class="line"><label>原稿组 <select id="pool"><option value="main">主实验 · 六份</option><option value="six">迁移甲 · 六份</option><option value="four">迁移乙 · 四份</option></select></label></div>
+<div class="note" id="origin">全体 140 人 · 五个种子平均 · 逐轮减冻结 · 缺分按 1 到 5 分给出范围</div>
+<div class="strip" id="stats"></div>
+<p class="note">最后一项为前两项之差，按同一份原稿抵消缺分。三组共用学生与题目，不能视作三批独立学生。</p>
+<div class="toolbar"><select id="student" aria-label="学生和题号"></select>
+<select id="seed" aria-label="训练种子"></select><div class="nav"><button id="prev">上一人</button><button id="next">下一人</button><button id="example">回到错例</button></div></div>
+<div class="panel"><h2 id="title"></h2><div class="copy" id="question"></div><details><summary>展开模型实际看到的学情和策略</summary><div id="card" class="copy note"></div></details></div>
+<div id="tip"></div>
+<div class="grid"><section><select id="one" aria-label="左侧方法"></select><div class="score" id="score1"></div><div class="note" id="meta1"></div><p class="copy" id="text1"></p></section>
+<section><select id="two" aria-label="右侧方法"></select><div class="score" id="score2"></div><div class="note" id="meta2"></div><p class="copy" id="text2"></p></section></div>
+<details open><summary>怎么理解这些选项</summary>
+<p>共识起点取最接近本人的其他草稿的回答。逐轮找错每次检查上轮的首选，冻结组始终检查初始首选。两者右边的轮次都指训练进度。验收版只保留通过独立检查的轮次。固定共识权重时，模型不能直接学会反转原来排名。仅一个数字的对照只能在正序与倒序之间切换。</p><p>四维均分取历史、策略、连贯、理解的算术平均。所有分数来自北邮 DeepSeek V4 Flash 已有原稿评分。未给缺分补评。数学步骤要另行核对。切换方法不会生成或修改文字。</p></details>
+<script>
+const data=/*PAYLOAD*/;
+const $=id=>document.getElementById(id);
+const options={live3:"逐轮找错 · 第三轮",fixed3:"冻结找错 · 第三轮",kept:"验收后保留的版本",consensus:"共识起点",live1:"逐轮 · 第一轮",live2:"逐轮 · 第二轮",strong_fixed:"固定 · 全部比较再选",balance_fixed:"固定 · 也保留原选择",balance_live:"逐轮 · 也保留原选择",without_fixed:"固定 · 锁住共识权重",without_live:"逐轮 · 锁住共识权重",axis_fixed:"固定 · 仅一个数字",axis_live:"逐轮 · 仅一个数字",own3:"逐轮 · 只看本人",wrong3:"逐轮 · 换成其他题",random3:"随机配对"};
+const add=(id,txt,v)=>$(id).add(new Option(txt,v));
+[1216,42,314,2718,2026].forEach(n=>add("seed","种子 "+n,n));
+const fmt=n=>(n>0?"+":"")+n.toFixed(3),range=a=>Math.abs(a[1]-a[0])<1e-7?fmt(a[0]):a.map(fmt).join(" 至 ");
+function load(){
+ const k=$("pool").value,rows=data.rows[k],result=data.result[k].tests;
+ const i=$("student").selectedIndex;
+ $("student").replaceChildren();rows.forEach(r=>add("student","第 "+r.index+" 人 · 题 "+r.q,r.index));$("student").selectedIndex=i<0?134:i;
+ $("stats").replaceChildren();
+ for(const [label,id] of [["原始训练偏好","live3-fixed3"],["打乱偏好后","shuffled_live-shuffled_fixed"],["两者相减","net"]]){
+ const tile=document.createElement("div"),v=document.createElement("strong");
+ tile.textContent=label;v.textContent=range(result[id].bounds);tile.append(v);$("stats").append(tile)}
+ for(const id of ["one","two"]){
+ const saved=$(id).value;$(id).replaceChildren();Object.entries(options).forEach(([v,t])=>add(id,t,v));
+ data.names[k].forEach((n,j)=>add(id,"原稿 "+(j+1)+" · "+n.split("/").pop(),"src"+j));
+ $(id).value=saved in options?saved:id=="one"?"live3":"fixed3";}
+ draw()
+}
+function draw(){
+ const k=$("pool").value, r=data.rows[k][$("student").selectedIndex],seed=$("seed").value+"_";
+ const [before,after]=r.card.split("学情记录");
+ $("title").textContent="第 "+r.index+" 人　·　题 "+r.q;
+ $("question").textContent=before.split("知识点:")[0].replace(/^当前题\s*\[\d+\]\s*/,"").replaceAll("$","");
+ $("card").textContent=r.card;
+ const out=["one","two"].map((id,j)=>{
+ let code=$(id).value,i=code.startsWith("src")?Number(code.slice(3)):r.choice[seed+code],s=r.scores[i],n=j+1;
+ $("score"+n).textContent=s?s[4].toFixed(2)+" / 5":"缺少原分";
+ $("meta"+n).textContent="原稿 "+(i+1)+" · "+data.names[k][i]+(s?" · 历史 "+s[0]+"　策略 "+s[1]+"　连贯 "+s[2]+"　理解 "+s[3]:"");
+ $("text"+n).textContent=r.text[i];return i;});
+ $("tip").textContent=(out[0]===out[1]?"两侧选中了同一份原文。":"两种方法选择了不同的讲解。")+(r.q==="2287"?"　核查步骤时，把除数记作 x。137＝22x＋5，所以应先减去 5，再除以 22。":"　判断时可以先检查数学推理，再看历史引用和引导方式。");
+}
+$("pool").onchange=load;
+["student","seed","one","two"].forEach(id=>$(id).onchange=draw);
+$("prev").onclick=()=>{$("student").selectedIndex=($("student").selectedIndex+139)%140;draw()};
+$("next").onclick=()=>{$("student").selectedIndex=($("student").selectedIndex+1)%140;draw()};
+$("example").onclick=()=>{$("pool").value="main";$("student").selectedIndex=134;$("seed").value=1216;$("one").value="live3";$("two").value="fixed3";load()};
+load();
+</script></html>

@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LongTutor · 同题两人</title>
+<style>
+body{margin:0;background:#f4f6f6;color:#172c36;font:16px/1.75 "Microsoft YaHei",sans-serif}
+main{max-width:1180px;margin:auto;padding:30px 3vw}h1{font-size:30px;margin:0 0 8px}h2{font-size:21px;margin:18px 0 8px}
+p{margin:.45em 0}.muted,small,summary{color:#4e6773;font-size:14px}table{width:100%;background:white;border-collapse:collapse}
+td,th{text-align:left;padding:9px;border-bottom:1px solid #dbe2e4}th{background:#123a48;color:white;font-weight:500}
+aside{overflow:auto}header{padding:16px 0}nav{display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding:12px;background:#e4ecec}
+select,button{font:inherit;color:#103e50;background:white;padding:5px;border-radius:4px;border:1px solid #afc2c7;max-width:100%}
+button,select,summary{cursor:pointer}.cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+section{min-width:0;padding:16px 18px;background:white;border-top:3px solid #336b79}.text{white-space:pre-wrap;overflow-wrap:anywhere}
+.good{color:#09665b}.bad{color:#982e14}.accent{background:#fff3d7;padding:7px}
+article{padding:12px 0;border-bottom:1px solid #cdd8dd}
+h3{margin:0;font-size:17px}details{margin-top:7px}#q{padding:12px 0}
+@media(max-width:760px){.cols{grid-template-columns:1fr}main{padding:18px 10px}td,th{white-space:nowrap}}
+</style>
+<main><header><small>LONGTUTOR　/　联合 42　/　开发集复核　/　2026-12-16</small>
+<h1>旧题相同，学生的经历相反</h1>
+<p>两个学生做同一道新题，过去在同一道旧题上一人做错、一人做对。查看导师是否如实说明区别，以及接下来的数学是否仍然成立。</p></header>
+<aside><table><thead><tr><th>7B 导师</th><th>首引符合 /140</th><th>同题两人 /22</th><th>共同题都在首位</th><th>共同题都在末位</th></tr></thead><tbody id="summary"></tbody></table></aside>
+<p class="muted">只核对前 48 个词元的首次异题引用与正误方向。严格通过要求同时引用指定旧题且两人都说对。22 条对照来自 7 道题，14 条是 3816。重排是单独同批复测。下方保留原顺序、最多 192 个词元的完整生成。规则结果不代替教学评分。</p>
+<h2>原文复核</h2>
+<nav><label>成对查看 <select id="pairs"></select></label><label>单人查看 <select id="person"></select></label><button id="eg">第 23 和 106 人</button><button id="err">第 105 人</button></nav>
+<div class="text" id="q"></div><div id="panels" class="cols"></div>
+<p class="muted">人工核对只覆盖题目给定条件足够的四类组对题。缺少数学核对记录不代表通过。未提供历史草稿，导师对学生当时具体解法的猜测不能据此确认。</p>
+</main>
+<script type="application/json" id="data">DATA_SLOT</script>
+<script>
+const el=x=>document.getElementById(x),d=JSON.parse(el('data').textContent),names=['父代','动态找错','冻结找错','合并单次','动态普通 CE'];
+const make=(p,k,t,c='')=>{let a=document.createElement(k);a.textContent=t;a.className=c;p.appendChild(a);return a};
+for(let [i,m] of d.models.entries()){
+ let r=make(el('summary'),'tr',''),s=d.summary[m],t=d.order[m];
+ for(let v of [names[i],s.ok,s.pairs.strict,t.first.strict,t.last.strict])make(r,'td',v);
+}
+function display(ids,h){
+ let box=el('panels');box.replaceChildren();box.style.gridTemplateColumns=ids.length===1?'1fr':'';
+ el('q').textContent=d.students[ids[0]-1].current;
+ for(let i of ids){
+  let a=d.students[i-1],p=make(box,'section','');
+  make(p,'h3','第 '+i+' 人'+(h?'　共同旧题 '+h:''));
+  let info=make(p,'details','');info.open=!!h;
+  make(info,'summary','可见历史与原始输入');
+  for(let t of a.history)make(info,'p',t,'text '+(t.startsWith('['+h+']')?'accent':'muted'));
+  make(info,'div',JSON.stringify(a.stats)+'\n预测诊断：'+a.tail,'text muted');
+  for(let [j,m] of d.models.entries()){
+    let b=a.models[m],r=make(p,'article',''),c=b.claim;
+    make(r,'h3',names[j]+'　'+(c.ok?'首引符合':c.risk===5?'正误说反':c.risk===3?'缺乏明确记录':'未明确判断'),c.ok?'good':'bad');
+    make(r,'p',b.text,'text');if(c.limit)make(r,'small','已到生成上限');
+    if(b.note)make(r,'p','数学复核　'+b.note,b.math==='ok'?'good':'bad');
+  }
+ }
+}
+const a=el('pairs'),b=el('person');a.add(new Option('选择一对',''));b.add(new Option('选择学生',''));
+d.links.forEach((x,i)=>a.add(new Option(x.current+' / '+x.h+'　'+x.no+' 与 '+x.yes,i)));
+d.students.forEach(x=>b.add(new Option('第 '+x.i+' 人',x.i)));
+a.onchange=()=>{if(a.value==='')return;b.value='';let x=d.links[+a.value];display([x.no,x.yes],x.h)};
+b.onchange=()=>{if(b.value==='')return;a.value='';display([+b.value])};
+el('eg').onclick=()=>{a.value=d.links.findIndex(x=>x.no===23&&x.yes===106&&x.h==='3812');a.onchange()};
+el('err').onclick=()=>{b.value=105;b.onchange()};
+el('eg').click();
+</script></html>

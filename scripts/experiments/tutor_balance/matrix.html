@@ -1,0 +1,42 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>更新一名学生的辅导后，其他题怎样变化</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f5ef;color:#163b3a;font:16px/1.65 system-ui,"Microsoft YaHei",sans-serif}main{width:min(1120px,95%);margin:2rem auto}h1{font-size:clamp(24px,3vw,36px);margin:.4em 0}h2{font-size:19px;margin:.3em 0}small{color:#526360}header{border-bottom:2px solid;padding-bottom:1rem}.grid,.meta{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}.meta{grid-template-columns:repeat(3,minmax(0,1fr));margin:1.2em 0}article,.metric{background:white;border:1px solid #dce3db;padding:1rem;border-radius:10px}.metric strong{display:block;font-size:26px}table{width:100%;table-layout:fixed;border-spacing:4px;min-width:695px}button{font:inherit;cursor:pointer;border:1px solid #c4d2cf;border-radius:5px;padding:.4em .6em;background:white;color:#113835}td{padding:0}td button{width:100%;padding:.55rem .1rem;border:none;min-height:46px;font:15px monospace}button[aria-pressed=true]{outline:3px solid #193d3d;outline-offset:0}button:focus-visible{outline:3px solid #c78b30}#metric{display:flex;flex-wrap:wrap;gap:10px}#focus{margin:1em 0;background:#143f3c;color:white;padding:1em;border-radius:9px}pre{font:inherit;font-size:15px;white-space:pre-wrap;overflow-wrap:anywhere;margin:.5em 0 1rem}details{margin:1em 0}summary{cursor:pointer}b{color:#146956}b.bad{color:#ad4635}.dim{color:#758581}th{font-size:14px;font-weight:600}p{margin:.5em 0}#bottom{margin-bottom:3rem}@media(max-width:720px){.grid,.meta{grid-template-columns:1fr}.metric strong{display:inline;margin-right:.8rem}}
+</style><main><header><small>LONGTUTOR　/　训练池　 /　2026.12.17</small><h1>只用一名学生的原稿训练，其他题会怎样？</h1>
+从同一个 7B 导师出发，分别做一步更新。数字表示模型对好稿相对错稿的偏好变化，乘以 1,000 显示。<b>绿色为上升</b>，<b class="bad">橙色为下降</b>。这项指标不能直接换算成教学分。</header>
+<div class="meta" id="meta"></div><div id="metric"></div>
+<p><small>纵向选训练来源，横向选观察对象。点格子可看两人的题目和原稿。灰格表示存在重复题面或同一人，未计入跨题统计。星号表示步长微调后方向翻转。</small></p>
+<div style="overflow:auto"><table id="table"></table></div><div id="focus" aria-live="polite"></div><div class="grid" id="bottom"></div>
+<small>每份稿件用第一个不同的生成词元至结束符的平均对数概率计分。每格用同一权重的好稿减错稿，再减更新前的差。8 人共用同一批旧记录，36 个方向来自 18 对人，存在重复观测。历史类包含无根据的学生解法推断。</small></main>
+<script>
+const data=/*DATA*/;
+const {people,vs,stats}=data;
+const $=k=>document.getElementById(k);
+function add(el,tag,txt='',cl=''){const u=document.createElement(tag);u.textContent=txt;u.className=cl;el.append(u);return u}
+const fmt=n=>n==null?'—':(n>0?'+':'')+(1000*n).toFixed(2);
+const types={H:'历史',M:'数学'};
+const modes={delta:'一步实测',pred:'梯度预测',other:'步长增加 0.1% 后'};
+let mode='delta',cell=vs.find(v=>v.i===2&&v.j===4);
+for(const [t,k] of [[stats.correct+' / '+stats.n,'预测方向正确'],[stats.stable+' / '+stats.n,'调整步长后同向'],[stats.rho.toFixed(3),'预测与实测的秩相关']]){
+const el=add($('meta'),'div','','metric');add(el,'strong',t);add(el,'small',k)}
+function show(t,role){
+const el=add($('bottom'),'article');add(el,'h2',role+'　学生 '+t.i+' · '+types[t.k]+'类');
+add(el,'pre',t.items[0]);const det=add(el,'details');add(det,'summary','查看 '+(t.items.length-1)+' 份历史');add(det,'pre',t.items.slice(1).join('\n\n'));
+add(el,'b','好稿');add(el,'pre',t.texts[0]);add(el,'b','错稿','bad');add(el,'pre',t.texts[1]);add(el,'small','复核意见　'+t.why)}
+function draw(){
+ for(const id of ['metric','table','bottom','focus'])$(id).replaceChildren();
+ for(const [k,title] of Object.entries(modes)){let e=add($('metric'),'button',title);e.setAttribute('aria-pressed',mode===k);e.onclick=()=>{mode=k;draw()}}
+ const head=add($('table'),'tr');add(head,'th','训练 ↓');for(const t of people)add(head,'th',t.i+' · '+types[t.k]);
+ for(const t of people){let row=add($('table'),'tr');add(row,'th',t.i+' · '+types[t.k]);
+ for(const u of people){
+ const v=vs.find(v=>v.i===t.i&&v.j===u.i),n=v[mode];
+ const btn=add(add(row,'td'),'button',fmt(n)+(v.delta*v.other<0?' *':''));
+ btn.style.background=v.disjoint?(n>0?'rgba(58,175,138,':'rgba(230,112,76,')+Math.min(.6,.07+Math.abs(n)*48)+')':'#e1e4df';
+ btn.setAttribute('aria-pressed',cell===v);btn.title=t.i+' → '+u.i;btn.onclick=()=>{cell=v;draw()}
+ }}
+ add($('focus'),'h2','训练 '+cell.i+' 号 → 观察 '+cell.j+' 号　'+(cell.disjoint?'题目互斥':cell.i===cell.j?'本人':'可见题目重叠'));
+ add($('focus'),'div','预测 '+fmt(cell.pred)+'　实测 '+fmt(cell.delta)+'　步长微调 '+fmt(cell.other)+'　梯度余弦 '+cell.cosine.toFixed(4));
+ show(people.find(t=>t.i===cell.i),'训练来源');show(people.find(t=>t.i===cell.j),'观察对象')
+}
+draw();
+</script></html>

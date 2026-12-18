@@ -1,0 +1,54 @@
+<!DOCTYPE html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>整段教学反馈与历史依据</title>
+<style>
+*{box-sizing:border-box}body{max-width:1480px;margin:0 auto;background:#f4f6f2;color:#193235;padding:24px;font:16px/1.65 "Microsoft YaHei",sans-serif}
+small,.note{color:#48666d}h1{font-size:28px;margin:3px 0 10px}h2{font-size:19px;margin:0 0 8px}select,button{font:inherit;background:white;padding:6px 9px;border-radius:5px;border:1px solid #a6bab8;margin:4px;color:inherit;cursor:pointer}
+article,section{border:1px solid #cfded9;background:#fff;padding:15px 18px;border-radius:8px;margin:12px 0 0}
+.row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+pre{white-space:pre-wrap;word-break:break-word;font:inherit;margin:5px 0}
+.w{color:#a53d24}.g{color:#0a685b}.facts{padding-bottom:10px;margin-bottom:14px;font-size:14px;border-bottom:1px solid #e2e8e2}
+mark{background:#fff0be;color:#723e13}
+details{margin-top:8px}summary{cursor:pointer;color:#18615a;font-weight:600}details pre{background:#f4f6f4;padding:10px}
+@media(max-width:900px){.row{grid-template-columns:1fr}body{padding:12px}article,section{padding:12px}}
+</style>
+<small>LONGTUTOR　/　开发集 140 人　/　7B　/　2026.12.16</small>
+<h1>整段反馈里，模型用了哪一道旧题？</h1>
+<div class="note">同一名学生、同一张学情卡和诊断，最多 192 个新词元。标黄处为方括号题号。点击历史记录可核对题目与作答结果。</div>
+<section><select id="filter"></select><select id="person"></select><button id="prev">上一人</button><button id="next">下一人</button> <span id="index"></span><div id="note" class="note"></div></section>
+<div id="content"></div>
+<script>
+const {items,scored}=/*DATA*/;
+const names=['联合 42','固定位置训练','换位训练'],el=s=>document.getElementById(s);
+const filters=[['全部学生',x=>true],['有可定位的参考题',x=>x.refs.length],['参考题只在后面的记录',x=>x.behind],
+['卡内没有答对且重合的记录',x=>!x.available],['固定组新增首引正确',x=>!x.answers[0].hit&&x.answers[1].hit],
+['固定组失去参考命中',x=>x.answers[0].matched&&!x.answers[1].matched],['有模型引用只错题',x=>x.answers.some(v=>v.wrong)],
+['有模型引用卡外题',x=>x.answers.some(v=>v.outside)],['有时间冲突',x=>x.answers.some(v=>v.temporal)]];
+const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+const text=s=>esc(s).replace(/\[\d+\]/g,w=>'<mark>'+w+'</mark>');
+const tag=(v,a,b)=>'<span class="'+(v?'g':'w')+'">'+(v?a:b)+'</span>';
+let rows;
+function render(){
+ const i=el('person').selectedIndex,x=rows[i];
+ el('index').textContent=(i+1)+' / '+rows.length;
+ el('note').textContent=scored?'评分依次为历史、策略、连贯、易懂，随后为四项均分和独立总体分。':'本页只展示原文与可核对的证据，不含语义评分。';
+ let html='<section><h2>第 '+x.n+' 人　·　预测诊断 '+esc(x.prediction)+'</h2><pre>'+text(x.cur)+'</pre><div>参考正文可定位旧题　'+(x.refs.length?x.refs.map(q=>'['+esc(q)+']').join('、'):'无')+'</div>';
+ html+='<details><summary>公开学情卡 · '+x.history.length+' 条可引用历史</summary>'+x.history.map(v=>'<pre>'+text(v)+'</pre>').join('')+'</details></section><div class="row">';
+ x.answers.forEach((v,j)=>{
+  const first=v.num?'首引 ['+esc(v.num)+'] '+tag(v.hit,'答对','非明确答对'):'未见独立异题号';
+  const flags=[v.wrong?'引用只错题':'',v.outside?'卡外题':'',v.conflict?'正误混杂':'',v.temporal?'时间冲突':'',!v.eos?'无结束符':''].filter(Boolean);
+  html+='<article><h2>'+names[j]+'</h2><div class="facts">'+first+'　'+(v.linked?'具体标签重合':'未检出具体重合')+'<br>'+(x.refs.length?tag(v.matched,'正文命中参考题','正文未命中参考题'):'无可定位参考题')+'<br><span class="w">'+(flags.join(' · ')||'　')+'</span>';
+  if(scored)html+='<br>'+(v.score?v.score.join(' / '):'评分缺失');
+  html+='</div><pre>'+text(v.text||'空输出')+'</pre></article>';
+ });
+ el('content').innerHTML=html+'</div><section class="note">具体标签重合指首引题和当前题分别去掉第一项知识点后仍有交集。参考命中检查正文任一可见旧题。引用错题也可能在引导纠错。时间冲突只查首引前 15 字的“刚才”，需该题在全部历史中最近一次至少在一天前且无同刻作答。</section>';
+}
+function choose(){
+ rows=items.filter(filters[el('filter').selectedIndex][1]);
+ el('person').innerHTML=rows.map(x=>'<option>第 '+x.n+' 人 · 题 '+esc(x.q)+'</option>').join('');
+ el('person').selectedIndex=0;render();
+}
+el('filter').innerHTML=filters.map(([name,f])=>'<option>'+name+' ('+items.filter(f).length+')</option>').join('');
+el('filter').onchange=choose;el('person').onchange=render;
+for(const [k,d] of [['prev',-1],['next',1]])el(k).onclick=()=>{el('person').selectedIndex=(el('person').selectedIndex+rows.length+d)%rows.length;render()};
+choose();
+</script></html>

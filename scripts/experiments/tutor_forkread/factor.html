@@ -1,0 +1,45 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>漏掉一个零，先写 x 还是 1？</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;padding:clamp(16px,4vw,48px);background:#faf9f5;color:#152d36;font:16px/1.7 system-ui,"Microsoft YaHei",sans-serif;max-width:1150px}
+small,footer{color:#536872;font-size:14px}h1{font-size:clamp(26px,4vw,42px);line-height:1.17;margin:14px 0}h2{font-size:19px;margin:0 0 12px}
+header{letter-spacing:.13em;font:700 13px system-ui;color:#007867}
+article{padding:20px 24px;margin:20px 0;background:#e7efed;border-left:4px solid #087962}
+main{display:grid;grid-template-columns:1fr 1fr;gap:22px}section{padding:20px;border:1px solid #d7dedd;border-radius:10px;background:#fff}
+label{display:flex;align-items:flex-start;gap:9px;padding:10px 0;border-top:1px solid #e8eae8;cursor:pointer}label span{white-space:pre-line}input{min-height:18px;min-width:18px;accent-color:#087962}
+button,select{padding:7px 10px;background:white;border:1px solid #97aba8;border-radius:5px;color:#152d36;cursor:pointer;margin:0 5px 9px 0;font:inherit;font-size:14px}
+.out{font-size:32px;font-weight:bold}.bar{display:flex;height:16px;overflow:hidden;border-radius:5px;margin:7px 0;background:#dce2e3}.x{color:#007867}.one{color:#af4524}
+.bx{background:#007867}.bo{background:#c36338}footer{margin:20px 0}summary{cursor:pointer}details p{white-space:pre-wrap} @media(max-width:790px){main{grid-template-columns:1fr}}
+</style>
+<header>LONGTUTOR　/　训练池 108　/　单题复演</header>
+<h1>漏掉一个零，导师先写 x 还是 1？</h1>
+旧题把被减数末尾多写了零。当前题把减数末尾的零漏掉了。设当前正确减数为 x，错误减数应为 x/10。
+<details><summary>查看新旧题面</summary>@ORIGINAL@</details>
+<article><small>以下文字来自真实错稿，所有组合共用同一前文</small><br>@ANCHOR@<strong>▏</strong></article>
+<main><section><h2>哪些内容再写入备课？</h2>
+<button data-k="0">都不加</button><button data-k="16">只加第一步</button><button data-k="18">旧题和第一步</button><button data-k="31">全加</button>
+@NOTES@<small>无论如何切换，新旧题都在原始用户消息里。这里仅切换教师看到的额外备课。</small></section>
+<section aria-live="polite"><h2>从实测记录读取结果</h2><select id="net"><option value="live">逐轮刷新经验的模型</option><option value="fixed">冻结经验的模型</option><option value="parent">训练前的父代</option></select>
+<div id="measured"></div>
+<p id="delta"></p>
+<small>概率来自模型原始分布，灰色表示其余词元。实际续写按原有 1.05 重复惩罚贪心生成。只展示前几个词元。</small></section></main>
+<footer>共 3 个模型 × 32 个真实输入组合。切换不会发出请求。这是事后挑出的单题，32 种组合不能当成 32 名学生。开头沿用原稿中“正确减数”的表述，前一句仍然在讲旧题，两题指代可能混淆。</footer>
+<script>
+const records=@DATA@, els=[...document.querySelectorAll('input')], net=document.getElementById('net')
+function show(){
+const mask=els.reduce((a,u)=>a+(u.checked?Number(u.value):0),0)
+const get=k=>records.find(r=>r.net===net.value && r.mask===k)
+const item=get(mask), change=get(mask|16).raw.px-get(mask&15).raw.px
+const out=document.getElementById('measured');out.replaceChildren()
+for(const [label,data] of [['当前组合',item],['仅切换第一步提示后',get(mask^16)]]){
+ const a=document.createElement('div');a.innerHTML='<small>'+label+'</small><div class="out"></div><div class="bar"><div class="bx"></div><div class="bo"></div></div><span class="x">x　'+(data.raw.px*100).toFixed(1)+'%</span>　<span class="one">1　'+(data.raw.p1*100).toFixed(1)+'%</span><hr style="border:0;border-bottom:1px solid #ddd">'
+ a.querySelector('.out').textContent=data.text
+ a.querySelector('.bx').style.width=(data.raw.px*100)+'%'
+ a.querySelector('.bo').style.width=(data.raw.p1*100)+'%'
+ out.appendChild(a)
+}
+document.getElementById('delta').textContent='其余内容固定时，加上第一步提示，先写 x 的概率'+(change>=0?'提高':'降低')+Math.abs(change*100).toFixed(1)+' 个百分点。'
+}
+for(const btn of document.querySelectorAll('button'))btn.onclick=()=>{for(const el of els)el.checked=Boolean(Number(btn.dataset.k)&Number(el.value));show()}
+for(const el of [...els,net])el.onchange=show
+show()
+</script></html>

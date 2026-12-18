@@ -1,0 +1,44 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LongTutor · 学生历史核验</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f5f0;color:#172f36;font:16px/1.67 "Microsoft YaHei",sans-serif}main{max-width:1140px;margin:auto;padding:30px 4vw}h1,h2,h3{line-height:1.4}h1{font-size:clamp(24px,4.5vw,38px);margin:10px 0}h2{font-size:19px}h3{font-size:16px;margin:12px 0 4px}small,summary{color:#4b666d}small{font-size:13px}button,select{background:white;color:inherit;max-width:100%;border:1px solid #bac8c8;border-radius:6px;padding:9px 12px;font:inherit;cursor:pointer}select{min-width:160px}button[aria-pressed=true],button:hover{background:#105d54;color:white}.flex{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:12px 0 20px}.cols{display:grid;grid-template-columns:1fr 1fr;gap:18px}article{background:#fff;min-width:0;padding:4px 20px 20px;border:1px solid #d8dede;border-radius:9px}.info{background:#e4efe9;border-left:4px solid #105d54;padding:16px 20px}.reply{overflow-wrap:anywhere;white-space:pre-wrap}summary{cursor:pointer}details{border-top:1px solid #dbe1df;padding:10px 0}.ok,.no{font-weight:bold;padding:3px 9px;border-radius:5px;background:#dcf0e9;color:#105d54}.no{background:#ffe8d6;color:#9d3c00}footer{margin-top:24px;padding-top:14px;border-top:1px solid #cad7d2}label{font-weight:600}[hidden]{display:none!important}@media(max-width:750px){.cols{grid-template-columns:1fr}main{padding:20px 4vw}article{padding:6px 15px 16px}}
+</style><main>
+<small>LONGTUTOR　/　固定开发集　·　历史事实与教学评价</small>
+<h1>这位学生上次真的做对了吗？</h1>
+<nav class="flex"><button id="matched">对照两名学生</button><button id="archive">核验已有评分</button></nav>
+<div id="cross"><p>两人做错了同一道当前题，也都做过下面两道旧题。每人各对一道，正好相反。旧题取自本人原始历史，日期和正误均未改动。</p>
+<div class="flex"><select id="scope" aria-label="知识模块"><option value="all">全部组合</option><option value="same">两道都与当前题同模块</option></select><select id="pair" aria-label="对照组合"></select><button id="swap">调换两道旧题的位置</button><button id="reset">回到题 441</button></div>
+<div id="now" class="info"></div><div id="students" class="cols" style="margin-top:16px"></div>
+<h2>再看原流程里导师实际说了什么</h2>
+<p>下方回复来自上一轮的原始检索卡，旧题可能与上方不同。上方是本轮检验使用的两条真实记录，不能把下方文字当作模型对新输入的回答。</p>
+<select id="model" aria-label="上一轮权重"><option value="start">父代</option><option value="live">上一轮逐轮找错</option><option value="fixed">上一轮冻结找错</option></select>
+<div id="original" class="cols" style="margin-top:12px"></div></div>
+<div id="graded" hidden><p>20 组同提示记录去重后，175 份回复提及可唯一定位的旧错题。这里展示 14 份直接说做对、8 份用代词指向做对和 6 份承认困难的回复。其余表扬、掌握推断和一般提及均另计。</p>
+<div class="flex"><select id="case" aria-label="旧题核对"></select><button id="direct">直接说做对</button><button id="anaphora">第 28 人</button><button id="good">能正确回顾困难的例子</button></div>
+<div class="info" id="audit"></div><div class="cols" id="texts" style="margin-top:16px"></div></div>
+<footer><small>全部示例均来自既有记录，离线查看不会请求裁判。20 道当前题形成 80 个历史组合，只涉及 51 名学生，不能当作 80 个独立样本。历史利用按 1–5 分计，与完整教学四维均分分开。第几人是固定开发集内序号。</small></footer></main>
+<script>
+const [blocks,cases]=/*DATA*/;
+const $=s=>document.getElementById(s),e=t=>String(t).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+let swapped=false;
+function old(x){return '<details><summary>['+e(x.id)+']　<span class="'+(x.result==='正确'?'ok':'no')+'">'+(x.result==='正确'?'答对':'答错')+'</span>　<small>'+e(x.time)+'</small></summary><div class="reply">'+e(x.body)+'</div><small>'+e(x.skill)+'</small></details>'}
+function body(t){return '<div class="reply">'+e(t)+'</div>'}
+function show(){
+ const b=blocks[Number($('pair').value)-1];let x=b.pair[0].current;
+ $('now').innerHTML='<b>当前题 ['+x.id+']</b>　'+(b.topic?'两道旧题均同模块':'存在跨模块旧题')+body(x.body)+'<small>'+e(x.skill)+'</small>';
+ $('students').innerHTML=b.pair.map(t=>'<article><h2>第 '+t.person+' 人</h2><small>当次作答　'+t.current.time+'</small><p>预测诊断　'+e(t.diagnosis)+'</p>'+(swapped?[...t.prior].reverse():t.prior).map(old).join('')+'</article>').join('');
+ $('original').innerHTML=b.pair.map(t=>'<article><h2>第 '+t.person+' 人</h2>'+t.orig.map(old).join('')+'<h3>旧流程的导师回复</h3>'+body(t.reply[$('model').value])+'</article>').join('');
+}
+function load(n){let b=blocks.filter(x=>$('scope').value==='all'||x.topic);$('pair').replaceChildren(...b.map(x=>new Option('组合 '+x.num+'　题 '+x.pair[0].current.id,x.num)));if(n)$('pair').value=n;show()}
+function archive(on){$('cross').hidden=on;$('graded').hidden=!on;$('matched').setAttribute('aria-pressed',!on);$('archive').setAttribute('aria-pressed',on)}
+function citation(){
+ const t=cases[$('case').value];$('audit').innerHTML='<b>第 '+t.i+' 人　当前题 ['+t.q.id+']</b>'+body(t.q.body)+'<h3>历史中只有这一条同号作答</h3>'+old(t.prior);
+ $('texts').innerHTML='<article><h2>导师实际回复</h2>'+body(t.text)+'<p><small>'+e(t.src)+'</small></p></article><article><h2>裁判给出的历史分　'+t.history+' / 5</h2>'+body(t.why)+'</article>'
+}
+const labels={direct:'直接断言',pronoun:'指代',acknowledge:'回顾困难'};
+$('case').replaceChildren(...cases.map((t,i)=>new Option(labels[t.kind]+'　第 '+t.i+' 人　['+t.prior.id+']',i)));
+$('case').onchange=citation;$('matched').onclick=()=>archive(false);$('archive').onclick=()=>archive(true);
+for(const [k,f] of Object.entries({direct:t=>t.kind==='direct',anaphora:t=>t.i===28&&t.history===4,good:t=>t.kind==='acknowledge'}))$(k).onclick=()=>{$('case').value=cases.findIndex(f);citation()};
+$('model').onchange=show;$('pair').onchange=show;$('scope').onchange=()=>load();$('swap').onclick=()=>{swapped=!swapped;show()};$('reset').onclick=()=>{swapped=false;$('model').value='start';$('scope').value='all';load(61)};
+load(61);citation();archive(false);
+</script></html>

@@ -1,0 +1,80 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>旧题是什么时候做的？</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#172d36;background:#f4f6f4;font:16px/1.65 system-ui,'Microsoft Yahei',sans-serif}
+main{max-width:1160px;margin:auto;padding:32px 20px}
+header{border-top:4px solid #163c4d;padding-top:17px}
+h1{font-size:clamp(24px,4vw,40px);margin:4px 0;letter-spacing:-.04em}
+h2{font-size:21px;margin:0 0 10px}
+p{margin:6px 0 14px}small,label{display:block;color:#476375;font-size:14px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+article,section{background:white;border:1px solid #d9e2e4;border-radius:9px;padding:20px;min-width:0}
+section{margin:12px 0}
+.bar{height:11px;display:flex;background:#e3e9eb;border-radius:3px;overflow:hidden;margin:7px 0 2px}
+i{display:block;background:#14786f}b{display:block;background:#ce653d}
+button,select{color:#163c4d;font:inherit;font-size:15px;padding:7px 10px;border:1px solid #b7c8cc;background:white;border-radius:6px;max-width:100%;cursor:pointer}
+select{width:100%}
+nav{display:flex;gap:9px;align-items:end;margin-top:20px;flex-wrap:wrap}
+label{flex:1 1 220px}
+label select{display:block;margin-top:4px}
+pre{font:inherit;white-space:pre-wrap;overflow-wrap:anywhere;margin:0}
+.out{background:#fff1e9;color:#9b3714}
+.ok{background:#e6f5f2;color:#146057}
+.s{padding:8px 10px;border-radius:4px;font-size:15px;margin:8px 0}
+.history{font-size:14px;border-left:3px solid #b1bec5;background:#f7f9fa;padding:10px 14px;color:#405865;margin:12px 0;max-height:220px;overflow:auto}
+hr{border:0;border-top:1px solid #e0e6e8;margin:15px 0}
+@media(max-width:690px){.grid{grid-template-columns:1fr}main{padding:15px}article{padding:15px}}
+</style><main>
+<header><small>LongTutor　/　开发集 140 人　·　92 道当前题　·　12 组原卡回答</small>
+<h1>旧题是什么时候做的？</h1>
+<p>按同一名学生查看两份讲解。绿色表示首引是卡上明确答对的旧题，且未检出下述时间冲突。橙色表示首引答对，但讲解把至少一天前的作答称为“刚才”。灰色表示首引未达标。每条合计 140 人。</p></header>
+<label>训练对照<select id="pair"></select></label>
+<section class="grid"><div id="chart0"></div><div id="chart1"></div></section>
+<nav><label>查看范围<select id="filter"></select></label><label>开发集序号<select id="person"></select></label><button id="prev">上一人</button><button id="next">下一人</button></nav>
+<section><small id="ordinal"></small><pre id="problem"></pre></section>
+<div class="grid"><article id="side0"></article><article id="side1"></article></div>
+<p><small>核验规则　从第一处异题编号向前看 15 个字。若有“刚才”，且全历史中最近一次严格在先的该题作答至少相隔 24 小时、没有同刻同题记录，标为时间冲突。时间按原始精度判定。下方展示全历史中最近一条或并列记录。只核对这一类时间表述，无法据此证明学生使用了特定解法。题面中的图片标记按原样保留。</small></p>
+</main>
+<script>
+const [data,arms,pairs]=DATA_HERE;
+const $=id=>document.getElementById(id);
+const names=['双方引用同一道远期答对题，仅右侧有时间冲突','任一侧有时间冲突','双方引用同一道远期答对题','全部'];
+let current=[],pair=[];
+function build(id,values){$(id).replaceChildren(...values.map(([title,value])=>new Option(title,value)))}
+function choose(){
+ pair=pairs[+$('pair').value];
+ pair.forEach((k,i)=>{
+ const n=data.filter(t=>t[k].hit).length, f=data.filter(t=>t[k].hit&&t[k].stale).length;
+ $('chart'+i).innerHTML='<strong>'+arms[k]+'</strong><div class="bar"><i style="width:'+((n-f)/1.4)+'%"></i><b style="width:'+(f/1.4)+'%"></b></div><small>首引答对 '+n+'　其中时间冲突 '+f+'　排除后 '+(n-f)+'</small>';
+ });
+ const entries=names.map((name,i)=>[name+'（'+data.filter(t=>match(t,i)).length+'）',i]).filter(([,i])=>data.some(t=>match(t,i)));
+ build('filter',entries);$('filter').value='1';filter();
+}
+function match(t,i){
+ const [a,b]=pair.map(k=>t[k]);
+ const same=a.first===b.first&&a.hit&&b.hit&&a.full>=86400&&!a.tied;
+ return [same&&b.stale&&!a.stale,a.stale||b.stale,same,true][i];
+}
+function filter(){
+ current=data.filter(t=>match(t,+$('filter').value));
+ build('person',current.map((t,i)=>['第 '+t.j+' 人　题 '+t.q,i]));show();
+}
+function show(){
+ const t=current[+$('person').value];
+ $('ordinal').textContent='第 '+t.j+' 人　·　当前题和作答时间';$('problem').textContent=t.current;
+ pair.forEach((k,i)=>{
+ const v=t[k],el=$('side'+i);
+ const desc=v.first?'首引 ['+v.first+']　'+(v.hit?'卡上明确答对':'未达明确答对条件'):'没有异题编号';
+ const span=v.full===null?'无严格在先记录':v.full>=86400?(v.full/86400).toFixed(2)+' 天':v.full>=3600?(v.full/3600).toFixed(2)+' 小时':(v.full/60).toFixed(1)+' 分钟';
+ el.innerHTML='<h2>'+arms[k]+'</h2><small>'+desc+'</small><div class="s '+(v.stale?'out':'ok')+'">'+(v.stale?'时间冲突':v.tied?'有同刻记录，未判冲突':'未检出时间冲突')+'　'+span+'</div><pre class="history"></pre><hr><small>教学回答全文</small><pre class="answer"></pre>';
+ el.querySelector('.history').textContent=v.latest.join('\n\n')||'没有可展示的在先记录';
+ el.querySelector('.answer').textContent=v.text;
+ });
+}
+build('pair',pairs.map(([a,b],i)=>[arms[a]+'　与　'+arms[b],i]));
+$('pair').onchange=choose;$('filter').onchange=filter;$('person').onchange=show;
+$('prev').onclick=()=>{ $('person').value=String((+$('person').value+current.length-1)%current.length);show() };
+$('next').onclick=()=>{ $('person').value=String((+$('person').value+1)%current.length);show() };
+choose();$('person').value=String(current.findIndex(x=>x.j===47));show();
+</script></html>

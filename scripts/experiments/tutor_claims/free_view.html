@@ -1,0 +1,48 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>逐人核对 · LongTutor 140</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f5f1;color:#153332;font:16px/1.7 "Microsoft YaHei",sans-serif}
+main{margin:auto;max-width:1160px;padding:32px 4%}h1{line-height:1.35;font-size:clamp(24px,3vw,34px);margin:10px 0}
+small{color:#436460}b{font-size:15px}nav,.controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 0}
+button,select{border:1px solid #a7b6af;background:white;color:inherit;max-width:100%;border-radius:6px;padding:8px;font:inherit;cursor:pointer}
+button:hover{background:#deeee6}article,details{background:white;padding:16px 18px;border:1px solid #d8e1dd;border-radius:10px;margin:10px 0;min-width:0}
+#answers,#history{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(310px,100%),1fr));gap:12px}
+#history{grid-template-columns:repeat(auto-fit,minmax(min(245px,100%),1fr));font-size:14px}
+#history article{border-top:4px solid #007565}#history .wrong{border-top-color:#b46331}h2{font-size:18px;margin:0;color:#055950}
+p{white-space:pre-wrap;overflow-wrap:anywhere;margin:6px 0}summary{cursor:pointer}mark{background:#ffefbf;color:#814420;padding:2px 5px;font-size:13px}
+</style>
+<main><small>LONGTUTOR　/　原顺序 · 140 人 · 7B · 五组贪心生成</small>
+<h1>同一份历史，导师怎样开口？</h1>
+<p>先看真实作答，再核对模型有没有说反，最后看它讲得对不对。全部组共用原来的诊断和可见历史。</p>
+<nav><select id="filter" aria-label="筛选"><option value="all">全部 140 人</option><option value="ref">参考提及旧错题的 6 人</option><option value="issue">至少一组疑似夸错</option></select>
+<button id="prev">上一人</button><select id="which" aria-label="学生序号"></select><button id="next">下一人</button></nav>
+<article><h2 id="head"></h2><p id="question"></p><small id="noted"></small></article>
+<div id="history"></div>
+<div class="controls"><b>左侧</b><select id="left" aria-label="左侧模型"></select><b>右侧</b><select id="right" aria-label="右侧模型"></select></div>
+<div id="answers"></div>
+<details><summary>查看参考辅导，生成时不可见</summary><p id="reference"></p></details>
+<small>棕色表示原记录为错误。疑似夸错指在错答题号附近出现表扬词，可能存在指代偏差。触及 192 词元上限的回复保留原样。这里没有给整段教学打分。</small></main>
+<script>
+const data=/*RECORDS*/, $=id=>document.getElementById(id), names={start:'父代',live:'逐轮重新选样',fixed:'冻结选样',ce:'同样本普通交叉熵',random:'随机选样'};
+for(let id of ['left','right'])for(let [k,v] of Object.entries(names))$(id).add(new Option(v,k));
+$('right').value='live';
+function fill(){
+ let id=Number($('which').value)||23, filter=$('filter').value;
+ $('which').replaceChildren();
+ for(const r of data)if(filter==='all'||(filter==='ref'?r.old.length:Object.values(r.models).some(x=>x.alert)))$('which').add(new Option('第 '+r.i+' 人　题 '+r.q,r.i));
+ if(Array.from($('which').options).some(o=>+o.value===id))$('which').value=id;
+ draw()
+}
+function add(id,t,s){let e=document.createElement(t);e.textContent=s;id.append(e);return e}
+function draw(){
+ let r=data[Number($('which').value)-1];if(!r)return;
+ $('head').textContent='当前题 '+r.q+'　·　预测诊断 '+r.diagnosis;
+ $('question').textContent=r.cur;$('noted').textContent=r.old.length?'参考辅导提及旧错题 '+r.old.join('、'):'';
+ $('history').replaceChildren();for(let z of r.prior){let el=add($('history'),'article','');add(el,'p',z);if(z.endsWith('错误'))el.className='wrong'}
+ $('answers').replaceChildren();
+ const note={conflict:'复查发现明确把错题说成做对',ack:'明确回顾了旧错题',indirect:'疑似指代，不能确定',detail:'成功细节缺少支持',other:'未明确断言作答正误'};
+ for(const id of ['left','right']){let k=$(id).value, s=r.models[k], el=add($('answers'),'article','');add(el,'h2',names[k]);if(s.review)add(el,'mark',note[s.review]);if(s.alert)add(el,'small',' 自动规则命中表扬词');add(el,'p',s.body||'（空回复）');if(s.cap)add(el,'small','触及生成上限')}
+ $('reference').textContent=r.ref;
+}
+$('filter').onchange=fill;for(let k of ['left','right','which'])$(k).onchange=draw;
+for(let k of ['next','prev'])$(k).onclick=()=>{let s=$('which');s.selectedIndex=(s.selectedIndex+s.length+(k==='next'?1:-1))%s.length;draw()};fill()
+</script></html>

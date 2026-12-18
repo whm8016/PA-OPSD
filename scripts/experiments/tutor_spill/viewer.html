@@ -1,0 +1,38 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>从数字偏好到旧题引用 · 7B 逐人核对</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f4f5;color:#152f40;font:15px/1.65 "Microsoft YaHei",sans-serif}main{max-width:1120px;margin:auto;padding:34px 22px}h1{font-size:clamp(24px,4vw,34px);margin:6px 0}h2,h3{font-size:17px;margin:0}small,footer{color:#4d6575}small{letter-spacing:.07em}section,article{background:white;padding:18px 22px;border:1px solid #d7dfe2;border-radius:9px}section{margin:16px 0}nav{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:14px 0}button,select{font:inherit;padding:7px 11px;border:1px solid #9aadb6;background:white;color:inherit;border-radius:6px;max-width:100%}button{cursor:pointer}button:hover{background:#dbe9eb}button:disabled{opacity:.35}#cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(415px,100%),1fr));gap:14px}article p,#q{white-space:pre-wrap;overflow-wrap:anywhere;margin:10px 0}article p{font-size:15px;line-height:1.85}article b{font-size:14px}mark{background:#e3edf3;color:#113d56;border-radius:3px}.bad{color:#a3381d}.ok{color:#00705e}#hist span{padding:4px 8px;background:#f3f6f7;display:inline-block;border-radius:5px;margin-right:8px}#trace{margin-top:16px;padding:10px 14px;border-left:4px solid #b26032;background:#fff6ee}table{border-collapse:collapse;width:100%;font-size:14px;text-align:right}td,th{padding:4px 8px;border-bottom:1px solid #dfe7e9;white-space:nowrap}th:first-child,td:first-child{text-align:left}.scroll{overflow:auto}footer{padding:16px 0;font-size:13px}strong{color:#05695f}
+</style><main><small>LONGTUTOR　 /　 7B　 /　 开发集 140 人</small>
+<h1>旧题号从哪一位开始写偏？</h1>
+<div>同一位学生，相同的题面、可引用历史和预测诊断。可切换到全体学生，检查局部改善是否保留到了完整回答。</div>
+<section><h2>首引越界、答对记录与无引用人数</h2><div class="scroll"><table><thead><tr><th>实际生成</th><th>全体 / 140</th><th>指定案例 / 18</th><th>首引有答对记录 / 140</th><th>无引用 / 140</th></tr></thead><tbody id="tot"></tbody></table></div>
+<footer>18 人是看过逐轮组后选出的案例。首次分歧恰好在父代引用的卡内编号中，改成 7 后，任何可见历史编号都无法接上。该列仅用于解释原因。首引排除当前题，答对记录排除同号正误冲突。</footer></section>
+<nav><select id="scope" aria-label="筛选学生"><option value="selected">18 人 · 首次改成 7 后离开卡内编号</option><option value="lost">26 人 · 首次改数字后离开卡内编号</option><option value="all">全部 140 人</option></select><select id="who" aria-label="学生序号"></select><button id="prev">上一人</button><button id="next">下一人</button></nav>
+<section><h2 id="person"></h2><div id="q"></div><div id="hist"></div><details style="margin-top:12px"><summary style="cursor:pointer">查看卡内旧题原文与作答时间</summary><div id="notes" style="white-space:pre-wrap;overflow-wrap:anywhere"></div></details><div id="trace"></div></section>
+<div id="cards"></div>
+<footer>橙色表示卡外或答错，绿色表示卡内答对。单列重训只核对父代原前文上的首次分歧。上方各组原文均独立生成，无补写。卡外只表示未出现在可引用列表中。192 为生成词元上限。这里未评分教学质量。</footer></main>
+<script>
+const rows=__DATA__,get=k=>document.getElementById(k),names={base:'原联合 42',live:'逐轮纠错',skip7:'写编号时撤回 7 的增量',skip8:'写编号时撤回 8 的增量',cal:'概率校准',scale:'等训练 KL 缩放'},keys=Object.keys(rows[0].versions),scope=get('scope'),who=get('who')
+const count=(k,tag,sel=false)=>rows.filter(r=>(!sel||r.selected)&&r.versions[k][tag]).length
+for(const k of keys){const tr=get('tot').insertRow();for(const n of [names[k],count(k,'first_out'),count(k,'first_out',true),count(k,'hit'),count(k,'silent')])tr.insertCell().textContent=n}
+let choices=[]
+function choose(){choices=rows.filter(r=>scope.value==='all'||r[scope.value]);who.replaceChildren(...choices.map((r,i)=>new Option('序号 '+r.j+'　题 '+r.q,i)));show()}
+function show(){const i=who.selectedIndex,r=choices[i];get('prev').disabled=i<1;get('next').disabled=i===choices.length-1
+get('person').textContent='开发序号 '+r.j+'　 /　 '+(i+1)+' / '+choices.length
+get('q').textContent=r.question+(r.question.includes('image_')?'\n原输入仅含图片占位符。':'')
+get('hist').textContent='可引用历史　'
+for(const h of r.records){const s=document.createElement('span');s.textContent=h.id+(h.right?' 答对':' 答错');s.className=h.right?'ok':'bad';get('hist').append(s)}
+if(!r.records.length)get('hist').append('空')
+get('notes').textContent=r.records.map(h=>h.text).join('\n\n')||'卡内无题'
+let msg='逐轮组在第 '+r.fork+' 个生成词元首次偏离原联合 42。'
+if(r.code)msg+='父代原编号 ['+r.code+']，逐轮组写到 ['+(r.target||'非数字')+'…'+(r.lost?' 时已无法接成卡内编号。':'。')
+if(r.selected)msg+='单独阻断修正稿中 7 的正例梯度，'+({preserved:'这一位保留了父代原词。',other:'这一位改成另一个词。',earlier:'在此之前就已换词。',same7:'这一位仍改成 7。'})[r.status['7_positive']]
+get('trace').textContent=msg
+get('cards').replaceChildren()
+for(const k of keys){const a=r.versions[k],box=document.createElement('article'),h=document.createElement('h3'),tag=document.createElement('b'),p=document.createElement('p')
+h.textContent=names[k];tag.className=a.first_out?'bad':a.hit?'ok':''
+tag.textContent=(a.silent?'无引用':('首引 ['+a.first+']　'+(a.first_out?'卡外':a.hit?'卡内答对':'卡内其他')))+'　·　'+a.n+' 词元'
+for(const x of a.text.split(/(\[\d+\])/g)){if(/^\[\d+\]$/.test(x)){let m=document.createElement('mark');m.textContent=x;p.append(m)}else p.append(x)}
+box.append(h,tag,p);get('cards').append(box)}}
+scope.onchange=choose;who.onchange=show;get('prev').onclick=()=>{who.selectedIndex--;show()};get('next').onclick=()=>{who.selectedIndex++;show()};choose()
+</script></html>

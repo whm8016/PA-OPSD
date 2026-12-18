@@ -1,0 +1,42 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LongTutor · 逐稿核对</title>
+<style>
+*{box-sizing:border-box}body{background:#f6f5f0;color:#183733;font:16px/1.75 system-ui,"Microsoft Yahei",sans-serif;margin:auto;padding:4vw;max-width:1160px}small,aside{font-size:14px;color:#486962}h1{font-size:clamp(23px,4vw,36px);line-height:1.35;margin:12px 0}h2{font-size:19px;margin:0 0 12px}button,select{font:inherit;padding:5px 12px;max-width:100%;color:inherit;border:1px solid #b4c2bd;border-radius:7px;background:white;cursor:pointer}button:hover,button:focus{background:#164e42;color:white}nav{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}article{border:1px solid #d6ddd9;border-radius:12px;background:white;padding:20px;overflow-wrap:anywhere;min-width:0}section{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:15px}p{white-space:pre-wrap;margin:8px 0 14px}strong{color:#944220}#stem{padding:12px 17px;background:#deebe6;border-radius:8px;font-weight:bold}footer{margin-top:24px;border-top:1px solid #ced6d0;padding-top:10px;font-size:14px} @media(max-width:720px){section{grid-template-columns:1fr}article{padding:14px}}
+</style>
+<small>LONGTUTOR　/　自进化研究　　2026.12.16</small>
+<h1>导师的下一步建议，错在哪里？</h1>
+<aside>固定开发集。15 组追加原稿中，符合量名规则适用范围的有 3 题、13 人、195 稿。作者核算 91 份有明确数学错误，量名规则找到其中 19 份。旧主池另列。</aside>
+<nav><button id="a">第 135 人 · 商乘余数</button><button id="b">第 52 人 · 把它除以 90</button><button id="c">第 72 人 · 同类漏检</button></nav>
+<nav><select id="filter" aria-label="筛选"></select><button id="prev">上一份</button><select id="id" aria-label="原稿"></select><button id="next">下一份</button></nav>
+<div id="stem"></div>
+<section><article><h2 id="title"></h2><small id="src"></small><p id="body"></p><strong id="label"></strong><p id="hit"></p></article>
+<article><h2>核算这一步</h2><p id="reason"></p><h2 id="right"></h2><p id="ref"></p><small id="note"></small></article></section>
+<footer>“未见明确错误”不保证教学优质。追加稿未在本轮送评。旧分只对应原文，来自北邮 DeepSeek V4 Flash 的四维均值。每位学生有多份模型生成的讲解。没有观察到学生执行了这些步骤。文中序号从 1 起。</footer>
+<script>
+const D=/*ARCHIVE*/, el=k=>document.getElementById(k), set=(k,v)=>el(k).textContent=v;
+const modes={"全部追加原稿":r=>true,"量名规则命中":r=>r.found.role,"量名漏检的错稿":r=>!r.found.role&&r.label=="E","手写检查误报":r=>r.found.extra.length&&r.label=="G","只看题 2287":r=>r.q=="2287","只看题 2431":r=>r.q=="2431","只看题 3816":r=>r.q=="3816","旧主池数学核查":r=>true};
+const solve={"2287":"137 = 22 × 除数 + 5。先算 137 − 5，再除以 22。商和余数相乘没有给出除数。求 22 个除数的积本身可以是合理的一步。","3816":"设原被减数为 x。减数保持不变，错写后是 10x。两次差的增量是 9x，所以 x = (3240 − 90) ÷ 9。把增量除以 90，得到 35，和被减数 350 不同。","2431":"把除数记为 d。四数之和是 (6d + 3) + d + 6 + 3 = 68，整理为 7d + 12 = 68。除数为 8，被除数为 51。"};
+let group=[];
+for(const name of Object.keys(modes))el("filter").add(new Option(name,name));
+function render(){
+const r=group[el("id").selectedIndex],old=r.j!==undefined,n=old?r.i:r.i+1;
+set("stem",r.q+"　"+D.questions[r.q]);set("title","第 "+n+" 人的导师稿");
+set("src",old?"旧主池 · 第 "+(r.j+1)+" 稿　四维分 "+(r.grade??"缺失"):r.sources.join(" / ")+"　#"+r.code);
+set("body",old?r.text:r.t);set("label",({E:"明确错误",G:"未见明确错误",U:"待定"})[r.label]+(r.label==="E"&&r.reason?"　"+D.codes[r.reason]:""));
+set("hit",["role","extra"].map((k,i)=>(i?"手写检查　":"量名规则　")+((r.found[k]||[]).map(v=>v.join("　")).join("，")||"未触发")).join("\n"));
+set("reason",solve[r.q]||"旧主池采用上轮整稿数学核查。此题不在本轮三题复核范围内。");
+const t=D.train.find(t=>t.q===({"2287":"2288","3816":"3817"})[r.q]);
+set("right",t?"训练题 "+t.q+" 的真实导师草稿":"规则覆盖的边界");
+set("ref",t?D.questions[t.q]+"\n\n"+t.text:"没有匹配的训练运算。未报警不代表内容正确。");
+set("note",t?(t.q==="2288"?"训练中 2 人的稿件出现商乘余数，换题后抓到 11 份。":"训练中 4 人的稿件出现差除以 10。规则匹配具体数值，无法追踪“用它”指向哪一步。"):"");
+}
+function change(k=0,code=13){
+el("filter").selectedIndex=k;group=(k===7?D.old:D.records).filter(Object.values(modes)[k]);el("id").replaceChildren();
+group.forEach((r,i)=>el("id").add(new Option((i+1)+" / "+group.length+"　题 "+r.q+(r.code?" #"+r.code:" · 第 "+(r.j+1)+" 稿"),i)));
+el("id").selectedIndex=Math.max(0,group.findIndex(r=>k===7?r.i===code&&r.j===0:r.code===code));render()
+}
+el("a").onclick=()=>change();el("b").onclick=()=>change(7,52);el("c").onclick=()=>change(0,545);
+el("filter").onchange=e=>change(e.target.selectedIndex,-1);el("id").onchange=render;
+for(const [button,dir] of [["next",1],["prev",-1]])el(button).onclick=()=>{el("id").selectedIndex=(el("id").selectedIndex+dir+group.length)%group.length;render()};
+change();
+</script></html>

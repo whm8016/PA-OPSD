@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LongTutor · 逐人读原稿</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f5ef;color:#172f30;font:16px/1.72 "Microsoft YaHei",sans-serif}main{width:min(1180px,94%);margin:auto;padding:40px 0}header{border-bottom:2px solid #123b40;padding-bottom:1em}h1{font-size:clamp(25px,4vw,40px);line-height:1.25;letter-spacing:-.04em;margin:.3em 0}.cap{letter-spacing:.15em;font-size:12px;font-weight:bold;color:#126962}h2{font-size:20px;margin:.8em 0}small,.muted{font-size:14px;color:#4d6968}nav{display:flex;gap:9px;align-items:center;flex-wrap:wrap;padding:16px 0}button,select{font:inherit;font-size:15px;color:inherit;border:1px solid #abc3bc;border-radius:6px;padding:7px 12px;background:white;cursor:pointer}button:hover{background:#dcefe9}button:disabled{opacity:.5}.sheet,article{border:1px solid #d6dcd7;background:white;padding:20px;border-radius:10px}.sheet{background:#e7f1ec;border:0}summary{cursor:pointer;font-weight:bold}section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(430px,100%),1fr));gap:16px}h3{display:flex;align-items:center;justify-content:space-between;font-size:17px;margin:0}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;margin:.45em 0}article{display:flex;flex-direction:column;justify-content:space-between}article pre{margin:1em 0 1.2em}.item{font-size:14px;border-top:1px solid #e2e4df;padding:.7em 0 0;margin-top:.6em}.flag{font:700 13px/1.5 monospace;display:inline-block;padding:2px 7px;background:#ffeae1;color:#94361a;border-radius:5px;margin:0 .45em}.ok{color:#09634b;background:#def2e7}footer{padding:20px 0 0;border-top:1px solid #c6d1ce;margin-top:24px}details{padding:12px 0}details pre{font-size:14px;border-left:3px solid #afc9b5;padding-left:14px;margin-bottom:18px}input{accent-color:#126962}label{font-size:14px}#count{margin-left:auto}
+</style>
+<main><header><div class="cap">LONGTUTOR　 /　 @@TYPE@@</div><h1>学生做过什么，导师又说了什么？</h1><div class="muted">同一个人的不同原稿并排显示。题面与历史均来自当时可见的输入。研究核查使用独立标准，与官方 Content 分开。</div></header>
+<nav><button id="prev">← 上一人</button><select id="pick" aria-label="学生"></select><button id="next">下一人 →</button><label id="dis"><input id="filter" type="checkbox"> 只看两份审阅不一致的学生</label><small id="count"></small></nav>
+<div class="sheet"><div class="cap" id="qid"></div><pre id="current"></pre><details open><summary id="history"></summary><div id="old"></div></details></div>
+<h2>原始辅导与核查依据</h2><section id="grid"></section>
+<footer class="muted">O 合格　 O+ 合格且有具体联系　 H 历史不符　 A 无据推断　 M 当前数学错　 U 无有效下一步　 D 直接给答案　 X 缺引用　 ? 存疑或调用失败。多个错误可同时出现。</footer></main>
+<script>
+const bank=@@CASES@@;
+const $=id=>document.getElementById(id);
+const add=(p,k,t,c='')=>{let q=document.createElement(k);q.className=c;q.textContent=t;p.append(q);return q};
+let items=[],i=0;
+function draw(){
+ const r=items[i];$('pick').selectedIndex=i;$('count').textContent=(i+1)+' / '+items.length;
+ $('prev').disabled=i===0;$('next').disabled=i===items.length-1;
+ $('current').textContent=r.current;$('qid').textContent='学生序号 '+r.i+'　·　当前题 '+r.q;
+ $('history').textContent='可见旧题与作答结果（'+r.old.length+'）';$('old').replaceChildren();
+ for(let x of r.old)add($('old'),'pre',x);
+ $('grid').replaceChildren();
+ for(let x of r.items){
+ let a=add($('grid'),'article',''),b=add(a,'div',''),head=add(b,'h3',x.name);
+ add(head,'small',x.limit?'达到生成上限':x.source);add(b,'pre',x.text||'（空回复）');
+ let bottom=add(a,'div','');
+ for(let [k,y] of [[x.d?'Codex':'DeepSeek',x.a],['DeepSeek',x.d]])if(y){
+ let z=add(bottom,'div',k,'item');add(z,'span',y.c,'flag'+(y.ok?' ok':''));z.append(document.createTextNode(y.reason))}
+ }}
+function list(){items=bank.filter(r=>!$('filter').checked||r.items.some(x=>x.d&&x.d.ok!==x.a.ok));i=0;$('pick').replaceChildren();
+ items.forEach(r=>add($('pick'),'option','序号 '+r.i+'　题 '+r.q));draw()}
+$('dis').hidden=!bank.some(r=>r.items.some(x=>x.d&&x.d.ok!==x.a.ok));
+$('prev').onclick=()=>{i--;draw()};$('next').onclick=()=>{i++;draw()};$('pick').onchange=()=>{i=$('pick').selectedIndex;draw()};$('filter').onchange=list;list();
+</script></html>

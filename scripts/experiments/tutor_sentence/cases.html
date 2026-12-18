@@ -1,0 +1,52 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>7B 导师三轮训练逐题对照</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f4ef;color:#172d33;font:16px/1.67 "Microsoft YaHei",sans-serif}
+main{max-width:1250px;padding:2% 4%;margin:auto}h1,h2,p{margin:.55em 0}h1{font-size:clamp(23px,3vw,34px)}h2{font-size:19px}
+button,select{font:inherit;background:white;border:1px solid #bbcecb;color:#174547;padding:.36em .8em;border-radius:8px;cursor:pointer}button[aria-pressed=true]{background:#174547;color:white}nav{display:flex;flex-wrap:wrap;gap:.45em;position:sticky;top:0;background:#f4f4ef;padding:9px 0}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:16px 0}
+.fit{grid-template-columns:repeat(3,minmax(0,1fr))}article{padding:17px 21px;border-radius:12px;background:white;border:1px solid #dce4de}b{color:#17655f}summary{cursor:pointer;color:#195f5a}
+p{white-space:pre-wrap;overflow-wrap:anywhere}small{display:block;color:#426166;font-size:14px}em{font-style:normal;color:#a04219}
+.bar{display:flex;gap:2px;height:12px;border-radius:5px;overflow:hidden;margin-top:9px}
+span{display:block}.c0{background:#287269}.c1{background:#e1a041}.c2{background:#7377ac}
+hr{border:0;border-top:1px solid #dee6e0;margin:15px 0}
+@media(max-width:800px){.grid,.fit{grid-template-columns:1fr}nav{position:static}}
+</style><main><small>LongTutor　/　训练池内方法验证　/　2026 年 12 月 17 日</small>
+<h1>导师能从新错稿里学到什么？</h1>
+<nav><button id="reserve">看独立辅导</button><button id="fit">追踪训练反馈</button><select id="person" aria-label="选择学生"></select><button id="next">下一人 →</button></nav>
+<p id="hint"></p><section id="body"></section>
+<small>盲审代码中，A 表示臆断学生解法，H 表示旧题信息错，M 表示本题数学错，D 表示泄题，U 表示没有可执行步骤，X 表示未说清旧题编号与正误。O 表示整稿通过，O+ 还要求具体关联。“主指标通过”另需核实旧题号与正误。此页是补充研究审核。裁判可能漏判或错判。</small>
+</main>
+<script>
+const data=/*DATA*/;/*DONE*/
+const get=id=>document.getElementById(id);
+function make(parent,tag,text,cls){const n=document.createElement(tag); if(text!=null)n.textContent=text;if(cls)n.className=cls;parent.append(n);return n}
+let kind='reserve';
+function draw(){
+ const t=data[kind][+get('person').value], root=get('body'); root.replaceChildren();
+ const train=kind==='fit';
+ get('hint').textContent=train?'这里展示逐轮反馈组。条形图表示下一轮分给三段订正的训练权重。各组共用同一份订正文字。':'同一名学生，五份独立回复，追加复核组是看到训练错例后增加的探索性对照。无技能、无订正示范、无额外提示。逐轮组与冻结组的差别是后两轮用谁的错误决定训练重点。下方粗体为北邮盲审，小字为额外复核。';
+ const q=make(root,'article');make(q,'b','当前题');make(q,'p',t.stem.split('知识点:')[0]);
+ const hist=make(q,'details');make(hist,'summary','查看旧题题面、正误和时间');t.history.forEach(e=>make(hist,'p',e));
+ const full=make(q,'details');make(full,'summary','核对原始模型输入');make(full,'p',t.full);
+ if(train){
+ const a=make(root,'article');make(a,'small','固定开头，作为前文，不计算损失');make(a,'p',t.segments[0]);
+ t.segments.slice(1).forEach((s,i)=>{make(a,'b',['① 旧题讲解','② 两题联系','③ 本题提示'][i]);make(a,'p',s)});
+ }
+ const cards=make(root,'section',null,train?'grid fit':'grid');
+ for (const x of t.versions){
+ const c=make(cards,'article');make(c,'h2',x.title);make(c,'p',x.text);make(c,'hr');
+ make(c,x.linked?'b':'em',(x.linked?'主指标通过':'主指标未通过')+'　'+x.code); make(c,'p',x.reason);
+ if(x.extra){make(c,'small','Codex 匿名复核　'+x.extra)}
+ if(train){
+ const bar=make(c,'div',null,'bar'); x.mass.forEach((v,i)=>{make(bar,'span',null,'c'+i).style.width=v+'%'});
+ make(c,'small','下一轮监督分配（'+x.labels+' 词元）');
+ make(c,'small',x.mass.map((v,i)=>['讲解','联系','提示'][i]+' '+v+'%').join(' · '));
+ }}
+ if(train){const c=make(root,'details');make(c,'summary','同时查看第二轮的静态对照');t.controls.forEach((x,i)=>{make(c,'b',['冻结反馈','普通监督','追加复核'][i]+'　'+x.code);make(c,'p',x.text)})}
+}
+function load(k){kind=k;for(const a of ['fit','reserve'])get(a).setAttribute('aria-pressed',a===k);
+ const s=get('person');s.replaceChildren();data[k].forEach((t,i)=>{make(s,'option','学生 '+t.i).value=i});s.value='0';draw()}
+get('next').onclick=()=>{get('person').value=(+get('person').value+1)%data[kind].length;draw()};
+get('person').onchange=draw;get('reserve').onclick=()=>load('reserve');get('fit').onclick=()=>load('fit');load('reserve')
+</script></html>
