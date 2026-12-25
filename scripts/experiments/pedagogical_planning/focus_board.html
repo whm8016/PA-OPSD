@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<title>第一步怎么讲 · LongTutor</title>
+<style>
+:root{--ink:#142d37;--shade:#4e6470;--line:#d3ddd9;--paper:#fff;--main:#116659;--pale:#e1f1eb;--warm:#fff2da;--bronze:#784814}
+*{box-sizing:border-box}body{margin:0;background:#f4f6f4;color:var(--ink);font:16px/1.66 "Microsoft YaHei UI","PingFang SC",sans-serif}
+main{max-width:1160px;margin:auto;padding:24px 30px 44px}header,nav,.row,.headline,.context{display:flex;align-items:center;flex-wrap:wrap;gap:12px}
+header,.headline,.context{justify-content:space-between}
+header{padding:0 0 17px;border-bottom:1px solid var(--line);font-size:14px}
+.logotype{letter-spacing:1px;font-weight:800;color:var(--main);font-size:17px}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(26px,3vw,37px);letter-spacing:-1px;line-height:1.32}
+h2{font-size:19px;font-weight:700}h3{font-size:17px}small,.small{font-size:14px;line-height:1.65;color:var(--shade)}
+.headline{padding:26px 0 18px}.headline p{margin-top:6px;max-width:750px}
+button,select{color:var(--ink);font:inherit;font-size:15px;background:var(--paper);border:1px solid #c1ceca;border-radius:7px;cursor:pointer;min-height:40px;padding:6px 14px;max-width:100%}
+button:hover,select:hover{background:var(--pale);border-color:var(--main)}
+button:focus-visible,select:focus-visible{outline:3px solid #e49b36;outline-offset:3px}
+button[aria-pressed=true]{color:white;background:var(--main);border-color:var(--main);font-weight:700}
+nav{gap:6px}nav button{padding:9px 19px}
+.panel{border-radius:12px;background:var(--paper);border:1px solid var(--line);padding:20px 22px}
+.context{align-items:flex-start;gap:16px;padding-bottom:16px;border-bottom:1px solid var(--line)}
+label{font-size:14px;font-weight:600;display:flex;align-items:center;gap:10px}
+.group{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.group+.group{margin-left:12px}
+.group b{font-size:14px;margin-right:4px}
+.problem{font-size:20px;font-weight:600;padding:15px 0 0;line-height:1.65;overflow-wrap:anywhere}
+.pills{display:inline-flex;gap:6px;flex-wrap:wrap}
+.tag{display:inline-block;padding:3px 9px;border-radius:5px;color:var(--main);background:var(--pale);font-size:14px;font-weight:600}
+.warn{color:var(--bronze);background:var(--warm)}
+section{margin:17px 0 0}article{min-width:0}article .tag{font-size:13px}
+.boxes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:12px}
+.duo{grid-template-columns:repeat(2,minmax(0,1fr))}
+.boxes .panel{padding:18px 20px}.quote{font-size:18px;line-height:1.78;overflow-wrap:anywhere}
+article .quote{border-top:1px solid var(--line);padding-top:13px;margin-top:14px}
+article .note{margin-top:16px;line-height:1.68;font-size:14px;color:var(--shade)}
+.overline{font-weight:600;font-size:14px;color:var(--main);margin:14px 0 3px}
+.muted{background:#eaf0ed}
+.sub{font-size:14px;margin-top:5px;color:var(--shade)}
+.summary{background:#173845;color:#f8fbfb;display:flex;gap:22px;align-items:center;border-radius:12px;padding:18px 22px}
+.summary .delta{color:#bceddb;font-weight:700;white-space:nowrap;font-size:32px;letter-spacing:.4px}
+.summary b{display:block;font-size:17px;margin-bottom:4px}
+.summary p{font-size:15px;color:#ddeae6}
+hr{border:none;border-top:1px solid var(--line);margin:21px 0 14px}
+#compare .row{gap:8px}.number{font-variant-numeric:tabular-nums;font-size:15px;margin:12px 0 0;color:var(--shade)}
+footer{margin-top:20px;border-top:1px solid #cbd5d1;padding-top:13px}
+[hidden]{display:none!important}
+@media(max-width:920px){.boxes{grid-template-columns:1fr}.duo{grid-template-columns:1fr 1fr}.context{flex-direction:column;align-items:flex-start}.group+.group{margin-left:0}}
+@media(max-width:640px){main{padding:14px 14px 28px}header{gap:2px;align-items:flex-start}header .small{font-size:12px}
+.headline{padding-top:18px;gap:13px}nav{width:100%}nav button{flex:1;padding:7px;font-size:14px}
+.panel,.boxes .panel{padding:15px}.problem,.quote{font-size:17px}.row{gap:8px}.context{gap:12px}.group{gap:5px}.group b{display:block;width:100%;margin-bottom:3px}
+button,select{font-size:14px;padding:6px 10px;min-height:39px}select{min-width:0}
+label{width:100%;gap:6px}label select{flex:1}
+.summary{display:block;padding:16px}.summary .delta{font-size:25px;line-height:1.4}.summary b{margin-top:5px;font-size:16px}
+.duo{grid-template-columns:1fr}.boxes{gap:10px}h2{font-size:18px}.number{font-size:14px}}
+</style>
+<main>
+<header><span class="logotype">LongTutor　/　教学决策</span><span class="small">第二路　·　2026 年 12 月 18 日　·　离线回放</span></header>
+<div class="headline">
+<div><h1>第一步怎么讲</h1><p class="small">把教学程序能做什么、学生状态改变了什么分开看。</p></div>
+<nav aria-label="对照类型"><button data-view="steps" aria-pressed="true">只换讲解起点</button><button data-view="students" aria-pressed="false">只换学生状态</button></nav>
+</div>
+<div class="panel">
+<div id="stepTools" class="context">
+<label>题目<select id="q" aria-label="选择题目"></select></label>
+<div class="row">
+<div id="level" class="group"></div>
+<div id="follow" class="group"></div>
+</div></div>
+<div id="pupilTools" class="context" hidden>
+<label>开发序号<select id="pupil" aria-label="选择开发学生"></select></label>
+<div class="row"><div id="style" class="group"></div><label>本人对比<select id="other">
+<option value="total">总体成绩</option><option value="other">错配状态</option><option value="recent">最近三批</option><option value="low">假设低值</option><option value="high">假设高值</option></select></label></div></div>
+<p id="problem" class="problem"></p><div id="meta" class="sub"></div>
+</div>
+<div id="compare" aria-live="polite"></div>
+<footer class="small">联合 42 冻结。只有“只换学生状态”展示模型在相同输入模板下的已存选择。两页的教学句均由程序生成。列出的次数为检查次数，不代表学生真实学习效果。本页未调用 Content 裁判。</footer>
+</main>
+<script>
+'use strict';
+const data=/*RECORDS*/;
+const id=k=>document.getElementById(k);
+const prefs={view:'steps',q:'2287',pupil:'569',level:'H',follow:'F',style:'long',other:'total'};
+const labels={A:'先问',H:'提示',U:'澄清',S:'解释含义',F:'列一步',W:'检查',long:'中文整句',short:'简写',O:'所求量',C:'题中条件',L:'数学关系'};
+const html=t=>String(t).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+function add(idName,key,txt){const el=document.createElement('option');el.value=key;el.textContent=txt;id(idName).appendChild(el)}
+Object.values(data.items).forEach(t=>add('q',t.q,'第 '+t.q+' 题 · '+(t.pool==='train'?'训练':'开发')));
+Object.values(data.students).forEach(t=>add('pupil',t.u,t.u+'　·　第 '+t.q+' 题'));
+for(const [key,name,keys] of [['level','帮助',['A','H','U']],['follow','追问',['S','F','W']],['style','动作读法',['long','short']]]){
+ id(key).innerHTML='<b>'+name+'</b>'+keys.map(k=>'<button data-k="'+key+'" data-v="'+k+'">'+labels[k]+'</button>').join('');
+}
+const chip=(t,w=false)=>'<span class="tag'+(w?' warn':'')+'">'+html(t)+'</span>';
+const note=(metric,title,detail)=>'<section class="summary"><div class="delta">'+html(metric)+'</div><div><b>'+html(title)+'</b><p>'+html(detail)+'</p></div></section>';
+function example(item){
+ const levels=['O','C','L'],explain=[item.quantity,item.condition,item.relation],activate=prefs.level!=='U';
+ const rows=levels.map(k=>item.steps[prefs.level+k+'XN'+prefs.follow]);
+ let output=activate?note('1 → 3','拿掉通用开场后，原程序只剩一种讲法。','新程序把同一题拆成三个起点。三条路都由人工核过的关系生成，尚未验证哪条路更适合这个学生。'):
+ note('3 → 3','澄清保留原来的三个问题。','先请学生说明卡点，此时不进入数学步骤，也不引用旧题。切换追问不会改变澄清句。');
+ if(activate)output+='<section class="panel muted"><h3>原程序共用的数学句</h3><p class="quote" id="common">'+html(rows[0].core)+'</p><p class="sub">这里只去掉“先认清题里的量”等固定开场。下面保留可选程序的原话。</p></section>';
+ output+='<section><h2>'+(activate?'同一计划只换起点':'三个澄清方向')+'</h2><div class="boxes">'+rows.map((r,i)=>'<article class="panel"><div class="row">'+chip('0'+(i+1))+'<h3>'+labels[levels[i]]+'</h3></div><div class="quote core">'+html(r.body)+'</div>'+(activate?'<p class="note">核对依据　'+html(explain[i])+'</p>':'')+'</article>').join('')+'</div></section><section class="row">'+chip('核对重点',true)+'<span>'+html(item.caveat)+'</span></section>';
+ return output;
+}
+function state(item){
+ const p=data.students[prefs.pupil],z=p[prefs.style],a=z.own,b=z[prefs.other],n=data.counts[prefs.style][prefs.other],eq=a.body===b.body;
+ let output=note(n.changed+' / '+n.n,'在这 19 人中，改变了第一步的人数',prefs.style==='long'?'固定讲解起点为条件，追问为列一步。只换决策参考值，保留本人的真实历史。':'简写是对照读法。每次改变都有一侧前两项概率接近，不能据此判断哪种动作更好。');
+ const group=id('other').selectedOptions[0].textContent;
+ output+='<section class="row"><h2>同一人，同一道题</h2>'+chip(eq?'数学句相同':'数学句有变化',!eq)+chip(a.given===b.given?'两个输入相同':'输入值不同')+'</section>';
+ output+='<div class="boxes duo">'+[a,b].map((r,i)=>'<article class="panel"><div class="headline" style="padding:0"><h2>'+html(i?group:'本人状态')+'</h2>'+chip(labels[r.plan[0]])+'</div><p class="number">'+html(r.given)+'</p><p class="quote core">'+html(r.body)+'</p><p class="note">同一计划交给原程序时</p><p class="prior">'+html(r.prior)+'</p></article>').join('')+'</div>';
+ if(a.header!==b.header){
+ output+='<section class="panel muted"><h3>两稿的历史引导不同</h3>'+[a,b].map((r,i)=>'<p class="overline">'+html(i?group:'本人状态')+'</p><p class="history">'+html(r.header||'用途核验通过。当前选择先问卡点，程序省去历史引导。')+'</p>').join('')+'<p class="sub">两边使用同一条记录，同一个用途。是否说出口还取决于帮助程度。</p></section>';
+ return output;
+ }
+ const message={conflict:'所选用途与旧题正误冲突。两边均拒绝引用。',declined:'没有可核对的旧题。两边均不引用。',accepted:'两边引用同一条真实作答。'}[a.status];
+ output+='<section class="panel muted"><h3>两稿共有的历史引导</h3><p class="history">'+html(a.header||message)+'</p><p class="sub">'+html(a.relation?'联系句排在数学句前，已经给出一部分关系。请结合整段理解教学起点。':'历史引导、用途选择和事实核对都保持不变。')+'</p></section>';
+ return output;
+}
+function render(){
+ const s=prefs.view==='steps',student=data.students[prefs.pupil],t=data.items[s?prefs.q:student.q];
+ id('stepTools').hidden=!s;id('pupilTools').hidden=s;
+ for(const k of ['q','pupil','other'])id(k).value=prefs[k];
+ for(const el of document.querySelectorAll('button'))el.setAttribute('aria-pressed',String(el.dataset.view?el.dataset.view===prefs.view:prefs[el.dataset.k]===el.dataset.v));
+ id('problem').textContent=t.question;
+ id('meta').textContent=(s?'20 道已核题目，展示同一道题的程序对照。':'开发学生 '+student.u+'。总体成绩不变，决策参考值单独替换。')+(t.image?'　含图题，仅使用文字。':'')+(s&&t.pool==='train'?'　训练题没有开发学生读数。切到状态页会回到最近查看的开发学生。':'');
+ id('compare').innerHTML=s?example(t):state(t);
+}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.view){
+  if(prefs.view==='students'&&b.dataset.view==='steps'){prefs.q=data.students[prefs.pupil].q;}
+  if(prefs.view==='steps'&&b.dataset.view==='students'){
+    const pool=Object.values(data.students).filter(t=>t.q===prefs.q);
+    if(pool.length&&!pool.some(t=>String(t.u)===prefs.pupil))prefs.pupil=String(pool[0].u)
+  }
+  prefs.view=b.dataset.view;
+ }else prefs[b.dataset.k]=b.dataset.v;
+ render()
+});
+for(const key of ['q','pupil','other'])id(key).onchange=e=>{prefs[key]=e.target.value;render()};
+render();
+</script>
+</html>

@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LongTutor · 逐题核查</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f5f6;color:#182f42;font:15px/1.62 "Microsoft YaHei",sans-serif}main{max-width:1340px;margin:auto;padding:22px 30px}header{background:#132c41;color:#fff}header main{display:flex;justify-content:space-between;align-items:center;padding-top:18px;padding-bottom:18px}h1{font-size:24px;margin:0;letter-spacing:.4px}small,.sub{font-size:13px;color:#51697a}header small{color:#a6dcd2;letter-spacing:1px}header b{color:#a6dcd2}h2,h3,p{margin:0 0 9px}h2{font-size:20px}h3{font-size:15px;color:#095b59}input,select,button{font:inherit;color:inherit;background:white;border:1px solid #c5d2da;border-radius:5px;padding:6px 9px}button{cursor:pointer}button:hover{border-color:#047565}button:focus-visible,input:focus-visible{outline:2px solid #0a8}input{width:100%;margin:7px 0}select{width:100%}nav{display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin-bottom:16px}nav button{font-size:14px}button[aria-pressed=true],.on{background:#0a655f;color:white;border-color:#0a655f}button[aria-pressed=true] small{color:white}article,aside,.box{background:white;border:1px solid #d2dce1;border-radius:8px;padding:17px}.layout{display:grid;grid-template-columns:252px 1fr;gap:18px;align-items:start}aside{padding:13px}#list{max-height:65vh;overflow-y:auto}#list button{width:100%;text-align:left;margin:2px 0;font-size:14px}#list small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#count{padding:7px 1px}.row,.choices{display:flex;gap:7px;flex-wrap:wrap;align-items:center}.choices button{font-size:14px}.choices{margin-bottom:14px}.top{justify-content:space-between;margin-bottom:12px}.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.box{padding:14px;margin-bottom:12px;min-width:0;overflow-wrap:anywhere}.old{border-top:3px solid #14776e}.new{border-top:3px solid #355b93}img{max-height:155px;max-width:100%;object-fit:contain;cursor:zoom-in}dialog{max-width:95vw;border:1px solid #999}dialog img{max-height:84vh;max-width:88vw;cursor:zoom-out}.pill{display:inline-block;background:#e9f1f4;font-size:13px;color:#35566d;padding:3px 9px;border-radius:4px}.warn{color:#8b4810;background:#fff3de;padding:7px 9px;font-size:14px}.math{background:#f2f7fa;padding:10px 12px;margin-top:12px;border-left:3px solid #c2d4df}.ask{background:#e6f4ee;color:#174f47;padding:12px 16px;font-weight:bold;margin-top:10px;font-size:16px}.label{display:inline-block;font-weight:bold;color:#176760;margin-right:14px}.caption{display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:10px}.note{border-top:1px solid #dce6e9;margin-top:14px;padding-top:10px}details{margin:9px 0;font-size:14px}summary{cursor:pointer;color:#365e7a}pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px}details footer{padding:10px}article{min-width:0}footer{font-size:13px;color:#496371}#about{margin-top:15px;padding:5px 2px}#about summary{font-size:15px}.nos{padding:22px} @media(max-width:850px){main{padding:14px}.layout,.pair{grid-template-columns:1fr}#list{max-height:135px}header main{display:block}h1{font-size:20px}aside{padding:9px}.top{display:block}}@media print{header,aside,nav,#about,.choices{display:none}.layout{display:block}article{break-inside:avoid}body{background:white}}
+</style>
+<header><main><div><small>LONGTUTOR　/　训练集 420　·　阶段一</small><h1>从历史作答到当前题的数学联系</h1></div><div id="metrics"></div></main></header>
+<main>
+<nav id="demos">真实案例</nav>
+<div class="layout">
+<aside><strong>查找训练记录</strong><input id="find" aria-label="搜索" placeholder="行号、题号或题干文字"><select id="filter" aria-label="选择类别"><option value="all">全部记录</option><option value="yes">有答对候选</option><option value="no">只有答错候选</option><option value="zero">暂不建议引用</option><option value="mix">同题有对有错</option><option value="warn">当前题有核查提示</option></select><div class="sub" id="count"></div><div id="list"></div></aside>
+<article id="stage"></article></div>
+<details id="about"><summary>查看核查口径和数据限制</summary><footer id="info"></footer></details>
+<footer>仅供课题组内部核查。题目、题图及正误取自训练记录与 XES3G5M 静态题库。题对解释和追问由本次整理生成，未送入模型训练。</footer>
+</main><dialog id="zoom"></dialog>
+<script>
+const {I,S,E,P,M,G}=__BUNDLE__;
+const $=x=>document.getElementById(x), esc=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+let n=45,o='770';const demos=[[45,'770','倍数 · 第45行'],[154,'2189','同题 · 第154行'],[50,'2286','余数上界'],[7,'1122','余数已知'],[55,'2420','图形拼接'],[66,'3816','位值变化'],[334,'755','队伍往返'],[27,'4118','运输成本'],[42,'4936','对错并存']];
+function kind(s){return s.positive.length?'yes':s.negative.length?'no':'zero'}
+const fmt=s=>esc(s).replace(/question_\d+-image_\d+/g,'').replaceAll('\\angle','∠').replaceAll('\\triangle','△').replaceAll('\\blacksquare','■').replaceAll('{}^\\circ','°').replaceAll('\\left','').replaceAll('\\right','');
+function box(q,isold,ev){
+ const a=I[q],pics=[...new Set(a.images)].map(i=>G[i]?'<img src="'+G[i]+'" alt="题目配图" onclick="showImage(this)">':'').join('');
+ let ans=isold?ev.evidence.map(z=>'历史第 '+z.position+' 条 · '+(z.correct?'答对':'答错')+' · '+z.time.replace('T',' ')).join('<br>'):'当前答错 · '+S[n-1].cutoff.replace('T',' ');
+ return '<section class="box '+(isold?'old':'new')+'"><div class="caption"><b>'+(isold?'历史题':'当前题')+' '+q+'</b><span class="pill">'+a.status+'</span></div><p class="sub">'+ans+'</p><p>'+fmt(a.stem)+'</p>'+Object.entries(a.options).map(([k,v])=>fmt(v).trim()?k+'　'+fmt(v)+'　':'').join('')+'<div>'+pics+'</div>'+(a.warning?'<p class="warn">'+esc(a.warning)+'</p>':'')+'<div class="math"><h3>条件与关系</h3>'+esc(a.relation)+'<br><b>所求　</b>'+esc(a.goal)+'</div><p style="margin-top:9px"><b>关键步骤　</b>'+esc(a.step)+'</p>'+(a.original_math?'<details><summary>查看旧表的变量、约束及解法</summary><pre>'+esc(JSON.stringify(a.original_math,null,2))+'</pre></details>':'')+'</section>'}
+function showImage(img){$('zoom').innerHTML='<img src="'+img.src+'">';$('zoom').showModal()}
+$('zoom').onclick=()=>$('zoom').close();
+function select(i,a){n=i;o=a??S[n-1].candidate_ids[0];if(!S[n-1].candidate_ids.includes(o))o=undefined;render();document.querySelectorAll('#list button').forEach(el=>el.setAttribute('aria-pressed',+el.dataset.n===n))}
+function render(){
+ const s=S[n-1],b=s.current,ev=E[n+'-'+o],p=P[o+'-'+b],can=ev?.use==='可作答对类比';
+ $('demos').innerHTML='<strong>真实案例</strong> '+demos.map(([i,a,t])=>'<button aria-pressed="'+(i===n&&a===o)+'" onclick="jump('+i+','+a+')">'+t+'</button>').join('');
+ const btns=s.candidate_ids.map(a=>'<button aria-pressed="'+(a===o)+'" onclick="select('+n+',String('+a+'))">'+a+' · '+({'可作答对类比':'对','仅作错题对照':'错','对错并存':'对错并存','暂不引用':'停用'})[E[n+'-'+a].use]+'</button>').join('');
+ let base='<div class="row top"><h2>训练第 '+n+' 行　·　当前题 '+b+'</h2><span class="sub">严格早于本题的作答 '+s.prior+' / 199 条</span></div><div class="choices">'+(btns?'切换历史题　'+btns:'未匹配到可核实的旧题，直接讲当前题。')+'</div>';
+ if(!p){$('stage').innerHTML=base+box(b,false)+'<h3>只根据当前题提问</h3><div class="ask">'+esc(I[b].question)+'</div>';return}
+ let warning=can?'':ev.use==='仅作错题对照'?'此题当时答错，不作成功经验。下方只显示本题的提问建议。':ev.use==='对错并存'?'同一旧题有相反结果，不据此认定已经掌握或没有掌握。':'这组题对有重复或材料问题，仅供核查，不作迁移依据。';
+ $('stage').innerHTML=base+'<div class="pair">'+box(o,true,ev)+box(b,false)+'</div><div class="caption"><h3>两题怎么联系</h3><span class="pill">'+p.kind+'　·　'+p.mode+'</span></div><p><span class="label">可以沿用</span>'+esc(p.shared)+'</p><p><span class="label">需要分清</span>'+esc(p.delta)+'</p>'+(warning?'<p class="warn">'+warning+'</p>':'')+'<div class="ask">'+(can?'建议追问':'当前题追问')+'　'+esc(can?p.ask:I[b].question)+'</div><footer class="note">'+(can?'答对记录仅证明该次结果。不能推断学生当时用了哪种解法。':'')+'“局部步骤”只说明两题有一处可比较，不能直接照搬整套解法。点击题图可放大。</footer>'
+}
+function refresh(choose=true){
+ const f=$('filter').value,k=$('find').value.trim(),dig=/^\d+$/.test(k);
+ let lst=S.filter(s=>(f==='all'||kind(s)===f||f==='warn'&&I[s.current].warning||f==='mix'&&s.mixed.length)&&(!k||(dig?[String(s.row),s.current,...s.candidate_ids].includes(k):[s.current,...s.candidate_ids].some(x=>[I[x].stem,I[x].relation,I[x].goal,I[x].step].join(' ').includes(k)))));
+ $('count').textContent=lst.length+' 条记录　/　420';$('list').innerHTML=lst.map(s=>'<button data-n="'+s.row+'" onclick="select('+s.row+','+(s.candidate_ids.includes(k)?JSON.stringify(k).replaceAll('"',"'"):'undefined')+')"><b>'+s.row+' 行　题 '+s.current+'</b><small>'+esc(I[s.current].goal)+'</small></button>').join('');
+ if(choose&&lst.length)select(lst[0].row,lst[0].candidate_ids.includes(k)?k:undefined);
+ if(!lst.length)$('stage').innerHTML='<div class="nos">没有匹配记录，请更换题号或关键词。</div>';
+}
+function jump(i,a){$('filter').value='all';$('find').value='';refresh(false);select(i,String(a));const btn=document.querySelector('#list [data-n="'+i+'"]');$('list').scrollTop=btn.offsetTop-$('list').firstElementChild.offsetTop-45}
+$('find').oninput=()=>refresh();$('filter').onchange=()=>refresh();
+$('metrics').innerHTML='<b>'+M.current+'</b> 道当前题　 <b>'+M.history+'</b> 道关联旧题　 <b>'+M.pairs+'</b> 组候选题对';
+$('info').innerHTML='每条记录保留原始行号。先排除同一时刻和同一题号，再按数学结构寻找关系。'+M.positive+' 人有答对候选，'+(M.either-M.positive)+' 人仅有答错候选，'+(420-M.either)+' 人暂不建议引用。候选顺序不代表教学效果。<br>题对中 '+M.manual_hits+' 组逐对撰写，其余根据回查的题面结构和规则生成。原题库答案只作检查。核对相符不代表整个教学策略经过验证。第5812题选项图重复，不能凭数据判断选项。<br>旧表中解法的 Q 字符串表示该种解法需要的步骤，不能当作学生已经掌握的技能；未编码处表示未知。';
+jump(45,770);
+</script></html>

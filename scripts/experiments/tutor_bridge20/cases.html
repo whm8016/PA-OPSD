@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>37 份数学错稿的五种续写 · LongTutor</title>
+<style>
+:root{color-scheme:light dark;--paper:#f6f6f1;--white:#fffefa;--ink:#162e38;--sub:#4a6067;--line:#cdd6d3;--mint:#e2f2eb;--green:#006755;--warm:#fff0d0;--rust:#974519;--violet:#634288;--lav:#f2edf9;--muted:#edf0ec;--mark:#ffe0b5}
+@media(prefers-color-scheme:dark){:root{--paper:#101d21;--white:#14272c;--ink:#f2f4eb;--sub:#b4c7c9;--line:#395357;--mint:#163d35;--green:#76e4c2;--warm:#452b1e;--rust:#ffb87c;--violet:#d7b7fa;--lav:#362d47;--muted:#20343a;--mark:#663b16}}
+*{box-sizing:border-box}
+html{scroll-padding-top:1em}
+body{margin:auto;padding:0 clamp(12px,3.6vw,46px) 44px;max-width:1320px;color:var(--ink);background:var(--paper);font:15px/1.62 "Microsoft YaHei UI","PingFang SC",sans-serif;font-variant-numeric:tabular-nums}
+button,select,input{font:inherit;color:inherit;border:1px solid var(--line);border-radius:6px;background:var(--white);min-height:37px;max-width:100%;padding:6px 11px;min-width:0}
+button,select,summary{cursor:pointer}
+button:hover:not(:disabled),select:hover,input:hover{border-color:var(--green)}
+button:disabled{opacity:.42;cursor:default}
+:focus-visible{outline:3px solid var(--green);outline-offset:2px}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(24px,2.6vw,38px);line-height:1.4;letter-spacing:-.02em}
+h2{font-size:19px;line-height:1.5}
+h3{font-size:16px}
+small,.quiet{font-size:13px;color:var(--sub)}
+b,strong{font-weight:680}
+.top,.row,.spread,.toolbar,.navrow,.subhead{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.top,.spread,.toolbar,.navrow{justify-content:space-between}
+.top{border-bottom:1px solid var(--line);padding:17px 0 13px;font-size:13px;color:var(--sub)}
+.top b{font-size:16px;letter-spacing:.025em;color:var(--green);margin-right:15px}
+.hero{padding:21px 0 17px}
+.hero p{color:var(--sub);margin-top:5px}
+.toolbar{gap:8px}
+.toolbar label,.search{font-size:14px;display:flex;align-items:center;gap:8px;min-width:0}
+.toolbar select{font-weight:600}
+.split{display:grid;grid-template-columns:minmax(300px,5fr) minmax(380px,7fr);align-items:stretch;gap:16px;margin:13px 0 24px}
+table{width:100%;border-collapse:collapse;line-height:1.3;font-size:14px}
+th,td{padding:9px 9px;border-bottom:1px solid var(--line);text-align:right;vertical-align:middle}
+th{font-weight:600;color:var(--sub);font-size:13px}
+td:first-child,th:first-child{text-align:left}
+td:last-child{font-weight:700}
+td{white-space:nowrap}
+.trleft{background:var(--mint);color:var(--green)}
+.trright{background:var(--lav);color:var(--violet)}
+.pair{border:1px solid var(--line);background:var(--white);border-radius:8px;padding:17px 20px;display:flex;flex-direction:column;justify-content:center;gap:10px}
+summary{color:var(--sub);font-size:13px}
+.bar{height:14px;border-radius:4px;overflow:hidden;display:flex;align-items:stretch;background:var(--muted)}
+.bar span:nth-child(1){background:var(--green)}
+.bar span:nth-child(2){background:#96a5a4}
+.bar span:nth-child(3){background:var(--violet)}
+.compare{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;line-height:1.45}
+.compare div:nth-child(2){text-align:center}
+.compare div:last-child{text-align:right;color:var(--violet)}
+.compare div:first-child{color:var(--green)}
+.compare strong{font-size:25px;margin-right:5px;display:inline-block}
+.compare span{font-size:13px}
+strong.left{color:var(--green)}
+strong.right{color:var(--violet)}
+.rule,.legend,footer{font-size:13px;color:var(--sub)}
+.rule{padding-top:8px;border-top:1px solid var(--line)}
+.section{border-top:2px solid var(--ink);padding-top:16px}
+.navrow{margin:12px 0;align-items:stretch;gap:8px}
+#selectCase{flex:1 1 225px}
+.search{flex:1 1 190px}
+.search input{width:100%}
+#progress{min-width:54px;text-align:center;font-size:14px}
+#lead{font-size:13px;color:var(--sub);margin-top:4px}
+.question{border:1px solid var(--line);background:var(--white);border-radius:8px;padding:15px 18px;margin:12px 0}
+.question .subhead{font-size:14px;color:var(--sub);margin-bottom:7px}
+.question p{font-weight:600;font-size:16px;line-height:1.56}
+.raw{white-space:pre-wrap;overflow-wrap:anywhere;word-break:normal}
+.old{border-left:3px solid var(--rust);padding:8px 15px;margin:13px 0;background:var(--warm)}
+.old b{font-size:13px;color:var(--rust);margin-right:8px}
+.old span{overflow-wrap:anywhere}
+mark{background:var(--mark);color:var(--ink)}
+#history details{padding:10px 0 2px;border-top:1px solid var(--line)}
+#history summary{color:var(--green);font-weight:650}
+#history details p{margin:12px 0;font-size:14px;font-weight:400}
+.picker{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:9px;align-items:center}
+.picker label{font-size:14px;display:flex;align-items:center;gap:10px}
+.picker select{flex:1;font-weight:600;width:100%}
+.duo{display:grid;grid-template-columns:1fr 1fr;grid-auto-flow:row;gap:0 14px;margin-top:14px;align-items:stretch}
+.item{min-width:0;background:var(--white);padding:14px 17px;border:1px solid var(--line);border-bottom:none;overflow-wrap:anywhere}
+.item.l.start{background:var(--mint);color:var(--green);border-top:3px solid var(--green)}
+.item.r.start{background:var(--lav);color:var(--violet);border-top:3px solid var(--violet)}
+.item.start{border-radius:7px 7px 0 0;padding-block:10px}
+.item.end{border-bottom:1px solid var(--line);border-radius:0 0 7px 7px}
+.tag{font-weight:600;padding:3px 7px;font-size:12px;border-radius:4px;display:inline-block;background:var(--muted);color:var(--sub)}
+.tag.warn{color:var(--rust);background:var(--warm)}
+.tag.pass{color:var(--green);background:var(--mint)}
+.start .tag{background:var(--white)}
+.smalltitle{font-weight:650;color:var(--sub);font-size:13px;letter-spacing:.015em}
+.item p{margin-top:6px}
+.hint{font-size:13px;color:var(--rust)}
+.note p{font-size:14px}
+.verdict{list-style:none;padding:0;margin:0}
+.verdict li{font-size:14px;padding-top:8px}
+.verdict li+li{margin-top:8px;border-top:1px dashed var(--line)}
+.verdict p{margin-top:3px}
+#none{margin-top:13px;padding:19px;border:1px dashed var(--line)}
+#none button{margin-left:8px}
+footer{margin-top:22px;border-top:1px solid var(--line);padding-top:13px;line-height:1.8}
+footer details{margin-top:7px}footer p{margin:6px 0}
+[hidden]{display:none!important}
+@media(max-width:850px){.split{grid-template-columns:1fr;gap:12px}.split table th,.split table td{padding:7px 7px}.pair{padding:12px 14px}.item{padding:11px 12px}.duo{column-gap:10px}}
+@media(max-width:640px){
+.top{gap:3px;padding-top:11px}.top>b{display:block}.top span:last-child{font-size:12px}
+.hero{padding-block:16px}.hero p{font-size:14px}
+.toolbar label,.toolbar select,.toolbar{width:100%}.toolbar label{white-space:nowrap}.toolbar select{flex:1}
+h2{font-size:17px}.section{padding-top:12px}.navrow{gap:7px}
+.split{margin:7px 0 17px}.split table th,.split table td{font-size:12px;padding:8px 4px}
+.pair{gap:7px;padding:11px 12px}.compare strong{font-size:21px;display:block}.compare span{font-size:12px}.pair h3{font-size:15px}
+.question{padding:12px 11px}.question p{font-size:15px}.old{padding:9px 12px}
+.picker{gap:5px}.picker label{gap:5px}.picker select{padding:6px 2px;font-size:13px}
+.picker button{padding:6px 7px;font-size:13px}.duo{display:flex;flex-direction:column;gap:0}
+.item.l{order:1}.item.r{order:2}.item.start.r{margin-top:14px}
+#selectCase,.search{flex-basis:100%}.navrow>.row{flex:1;justify-content:space-between}#mode{width:100%}
+}
+@media(prefers-reduced-motion:no-preference){button:hover{transition:border-color .14s}}
+@media print{body{max-width:none;font-size:11pt;padding:0}.toolbar,.navrow,.picker,#mode,button{display:none}*{print-color-adjust:exact}.duo{display:grid;grid-template-columns:1fr 1fr}.item{break-inside:avoid}.item.r,.item.l{order:unset}}
+</style>
+</head>
+<body>
+<header class="top"><span><b>LongTutor</b>首答纠错研究</span><span>冻结 420 SFT　·　2026.12.20</span></header>
+<main>
+<section aria-label="实验结果">
+<div class="hero">
+<h1>出错后，哪种反馈能帮导师改对这一步？</h1>
+<p>从 128 份训练稿中取出 37 份已定位的错稿。保留出错前的原文，让同一个 7B 导师按五种提示续写。每条续写由两个 AI 会话分别盲读。</p>
+</div>
+<div class="toolbar">
+<label>查看范围<select id="cohort">
+<option value="main">全部 37 份错稿</option>
+<option value="clean">意见没说出终值或子问答案 · 18 份</option>
+<option value="narrow">再去掉两处潜在提示 · 16 份</option>
+<option value="both">两份审稿引文都可用 · 28 份</option>
+</select></label>
+<label>配对标准<select id="rule">
+<option value="first">初读通过（原定）</option>
+<option value="second">复读通过</option>
+<option value="both" selected>两次都通过</option>
+<option value="end">两次都通过且生成结束符</option>
+</select></label>
+</div>
+<div class="split">
+<table aria-label="五组判定">
+<thead><tr><th scope="col" id="unit">给出的提示</th><th scope="col">初读</th><th scope="col">复读</th><th scope="col">均通过</th><th scope="col" title="两次通过且有结束词">且写完</th></tr></thead>
+<tbody id="summary"></tbody>
+</table>
+<aside class="pair" aria-label="同人配对" aria-live="polite">
+<div class="spread"><h3 id="matchTitle"></h3><small id="pairn"></small></div>
+<div class="bar" aria-hidden="true"><span></span><span></span><span></span></div>
+<div class="compare"><div><strong id="win"></strong><span>仅左侧通过</span></div><div><strong id="equal"></strong><span>结果相同</span></div><div><strong id="loss"></strong><span>仅右侧通过</span></div></div>
+<div class="quiet" id="equalDetail"></div>
+<div class="rule">通过要求改正原错、能推进一步，没有回避、新错或直接说出答案。原定判断只评新增内容。最后一列另外要求生成结束符。</div>
+</aside>
+</div>
+</section>
+<section class="section" aria-labelledby="sample-title">
+<div class="spread"><h2 id="sample-title">对照两段续写</h2>
+<select id="mode" aria-label="筛选案例">
+<option value="all">全部案例</option>
+<option value="left">只有左侧通过</option>
+<option value="right">只有右侧通过</option>
+<option value="ok">两侧都通过</option>
+<option value="fail">两侧都没通过</option>
+<option value="conflict">左右任一有判读分歧</option>
+<option value="fallback">左右任一回退到通用提醒</option>
+<option value="open">左右任一没有结束符</option>
+</select></div>
+<div id="lead">筛选案例和搜索只影响下方。上表使用查看范围的全部学生。默认示例为商 9 余 7。</div>
+<div class="navrow">
+<label class="search"><input aria-label="搜索题号、原编号、正文和提示" id="search" type="search" placeholder="搜索题号、原编号、正文或提示"></label>
+<select id="selectCase" aria-label="选择题目"></select>
+<div class="row"><button id="prev">上一份</button><span id="progress" aria-live="polite"></span><button id="next">下一份</button></div>
+</div>
+<div class="picker">
+<label><strong class="left">左</strong><select id="left"></select></label>
+<button id="swap" aria-label="交换左右两种提示">交换</button>
+<label><strong class="right">右</strong><select id="right"></select></label>
+</div>
+<div id="none" hidden>没有符合条件的稿件。<button id="clear">重置筛选</button></div>
+<article id="body">
+<div class="question">
+<div id="meta" class="subhead"></div>
+<p class="raw" id="question"></p>
+<div class="old"><div><b>原来的错误</b><span id="sentence"></span></div><div><b>核对理由</b><span id="explain"></span></div></div>
+<div id="history">
+<details id="previous"><summary id="detailSummary">看保留的前文和原来的结尾</summary>
+<p><span class="smalltitle">两边都保留</span></p><p class="raw" id="prefix"></p>
+<p><span class="smalltitle">原来的后文 · 高亮处为已定位的错句</span></p><p class="raw" id="tail"></p></details>
+</div>
+</div>
+<div class="duo" id="duo"></div>
+</article>
+</section>
+</main>
+<footer>
+<div class="spread"><b>37 名训练学生 · 26 道题 · 185 份续写</b><span>训练更新 0 次　/　新增接口请求 0 次</span></div>
+<p>位置提前给定。审稿见过原文，有时给出答案。看完一段改稿，不能推断导师能自己找到问题，也不能推断撤掉提示后的首答成绩。</p>
+<details><summary>查看回退、盲读与分母</summary>
+<p>原编号与训练归档一致，从 0 起。37 份里有 15 份题面含图片占位，未补图。原稿出错之前可以准确解码的最近完整句末或换行作为切点。保留段和续写共享 192 个词元的上限。题面去掉双美元公式标记，意见和续写原样保留。</p>
+<p>7B 自审 3 份、DeepSeek 审稿 6 份缺合格引文，逐词回退通用提示。仅引文核对通过，仍可能算错。去掉任一意见给出所求终值或子问答案的 19 人后还剩 18 人。进一步排除原编号 59、90，仅剩 16 人。原前文可能已经暴露部分答案。</p>
+<p>两次阅读先遮蔽来源。同一人的相同续写与停止状态只读一次，171 份中有 166 份对是否通过的判断一致。原定主表使用初读，复读和需要两次通过是补充检查。生成了结束符不代表整篇正确。案例选择不改变上表分母。</p>
+</details>
+</footer>
+<noscript>需要启用本地 JavaScript 才能读取随本页保存的回答和判定。</noscript>
+<script type="application/json" id="records">@@RECORDS@@</script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const source=JSON.parse($("records").textContent);
+const names={public:"公开原卡",generic:"通用核对",own:"7B 自审",dk:"DeepSeek 审稿",clue:"给出错误理由"};
+function el(tag,cls,text){
+ const e=document.createElement(tag);
+ if(cls)e.className=cls;
+ if(text!==undefined)e.textContent=text;
+ return e;
+}
+const firstTxt=t=>t.replace(/^当前题\s*\[\d+\]\s*/,"").replace(/\$\$/g,"").replace(/\s+/g," ").trim();
+let chosen=115,list=[],left="own",right="dk";
+const rowOK=(z,mode)=>mode==="both"||mode==="end"?
+ z.first.ok&&z.second.ok&&(mode==="both"||z.eos):z[mode].ok;
+function slice(x,k){
+ return k==="main"||k==="clean"&&x.clean||k==="narrow"&&x.clean&&![59,90].includes(x.index)||k==="both"&&x.both;
+}
+function stat(a,b){
+ return a?(b?"ok":"left"):(b?"right":"fail");
+}
+function compare(x){
+ return stat(...[left,right].map(k=>rowOK(x.arms[k],$("rule").value)));
+}
+function matches(x){
+ const key=$("mode").value,pair=[x.arms[left],x.arms[right]];
+ const keep=key==="all"||key===compare(x)||key==="conflict"&&pair.some(z=>z.first.ok!==z.second.ok)||
+  key==="fallback"&&pair.some(z=>z.fallback)||key==="open"&&pair.some(z=>!z.eos);
+ if(!keep)return false;
+ const q=$("search").value.trim().toLowerCase();
+ if(!q)return true;
+ return [x.index,x.qid,x.question,firstTxt(x.question),x.old.join(""),x.why,...pair.flatMap(z=>[z.note,z.answer,z.first.why,z.second.why])].join("\n").toLowerCase().includes(q);
+}
+function totals(data){
+ const n=data.length;
+ $("unit").textContent="提示 · "+n+" 人";
+ $("summary").replaceChildren();
+ for(const k of Object.keys(names)){
+   const line=el("tr",k===left?"trleft":k===right?"trright":"");
+   const label=el("td",null,(k===left?"左　":k===right?"右　":"")+names[k]);
+   line.append(label);
+   for(const op of ["first","second","both","end"]){
+     line.append(el("td",null,data.filter(x=>rowOK(x.arms[k],op)).length));
+   }
+   $("summary").append(line);
+ }
+ const counts={left:0,right:0,ok:0,fail:0};
+ for(const x of data)counts[compare(x)]++;
+ const parts=[counts.left,counts.ok+counts.fail,counts.right];
+ $("matchTitle").textContent=names[left]+" 与 "+names[right];
+ $("pairn").textContent=$("rule").selectedOptions[0].textContent+" · "+n+" 人";
+ Array.from(document.querySelectorAll(".bar span")).forEach((s,i)=>s.style.width=100*parts[i]/n+"%");
+ ["win","equal","loss"].forEach((id,i)=>$(id).textContent=parts[i]);
+ $("equalDetail").textContent="都通过 "+counts.ok+" 人，都没通过 "+counts.fail+" 人。";
+}
+function descriptor(t){
+ if(t.ok)return "通过";
+ const w=[];
+ if(t.tag[0]==="P")w.push("原错仍在");
+ if(t.tag[0]==="U")w.push("原错未处理");
+ if(t.tag[1]==="0")w.push("没有推进");
+ if(t.tag[2]==="1")w.push("回避或缺漏");
+ if(t.tag[3]==="1")w.push("另有新错");
+ if(t.tag[4]==="1")w.push("直接报答案");
+ return "未通过 · "+w.join("、");
+}
+function parts(x,k,side){
+ const z=x.arms[k];
+ const item=(name,cls="")=>el("section","item "+side+" "+name+" "+cls);
+ const top=item("start","spread");
+ const ok=rowOK(z,$("rule").value);
+ top.append(el("h3",null,(side==="l"?"左　":"右　")+names[k]),
+            el("span","tag "+(ok?"pass":"warn"),ok?"通过":"未通过"));
+ const note=item("note");
+ note.append(el("div","smalltitle","实际追加给导师的文字"));
+ if(z.fallback)note.append(el("p","hint","原意见引文未通过，实际使用通用核对。"));
+ note.append(el("p","raw noteText",z.note||"未加额外提示。"));
+ if(z.hint)note.append(el("p","hint",(z.exposed?"意见包含终值或子问答案 · ":"意见中的相关线索 · ")+z.hint));
+ const response=item("answer");
+ const lead=el("div","spread");
+ lead.append(el("span","smalltitle","在相同前文后的新续写"),
+             el("span","tag "+(z.eos?"":"warn"),z.words+" 词元 · "+(z.eos?"有结束符":"未生成结束符")));
+ response.append(lead,el("p","raw answerText",z.answer||"（没有新增正文）"));
+ const vote=item("end");
+ const ul=el("ul","verdict");
+ for(const [m,title] of [["first","初读"],["second","复读"]]){
+    const v=el("li");
+    v.append(el("span","tag "+(z[m].ok?"pass":"warn"),title+"　"+descriptor(z[m])),
+             el("p","reason",z[m].why));
+    ul.append(v);
+ }
+ vote.append(el("div","smalltitle","两次盲读的原始判断"),ul);
+ return [top,note,response,vote];
+}
+function show(){
+ const n=list.length,j=list.findIndex(x=>x.index===chosen);
+ $("none").hidden=n!==0;
+ $("body").hidden=n===0;
+ $("selectCase").disabled=!n;
+ $("prev").disabled=j<1;
+ $("next").disabled=!n||j>=n-1;
+ $("progress").textContent=(j+1)+" / "+n;
+ if(!n)return;
+ const x=list[j];
+ $("selectCase").value=String(x.index);
+ $("meta").replaceChildren(el("b",null,"题号 "+x.qid),el("span",null,"原编号 "+x.index),
+  el("span","tag "+(x.image?"warn":""),x.image?"原图不可见":"纯文字题"));
+ if(!x.clean)$("meta").append(el("span","tag warn","至少一份提示涉及答案"));
+ $("question").textContent=x.question.replace(/^当前题\s*\[\d+\]\s*/,"").replace(/\$\$/g,"");
+ $("sentence").textContent=x.old[2];
+ $("explain").textContent=x.why;
+ $("prefix").textContent=x.old[0]||"（空）";
+ $("tail").replaceChildren(document.createTextNode(x.old[1]),el("mark",null,x.old[2]),document.createTextNode(x.old[3]));
+ $("detailSummary").textContent="查看完整原稿 · 保留前 "+x.cut+" 个词元，最多再写 "+x.remaining+" 个";
+ const l=parts(x,left,"l"),r=parts(x,right,"r");
+ $("duo").replaceChildren(...l.flatMap((v,i)=>[v,r[i]]));
+}
+function filter(){
+ const data=source.filter(x=>slice(x,$("cohort").value));
+ totals(data);
+ list=data.filter(matches);
+ $("selectCase").replaceChildren(...list.map(x=>new Option("原编号 "+x.index+" · 题 "+x.qid+"　"+firstTxt(x.question).slice(0,32),x.index)));
+ if(list.length&&!list.some(x=>x.index===chosen))chosen=list[0].index;
+ show();
+}
+function pick(a,b){
+ left=a;right=b;
+ $("left").value=left;$("right").value=right;
+ filter();
+}
+for(const id of ["left","right"]){
+ for (const [k,s] of Object.entries(names))$(id).add(new Option(s,k));
+ $(id).onchange=()=>{
+   let a=$("left").value,b=$("right").value;
+   if(a===b){if(id==="left")b=left;else a=right;}
+   pick(a,b);
+ };
+}
+$("swap").onclick=()=>pick(right,left);
+$("selectCase").onchange=()=>{chosen=Number($("selectCase").value);show()};
+for(const [id,d] of [["prev",-1],["next",1]]){
+ $(id).onclick=()=>{
+   const item=list[list.findIndex(x=>x.index===chosen)+d];
+   if(item){chosen=item.index;show();}
+ };
+}
+for(const id of ["cohort","rule","mode"])$(id).onchange=filter;
+$("search").oninput=filter;
+$("clear").onclick=()=>{$("mode").value="all";$("search").value="";filter();};
+pick(left,right);
+</script>
+</body>
+</html>

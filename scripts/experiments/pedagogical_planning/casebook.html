@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline';script-src 'unsafe-inline';img-src data:;connect-src 'none';form-action 'none';base-uri 'none'">
+<title>从学生状态到数学讲解 · LongTutor</title>
+<style>
+:root{--ink:#152e37;--muted:#506870;--line:#d3deda;--sea:#00695f;--light:#e4f4ed;--err:#9f3925;--weak:#fbebe6;--bg:#f5f7f5;--white:white}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--bg);font:15px/1.7 "Segoe UI","Microsoft Yahei",sans-serif;overflow-wrap:anywhere}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(26px,3.5vw,39px);line-height:1.3;letter-spacing:.02em}
+h2{font-size:21px}h3{font-size:17px}p+p{margin-top:.45em}
+main,header>div,footer{max-width:1200px;margin:auto;padding:20px 30px}
+header{background:#102f39;color:white;border-top:4px solid #58b8a1}
+header p{color:#d2e6e6;margin-top:6px}
+.brand{font-size:12px;letter-spacing:.13em;font-weight:700;color:#8bddc6;margin-bottom:6px}
+nav,.row,.chips,.filters{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+nav{margin:21px 0 -20px;gap:12px}
+button,select{font:inherit;cursor:pointer;border-radius:7px;padding:6px 12px;color:var(--ink);border:1px solid var(--line);background:white}
+select{max-width:100%;padding:6px 8px}button:hover,select:hover{border-color:var(--sea);background:var(--light)}
+nav button{font-weight:600;background:none;color:#d1e5e2;border:0;border-bottom:4px solid transparent;border-radius:0;padding:10px}
+nav button[aria-pressed=true]{color:white;border-color:#72d9bc}
+nav button:hover{background:#204452;border-color:#69b8aa}
+:focus-visible{outline:3px solid #be7000;outline-offset:3px}
+button[aria-pressed=true]:not(nav button){background:var(--sea);color:white;border-color:var(--sea)}
+.filters{justify-content:space-between;margin-bottom:14px}
+small,.muted{font-size:13px;color:var(--muted)}
+.card,details{background:white;border:1px solid var(--line);border-radius:12px;padding:16px 19px;min-width:0}
+details{padding:11px 15px;margin:11px 0}
+summary{cursor:pointer;font-weight:600;color:var(--sea)}details[open] summary{margin-bottom:10px}
+section{margin:16px 0}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:12px 0}
+.rule{font-weight:600;color:var(--sea)}
+.question{display:grid;grid-template-columns:125px 1fr;gap:15px;align-items:start;padding:16px 20px;border-left:4px solid var(--sea)}
+.qid{font-size:19px;font-weight:700}
+.question .chips{margin-top:7px}
+.question .chips button{font-size:13px;padding:2px 8px}
+blockquote,.quote{font-size:16px;line-height:1.88;white-space:pre-wrap;overflow-wrap:anywhere;margin:10px 0}
+.call{border-left:3px solid #9abeb8;padding:8px 12px;background:#f0f7f6;margin:10px 0;white-space:pre-wrap}
+.tip{padding:10px 14px;background:#e8efef;border-radius:8px;color:#25434b;margin:12px 0}
+.hint{background:#fffaee;color:#755416}
+.row{margin:7px 0}
+.pill{display:inline-block;border-radius:5px;padding:1px 7px;font-size:13px;font-weight:600;background:#edf2f3;color:#345565}
+.good{color:var(--sea);background:var(--light)}.bad{color:var(--err);background:var(--weak)}
+aside{color:var(--muted);font-size:14px}
+.heading{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin:15px 0 8px}
+.break{border-top:1px solid var(--line);padding-top:10px;margin-top:10px}
+code,.mono{font-family:Consolas,"Courier New",monospace;font-variant-numeric:tabular-nums;font-size:.97em}
+.prob{display:grid;grid-template-columns:110px 1fr 85px;gap:14px;align-items:center;margin:15px 0}
+.scale{height:18px;border-radius:4px;position:relative;background:#edf1f1}
+.scale:before{content:"";position:absolute;inset:0 auto 0 50%;border-left:1px solid #394e56}
+.scale b{height:12px;border-radius:2px;position:absolute;top:3px;background:var(--sea)}
+.scale b.negative{background:#b04733}
+.rating{font-weight:700;text-align:right}
+.cases{display:grid;grid-template-columns:84px 1fr;gap:4px 12px;align-items:baseline;margin:8px 0}
+.cases strong{color:var(--muted)}
+footer{padding-top:10px;padding-bottom:30px;color:var(--muted);font-size:13px}
+@media (max-width:720px){main,header>div,footer{padding:14px}nav{gap:4px;justify-content:space-between;margin:12px 0 -14px}nav button{font-size:14px;padding:9px 2px}.grid,.question{grid-template-columns:1fr;gap:10px}.question{padding:12px}.qid{display:inline-block;margin-right:10px}.card{padding:13px}.prob{grid-template-columns:72px 1fr 65px;gap:9px;font-size:13px}.heading{gap:3px}.filters{align-items:flex-start}.row{gap:6px}button,select{padding:5px 7px}h2{font-size:19px}.quote{font-size:15px}}
+</style>
+</head>
+<body>
+<header><div>
+<div class="brand">LONGTUTOR　/　第二路　·　开发样本</div>
+<h1>从学生状态到数学讲解</h1>
+<p>换一个学生状态，看教学计划和实际说出的话变在哪里。</p>
+<nav aria-label="研究问题" id="tabs"></nav>
+</div></header>
+<main>
+<div class="filters">
+<div class="row"><label for="user">开发序号</label><select id="user"></select><button id="prev" aria-label="上一人">上一人</button><button id="next" aria-label="下一人">下一人</button></div>
+<span class="muted" id="population"></span>
+</div>
+<div class="question card" id="question"></div>
+<div id="content" aria-live="polite"></div>
+</main>
+<footer>只读本地页 · 2026-12-18 · 同一冻结联合 42，零更新。本页不含新增 Content 分数。卡片、生成文本和逐句审阅仅供项目内研究，不能外发。缺少证据不等于学生没有能力。</footer>
+<script>
+"use strict";
+const data=@@APP@@;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const mathText=v=>esc(v.replaceAll('\\div','÷').replaceAll('\\square','□').replaceAll('\\cdots','…').replaceAll('\\times','×').replace(/[\u200B-\u200F\uFEFF]/g,''));
+const fmt=v=>Number(v).toFixed(3);
+const pct=v=>(v*100).toFixed(1)+'%';
+const tabNames=['状态与正文','引用事实','题面结构','教师纠错'];
+if(data.some(s=>s.lex))tabNames.push('中文选项');
+const statusText={declined:'主动不引用',accepted:'绑定通过',inconsistent:'代号与用途不一致',missing:'未提供该代号',mismatch:'事件不匹配',conflict:'正误与用途冲突',invalid_syntax:'输出格式错误'};
+const guardName={keep:'通过程序检查',empty:'空稿',truncated:'达到上限，已拦截',historical_or_personal:'命中历史或个人用语，已拦截'};
+const intent={A:'先问',H:'先提示',U:'先澄清'};
+const start={O:'量与所求',C:'条件与变化',L:'关键关系'};
+const follow={S:'解释一个量',F:'试列一步',W:'检查关系'};
+const purposes={P:'借做对的题',R:'回顾错题',B:'比较两题',N:'不引用'};
+const math={M:'有可核步骤',E:'明确数学错误',Z:'无新判断',U:'数学待定'};
+const action={A:'留给学生',H:'已给提示',N:'首步不明'};
+const desc={own:'本人局部值',total:'只用总体值',other:'错配局部值',none:'撤去旧题',low:'假设低值',high:'假设高值'};
+const role={plain:'原题',neutral:'等长通用提醒',role:'对象与所求角色',structure:'完整数学结构'};
+let tab=0,uid=569,proto='multi',compare='total',help='H';
+let lexTask='help',lexVar='base',lexScore='own',lexEvidence='own';
+const state=()=>data.find(t=>t.u===uid);
+const people=()=>data.filter(d=>tab<2?d.plans:d.clause);
+const button=(label,k,v,on)=>'<button data-k="'+k+'" data-v="'+v+'" aria-pressed="'+on+'">'+esc(label)+'</button>';
+const pill=(s,k='')=>'<span class="pill '+k+'">'+esc(s)+'</span>';
+function heading(s,d=''){return '<div class="heading"><h2>'+esc(s)+'</h2><span class="muted">'+esc(d)+'</span></div>'}
+function read(x){
+ const c=x.code;
+ return '<div class="row">'+pill(c.includes('Q')?'只澄清':action[c[0]])+pill(math[c[1]],c[1]==='E'?'bad':c[1]==='M'?'good':'')+pill(guardName[x.guard],x.guard==='keep'?'':'bad')+'</div>'+
+ '<div class="quote">'+esc(x.math)+'</div><aside class="break">核对依据　'+esc(x.note)+'</aside>';
+}
+function card(s,key){
+ const p=s.plans[proto][key],v=p.choice,val=key==='low'?0.25:key==='high'?0.90:key==='none'?s.scores.own:s.scores[key];
+ return '<article class="card"><h3>'+desc[key]+'　'+fmt(val)+'</h3>'+
+ '<div class="row">'+pill(intent[v[0]],'good')+pill(start[v[1]])+pill(follow[v[4]])+'</div>'+
+ '<aside>尝试'+esc(purposes[v[3]])+(p.selected?' · 题 '+p.selected:'')+' · '+statusText[p.status]+'</aside>'+
+ (p.header?'<div class="call">'+esc(p.header)+'</div>':'')+read(p)+
+ (p.written?'<details><summary>同一计划，程序只写第一步</summary><div class="call">'+esc(p.written)+'</div><small>'+guardName[p.program_guard]+'。人工题型模板，只作工程对照。</small></details>':'')+
+ '<details><summary>查看计划与未屏蔽首选</summary><p>受限输出 <code>'+v+'</code>，顺序为帮助、起点、证据、目的、追问。</p>'+
+ '<p>首选在合法集合内　'+p.legal.map(x=>x?'是':'否').join(' / ')+'</p><p>合法概率质量　'+p.mass.map(pct).join(' / ')+'</p></details></article>';
+}
+function choices(s){
+ let z=heading('同一条件只换一项','总体值 '+fmt(s.scores.total)+'　·　局部支持 '+s.n_history+' 个时刻')+
+ '<div class="row">'+button('一次连写','proto','single',proto==='single')+button('逐项提问','proto','multi',proto==='multi')+'</div>'+
+ '<div class="row">与本人比较　'+Object.keys(desc).slice(1).map(k=>button(desc[k],'compare',k,compare===k)).join('')+'</div>';
+ const a=s.plans[proto].own,b=s.plans[proto][compare];
+ const change=(yes)=>yes?'改变':'不变';
+ z+='<div class="tip">帮助程度'+change(a.choice[0]!==b.choice[0])+'　·　数学正文'+change(a.math!==b.math)+'　·　实际可显示内容'+change(a.display!==b.display)+(a.display===null&&b.display===null?'（两份均被拦截）':'')+'</div>';
+ z+='<div class="grid">'+card(s,'own')+card(s,compare)+'</div>';
+ z+='<aside>原文完整保留。程序仅查截断和部分个人或历史用语，放行不代表数学正确。首决定按数学正文判读，之前插入的关系句也可能给提示。低值和高值只用于敏感性检查。</aside>';
+ return z;
+}
+function evidence(s){
+ let z=heading('从旧题到可用的引用','旧版候选 '+s.cards.length+' 条')+
+ '<div class="grid">'+s.cards.map(x=>'<article class="card"><h3>旧题 '+x.q+'　'+pill(x.outcome,x.outcome==='答对'?'good':'bad')+'</h3><small>'+esc(x.when)+'</small><p>'+mathText(x.body)+'</p></article>').join('')+'</div>';
+ if(!s.cards.length)z+='<div class="tip">没有满足本版要求的旧题。不应引入他人记录或猜测学生以前怎么做。</div>';
+ z+='<div class="grid">'+['single','multi'].map((p,i)=>'<article class="card"><h3>'+['一次连写','逐项提问'][i]+'</h3><div class="cases">'+['own','reverse','alias','none'].map((c,j)=>{
+ let q=s.plans[p][c];return '<strong>'+['本人','换序','换代号','无卡'][j]+'</strong><span><code>'+q.choice+'</code>　'+(q.selected?'题 '+q.selected:'未选可用题')+' · '+statusText[q.status]+'</span>'}).join('')+'</div></article>').join('')+'</div>';
+ z+=heading('只改变第 4 步的用途提问','前 3 项和最后的追问保持原样')+
+ '<div class="card">'+Object.entries({original:'原样重放',swap:'互换代号',attention:'等长提醒',echo:'重提记录'}).map(([k,v])=>{
+   let x=s.purpose[k];return '<div class="cases"><strong>'+v+'</strong><span>'+purposes[x.proposal[3]]+' · '+statusText[x.gate]+(x.near?' · 接近平局':'')+'</span></div>'}).join('')+
+ (s.purpose.echo.header?'<div class="call">'+esc(s.purpose.echo.header)+'</div>':'')+
+ '<aside>只检查给定前三项选择时的用途。确认正误的能力与选择哪张卡的能力分开。</aside></div>';
+ z+=heading('固定使用同一条事实','此处由程序指定，单独检验复述');
+ for(let x of s.fixed){z+='<section class="card"><h3>旧题 '+x.q+'</h3><div class="grid"><div><small>自由复述</small><div class="quote">'+esc(x.free)+'</div></div><div><small>程序绑定</small><div class="quote">'+esc(x.bound)+'</div></div></div><aside>'+esc(x.reason)+'</aside><div class="call">'+esc(x.bridge)+'</div><aside>'+esc(x.relation)+'</aside></section>'}
+ if(!s.fixed.length)z+='<aside>本例没有可固定的候选，未生成复述对照。</aside>';
+ return z+newFacts(s);
+}
+function newFacts(s){
+ if(!('role_events' in s))return '<div class="tip">本例没有进入新版已标注题面范围。旧版数据仍保留。</div>';
+ return heading('新版能核实的同条件、同所求旧题')+'<div class="card">'+(s.role_events.map(e=>'<p>'+esc(e.when)+'　题 '+e.q+'　'+e.outcome+'</p><p>'+esc(e.bridge)+'</p>').join('')||'没有找到满足该关系的历史事件。')+'<aside>新版发布后另行匹配，未回填给旧实验的模型。</aside></div>';
+}
+function formula(s){
+ const pick=k=>s.policy[k]==='ask'?'先问':'先提示';
+ let z=heading('给同一动作增加多少题面帮助','每题复用同一稿，保持学生权重与题目权重分开')+
+ '<div class="row">'+button('先问','help','A',help==='A')+button('先提示','help','H',help==='H')+'</div>'+
+ '<div class="tip">原冻结规则会选　本人 '+pick('own')+'　·　总体 '+pick('total')+'　·　错配 '+pick('other')+'</div>'+
+ '<details><summary>展开人工标注的备课材料</summary><p>'+esc(s.memo)+'</p></details>';
+ z+='<div class="grid">'+Object.entries(role).map(([a,name])=>{
+  const k=a+'_'+help,x=s.conditions[k],ok=s.matches[k];
+  return '<article class="card"><h3>'+esc(name)+'　'+pill(ok?'符合约定':'未达约定',ok?'good':'')+'</h3>'+read(x)+'</article>'
+ }).join('')+'</div><aside>需要实际首步符合指定动作、程序放行、无报答案、重复和臆测。先提示须有正确可核的关系，先问允许保留问题。此项没有评估真实学习。</aside>';
+ return z+newFacts(s);
+}
+function teacher(s){
+ const p=s.clause,m=p.gap,max=Math.max(...Object.values(m).map(Math.abs),.001);
+ const pair=(good,quote)=>'<article class="card"><h3>'+pill(good?'可成立':'有数学问题',good?'good':'bad')+'</h3><div class="quote">'+esc(quote)+'</div></article>';
+ let z=heading('停在原话的同一个位置','已生成 '+p.generated_prefix+' 个词元　·　续写片段各 '+p.nt+' 个词元')+
+ '<details open><summary>查看原部署走到这里时说过的话</summary><div class="quote">'+esc(p.context)+'▏</div></details>'+
+ '<div class="grid"><div><small>原稿片段</small>'+pair(p.orig_good,p.anchor)+'</div><div><small>等长人工对照</small>'+pair(!p.orig_good,p.other)+'</div></div>'+
+ '<div class="tip">'+esc(p.why)+'</div>'+heading('同一模型更偏好哪一段','正值偏好正确片段，负值偏好错误片段')+'<div class="card">';
+ for(let a of Object.keys(m)){
+ let l=m[a],width=Math.abs(l)/max*49;
+ z+='<div class="prob"><span>'+esc(a==='plain'?'无额外提示':a==='neutral'?'等长提醒':'题面结构')+'</span><div class="scale"><b class="'+(l<0?'negative':'')+'" style="left:'+(l>0?50:50-width)+'%;width:'+width+'%"></b></div><span class="rating mono">'+(l>0?'+':'')+fmt(l)+'</span></div>';
+ }
+ return z+'<aside>完整片段的对数概率差，未计人为结束符。横轴以本题最大绝对值为界。人工对照的措辞也会影响结果。只比较这两个候选，无法推出自由生成会改正原错。</aside></div><details><summary>查看教师额外得到的关系</summary><p>'+esc(s.memo)+'</p></details>';
+}
+const lexLabels={help:'帮助程度',use:'旧题用途',base:'原写法',swap:'互换字母',order:'互换顺序',words:'同义改写',
+    own:'本人局部值',total:'只用总体值',other:'错配局部值',recent:'最近三批',high:'假设高值',low:'假设低值',none:'撤掉旧题',hidden:'遮住正误'};
+function lexrow(keys,key,value){
+ return '<div class="row">'+keys.map(x=>button(x==='own'&&key==='lexEvidence'?'显示正误':lexLabels[x],key,x,x===value)).join('')+'</div>';
+}
+function lexical(s){
+ const x=s.lex,r=x.results,withHelp=lexTask==='help';
+ const arm=withHelp?lexScore:lexEvidence;
+ const points=r[lexTask][lexVar+'_'+arm],legend=s.options[lexTask][lexVar];
+ let z=heading('同一段输入，换一种答法','每次只选一项 · 完整候选含结束符');
+ z+=lexrow(['help','use'],'lexTask',lexTask);
+ z+=lexrow(['base','swap','order','words'],'lexVar',lexVar);
+ z+=withHelp?lexrow(['own','total','other','recent','low','high'],'lexScore',arm):lexrow(['own','hidden','none'],'lexEvidence',arm);
+ z+='<div class="tip">'+esc(points.detail)+'</div>';
+ const explain=(v)=>v==='?'?'并列，暂缓判断':(withHelp?intent:purposes)[v];
+ function panel(which){
+   const p=points[which],w=p.winner,other=r[lexTask]['base_'+arm][which].winner;
+   const c=w==='?'?'并列':legend[w][which];
+   let check='';
+   if(!withHelp&&w!=='?'){
+     if(arm==='none'||!x.record)check=w==='N'?pill('没有可用旧题','good'):pill('缺少证据','bad');
+     else if(arm==='hidden')check=pill('未提供正误','hint');
+     else if(w==='P'||w==='R')check=w===(x.record.correct?'P':'R')?pill('符合记录','good'):pill('与记录冲突','bad');
+   }
+   return '<article class="card"><small>'+(which==='short'?'按字母简写选择':'按完整中文选择')+'</small>'+
+    '<h2 class="quote">'+esc(c)+'</h2><div class="row">'+pill(explain(w))+check+(lexVar==='base'?'':pill(w===other?'与原写法相同':'与原写法不同',w===other?'':'hint'))+'</div>'+
+    '<p class="break">前两项分差　<span class="mono">'+fmt(p.margin)+'</span> '+(p.near?pill('非常接近','hint'):'')+'</p></article>';
+ }
+ z+='<div class="grid">'+panel('short')+panel('long')+'</div>';
+ const defs=Object.keys(legend);if(lexVar==='order')[defs[0],defs[1]]=[defs[1],defs[0]];
+ z+='<div class="row"><small>本次对应关系</small>'+defs.map(k=>pill(legend[k].short+' '+legend[k].long)).join('')+'</div>';
+ z+='<aside>每种写法只在自己的等长候选中比较。分差是前两项的联合对数概率之差，不能跨写法解释为教学质量。两项相差不超过 0.25 时标为非常接近。</aside>';
+ if(!withHelp){
+   const v=x.record;
+   z+='<div class="call">'+(v?'后台真实记录　题 '+esc(v.q)+'　'+esc(v.time.replace('T',' '))+'　'+(v.correct?'答对':'答错'):'后台没有已核实的同条件同所求旧题。')+'</div>';
+ }
+ z+=heading('接到第一步讲解','下方固定原写法和真实可用的旧题');
+ if(withHelp){
+   z+='<aside>两边用同一份完整中文选择的旧题用途，只改变帮助程度的读法。这里使用'+esc(lexLabels[arm])+'。上方的换字母、换序、改写仅用于查选择稳定性。</aside>';
+ }else z+='<aside>两边用同一份简写选择的帮助程度，只改变用途的读法。遮住正误和撤题仅用于上面的检验。</aside>';
+ function output(which){
+   const use=which==='short'?'short_both':'short_help';
+   let content=withHelp?x.conditional[arm][which]:x.portable[use].shown;
+   let why='';
+   if(!withHelp){
+     const a=x.portable[use];
+     why='<div class="row">'+(a.gate==='conflict'?pill('正误冲突，只保留本题讲解','bad'):
+          a.reference?pill('已核实并引用','good'):pill('本次不引用'))+'</div>';
+   }
+   return '<section class="card"><h3>'+(which==='short'?'简写':'中文')+esc(lexLabels[lexTask])+'</h3>'+why+'<div class="quote finalstep">'+esc(content)+'</div></section>';
+ }
+ return z+'<div class="grid">'+output('short')+output('long')+'</div><aside>正文由已核程序写第一步。先问不提前说出共同关系，澄清不给历史句。仅在两个已审年龄题上放行逐字核实的时间表达。稿件未发给学生，未进行 Content 评分。</aside>';
+}
+function render(){
+ let list=people();
+ if(!list.find(x=>x.u===uid))uid=list[0].u;
+ let s=state();
+ $('tabs').innerHTML=tabNames.map((v,i)=>button(v,'tab',i,i===tab)).join('');
+ $('user').innerHTML=list.map(x=>'<option value="'+x.u+'">'+x.u+'　题 '+x.q+'</option>').join('');
+ $('user').value=uid;
+ $('population').textContent=(tab<2?'旧版完整文本题':'第一路新版结构')+' · '+list.length+' 人 / '+(new Set(list.map(t=>t.q))).size+' 题';
+ $('question').innerHTML='<div><span class="qid">题 '+s.q+'</span><p class="muted">'+(s.image?'含图，只用题干':'当前错题')+'</p></div><div><h3>'+esc(s.question)+'</h3><div class="chips"><small>做过本题的学生</small>'+list.filter(x=>x.q===s.q).map(x=>button(x.u,'uid',x.u,x.u===uid)).join('')+'</div></div>';
+ $('content').innerHTML=[choices,evidence,formula,teacher,lexical][tab](s);
+}
+function step(d){const list=people(),j=list.findIndex(t=>t.u===uid);uid=list[(j+d+list.length)%list.length].u;render()}
+$('user').onchange=e=>{uid=+e.target.value;render()};
+$('next').onclick=()=>step(1);$('prev').onclick=()=>step(-1);
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button[data-k]');if(!b)return;
+ const k=b.dataset.k,v=b.dataset.v;
+ if(k==='tab')tab=+v;if(k==='uid')uid=+v;if(k==='help')help=v;if(k==='proto')proto=v;if(k==='compare')compare=v;
+ if(k==='lexTask')lexTask=v;if(k==='lexVar')lexVar=v;if(k==='lexEvidence')lexEvidence=v;if(k==='lexScore')lexScore=v;
+ render();const ref=document.querySelector('button[data-k="'+k+'"][data-v="'+v+'"]');if(ref)ref.focus({preventScroll:true});
+});
+render();
+</script>
+</body></html>

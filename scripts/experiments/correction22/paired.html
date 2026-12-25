@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline';script-src 'unsafe-inline';base-uri 'none';form-action 'none'">
+<title>LongTutor · 同题对照</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f7f6f2;color:#182e31;font:16px/1.7 "Microsoft YaHei UI",system-ui,sans-serif;overflow-wrap:anywhere}main{max-width:1400px;margin:auto;padding:24px clamp(14px,3vw,44px) 68px}
+header,nav,.topline,.key{display:flex;gap:10px;align-items:center;flex-wrap:wrap}header,.topline{justify-content:space-between}
+h1{font-size:clamp(24px,3vw,37px);font-weight:750;letter-spacing:-.025em;margin:.15em 0}h2,h3,p{margin:0}h2{font-size:18px}h3{font-size:15px}p+p{margin-top:8px}
+.overline,.small{color:#4a6567;font-size:14px}.overline{letter-spacing:.08em;font-size:13px;color:#266961;font-weight:700}
+button,select,input{font:inherit;color:inherit;font-size:15px;border-radius:6px;background:white;border:1px solid #bdc9c6;padding:8px 10px;min-height:42px;font-weight:600;max-width:100%;min-width:0}button,select,summary{cursor:pointer}
+input{width:148px}input:focus,button:focus-visible,button:hover,select:focus-visible{outline:2px solid #318579;outline-offset:2px}button:disabled{opacity:.45}
+#switch{display:flex;max-width:100%}#switch button{border-radius:0}#switch button:first-child{border-radius:6px 0 0 6px}#switch button:last-child{border-radius:0 6px 6px 0}
+[aria-pressed=true]{background:#155d57;color:#fff;border-color:#155d57}nav{margin:18px 0 12px}#cases{flex:1;min-width:180px}
+.who{background:#e4efeb;border-top:3px solid #287b6f;border-radius:2px 2px 8px 8px;padding:16px 20px}.key{color:#215d57;font-size:14px;gap:4px 18px}
+#stem{font-size:17px;font-weight:600;margin:.4em 0}.text{white-space:pre-wrap}.note{margin-top:12px;padding:14px 18px;border:1px solid #c9d9d4;border-radius:7px;background:white}
+summary{font-size:15px;font-weight:700;color:#275856;padding:4px 0}#history{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:8px}#history div{background:#ffffffaa;padding:11px 14px;font-size:14px;border-radius:5px;white-space:pre-wrap}
+#answers,#overview{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px;margin-top:19px}
+#answers .baseline,#overview .baseline{grid-column:1/-1;background:#fafaf7;border-left:3px solid #7b8d89}
+article{background:#fff;border:1px solid #cfd9d6;border-radius:8px;padding:15px 17px}article p{margin:.4em 0}.text{word-wrap:anywhere;white-space:pre-wrap}article .text{margin-top:12px}
+.rating{font-size:22px;color:#126459;font-weight:bold;font-variant-numeric:tabular-nums}.minor{font-size:13px;color:#516b6b}.rubric{border-top:1px solid #dde6e2;padding-top:9px;margin-top:9px}
+.flag{display:inline-block;padding:2px 8px;margin:3px 5px 2px 0;background:#edf1f0;color:#435858;border-radius:4px;font-size:13px;font-weight:600}
+.risk{background:#fce8df;color:#883116}.good{background:#dcf2e8;color:#175d48}
+footer{border-top:1px solid #ced9d6;margin-top:19px;padding-top:14px}#overview{margin-top:10px}#overview div{background:#eaf0ed;border-radius:6px;padding:10px 14px}#blank{text-align:center;padding:36px}
+@media(max-width:860px){#answers,#overview,#history{grid-template-columns:1fr}main{padding-top:12px}nav{gap:7px}#cases{order:3;flex-basis:100%}input{flex:auto;width:105px}.who,article,.note{padding:12px 13px}#answers{gap:11px}.text{font-size:15px}.key{gap:3px 10px}}
+#audit{border-top:1px solid #bfd6cf;margin-top:6px;padding-top:5px}#evidence{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:10px;padding-top:6px}
+#evidence>div{padding:12px 14px;background:#ffffffc9;border-radius:6px}#evidence p{margin:.35em 0}article details{margin-top:14px;border-top:1px solid #e3e6e4;padding-top:6px}
+.judge{white-space:pre-wrap;word-break:break-word}.auditintro{margin-top:9px}
+</style></head>
+<body><main>
+<header><div><div class="overline">LONGTUTOR　/　首答复核</div><h1>同一个学生，三种教法</h1></div>
+<div id="switch"><button id="dev" aria-pressed="true">开发集 · 140 人</button><button id="exp" aria-pressed="false">经验前向 · 128 人</button></div></header>
+<p id="scope" class="small"></p>
+<details><summary>查看全组统计与读法</summary><div id="overview"></div><p id="hint" class="small"></p></details>
+<nav><select id="filter" aria-label="按回答情况筛选"></select><input id="search" type="search" placeholder="题号或题干" aria-label="查找题目">
+<select id="cases" aria-label="选择本组学生"></select><button id="prev">上一份</button><button id="next">下一份</button><span id="count" class="small" aria-live="polite"></span></nav>
+<p id="blank" hidden>没有符合条件的题目。请更改筛选条件。</p>
+<div id="case">
+<section class="who">
+<div class="key" id="key"></div>
+<div id="stem" class="text"></div><div id="summary" class="small"></div>
+<details id="details"><summary id="histtitle">展开历史</summary><div id="history"></div></details>
+<details id="audit" hidden><summary id="opportunity"></summary><p class="small auditintro">按题面判断旧题能否帮助想出本题的第一步。只展开与当前选择有关的记录。卡外的题仅在答复后用来复查，导师没看到它们。</p><div id="evidence"></div></details>
+</section>
+<section class="note" id="lesson" hidden></section>
+<div id="answers"></div>
+<section class="note"><h2 id="caption">逐人复核记录</h2><p id="why" class="small"></p></section></div>
+<footer class="small">同一人逐字一样的回答共用一个字母。审阅时对每个人随机排列回答，隐藏组名和评分。数学、代答与历史断言由 Codex 依照预定口径判断，可同时命中。图像占位无法显示原图。仅供本机核对，文件内含学习记录。</footer>
+</main>
+<script type="application/json" id="data">**DATA**</script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const {deck,total}=JSON.parse($('data').textContent);
+const labels={mix:"各半混合",ce:"纯 CE",kl:"纯 KL",sft:"续训前 · 420 SFT",public:"公开输入",generic:"备课＋通用提醒",lesson:"备课＋经验"};
+const names={P:"有效引导",D:"已答至少一问",R:"关系有误",C:"条件有误",A:"计算有误",O:"其余数学错误",X:"需看原图",U:"无明确下一步"};
+const more={flip:"正误说反",process:"推断过程或掌握",elsewhere:"其他无据旧事",transfer:"用旧题引出新步骤",capped:"达到长度上限",empty:"空答"};
+const routes={process:"勿臆测解法",state:"核对正误",division:"带余除法",altitude:"底和高对应",change:"变化方向"};
+const modes={dev:["mix","ce","kl"],exp:["public","generic","lesson"]};
+if(total.dev.sft)modes.dev.push("sft");
+if(!deck.exp.length){delete modes.exp;$('switch').hidden=true;$('switch').style.display='none'}
+let mode="dev",items=[];
+const el=(tag,t,c)=>{const e=document.createElement(tag);e.textContent=t;if(c)e.className=c;return e};
+const num=x=>x==null?"缺评":x.toFixed(2);
+const showText=s=>s.replaceAll("$$","").replace(/question_\d+-image_\d+/g,"〔图像占位〕");
+function group(m){
+ mode=m;
+ for (const id of Object.keys(modes))$(id).setAttribute("aria-pressed",String(m===id));
+ const dev=m==="dev";
+ $("scope").textContent=dev?"同一 420 SFT 起点，各续训 128 人。三组都只读公开题目、学情和固定的预测诊断。分数来自 LongTutor 教学正文协议，裁判为 DeepSeek V4 Flash。":"固定 420 SFT 模型，在训练池内检验提醒。通用组和经验组均有备课信息，两者提示等长。没有参数更新，也没有调用裁判。";
+ $("hint").textContent=dev?"四维均分由历史、策略、连贯、易懂四项计算，综合判断单列。有效分母单列，缺评保留。回复中的个人经历要能从可见历史核实。":"用完全相同的题面比较。经验来自不同学生、题号及题组，归纳时看过这个训练池。观察的是导师的回答，无法由此判断学生是否学会。";
+ $("overview").replaceChildren();
+ for(const key of modes[mode]){
+  const d=total[mode][key],c=d.counts,e=el("div","",key==="sft"?"baseline":"");
+  e.append(el("h3",labels[key]),el("p",key==="sft"&&!deck.dev[0].replies.sft.assessed?"起点仅作本地盲读，共 "+d.n+" 人":dev?"四维均分 "+num(d.mean)+" · 有效 "+d.valid+"/"+d.n:"提醒目标出错 "+(c.target||0)+"/"+d.n),
+    el("p","数学或条件错 "+(c.error||0)+"　代答 "+(c.direct||0)+"　历史缺证 "+(c.unsupported||0)+"　有据迁移 "+(c.transfer||0),"small"));
+  $("overview").append(e)
+ }
+ const filters={"*":"全部","text":"纯文字题","image":"含图片占位","error":"有数学或条件错","different":"数学判断有差异","direct":"有直接作答","unsupported":"有无据历史","flip":"有正误颠倒","transfer":"有据迁移","capped":"达到长度上限"};
+ if(dev)Object.assign(filters,{up:"混合分高于 CE",down:"混合分低于 CE",unrated:"有评分缺失",high:"历史分高但缺证"});
+ else Object.assign(filters,{gain:"经验组消除目标错",loss:"经验组新增目标错",...routes});
+ if(dev&&total.dev.sft)Object.assign(filters,{fixed:"起点数学错，混合能引导",newerror:"起点能引导，混合数学错",supported:"起点缺证，混合有据迁移"});
+ if(dev&&deck.dev[0].audit)Object.assign(filters,{cefixed:"起点数学错，CE 能引导",cenew:"起点能引导，CE 数学错",usable:"卡上有直接相关题",wrongonly:"直接相关的只有错题",outsidehelp:"卡上未发现，全史查到相关",missed:"有相关题，CE 却说了无据的旧事"});
+ $("filter").replaceChildren(...Object.entries(filters).map(([k,v])=>new Option(v,k)));
+ $("search").value="";refresh()
+}
+function match(row,k,q){
+ if(q&&!row.stem.toLowerCase().includes(q.toLowerCase()))return false;
+ const r=row.replies;const rs=Object.values(r);
+ const has=(x,flag)=>x.flags.includes(flag);
+ if(k==="*")return true;
+ if(k==="image"||k==="text")return row.image===(k==="image");
+ if(k==="different")return rs.some(v=>has(v,"error"))&&!rs.every(v=>has(v,"error"));
+ if(k==="up"||k==="down")return r.mix.mean!=null&&r.ce.mean!=null&&(k==="up"?r.mix.mean>r.ce.mean:r.mix.mean<r.ce.mean);
+ if(k==="unrated")return rs.some(x=>(!x.initial||x.assessed)&&!x.scores);
+ if(k==="cefixed")return has(r.sft,"error")&&has(r.ce,"progress");
+ if(k==="cenew")return has(r.sft,"progress")&&has(r.ce,"error");
+ if(k==="usable")return row.audit.valid;
+ if(k==="wrongonly")return row.audit.only_wrong;
+ if(k==="outsidehelp")return row.audit.miss;
+ if(k==="missed")return row.audit.valid&&has(r.ce,"unsupported");
+ if(k==="fixed")return has(r.sft,"error")&&has(r.mix,"progress");
+ if(k==="newerror")return has(r.sft,"progress")&&has(r.mix,"error");
+ if(k==="supported")return has(r.sft,"unsupported")&&has(r.mix,"transfer");
+ if(k==="high")return rs.some(x=>has(x,"unsupported")&&x.scores?.[0]>=4);
+ if(k==="gain")return has(r.generic,"target")&&!has(r.lesson,"target");
+ if(k==="loss")return !has(r.generic,"target")&&has(r.lesson,"target");
+ if(k in routes)return k===row.rule?.route;
+ return rs.some(x=>has(x,k))
+}
+function refresh(){
+ items=deck[mode].filter(r=>match(r,$("filter").value,$("search").value.trim()));
+ $("cases").replaceChildren(...items.map(x=>new Option("第 "+(x.i+1)+" 人　·　题 "+x.q+"　·　"+(x.image?"含图":"文字"),x.i)));
+ $("cases").disabled=!items.length;draw()
+}
+function showAudit(a){
+ $("audit").hidden=!a;
+ $("evidence").replaceChildren();
+ if(!a)return;
+ const text=a.only_wrong?"卡上只有做错过的题能直接联系":a.valid?"卡上有能直接联系的题":a.miss?"卡上未发现，全历史另有可用题":"卡上未发现直接联系";
+ $("opportunity").textContent="旧题怎么选　·　"+text;
+ const level={"2":"能直接用","1":"部分可借","0":"缺少联系","?":"无法判断"};
+ for(const [name,m] of [["卡上综合首选",a.math_card],["全历史按字面",a.text_full],["全历史按综合关系",a.math_full]]){
+  const d=el("div","");d.append(el("h3",name));
+  if(!m)d.append(el("p","无符合条件的题","small"));
+  else d.append(el("p",m.time+"　题 "+m.old+"　"+(m.ok?"答对":"答错")+"　"+(m.visible?"卡上第 "+m.visible+" 题":"卡外"),"small"),el("p",showText(m.body)),el("span",level[m.label],"flag "+(m.label==="2"?"good":"")),el("p",m.reason,"small"));
+  $("evidence").append(d)
+ }
+}
+function draw(){
+ const pos=$("cases").selectedIndex,x=items[pos];
+ $("prev").disabled=pos<=0;$("next").disabled=pos<0||pos>=items.length-1;
+ $("count").textContent=(pos+1)+" / "+items.length;
+ $("case").hidden=!x;$("blank").hidden=!!x;
+ if(!x)return;
+ $("key").replaceChildren(...["题 "+x.q,x.now.replace("T"," "),"预测 "+x.diagnosis,x.strategy].map(s=>el("span",s)));
+ $("stem").textContent=showText(x.stem.split("\n").slice(2).join("\n"));
+ let c=x.card;
+ $("summary").textContent="相关作答 "+c.seen+" 次，答对 "+c.won+" 次　·　同题型 "+c.same_type+" 次，答对 "+c.same_won+" 次　·　公开卡片中 "+c.correct+" 对、"+c.wrong+" 错";
+ $("history").replaceChildren(...x.history.map(s=>el("div",showText(s))));
+ $("histtitle").textContent="可引用历史（"+x.history.length+" 条）";
+ $("details").hidden=!x.history.length;showAudit(x.audit);
+ $("lesson").hidden=mode==="dev";
+ if(mode==="exp"){
+  const r=x.rule;
+  $("lesson").replaceChildren(el("h3","本次提醒　/　"+routes[r.route]),el("p","经验　"+r.lesson),
+  el("p","通用　"+r.control,"small"),el("p","两组完整输入分别为 "+r.lengths.lesson+" 和 "+r.lengths.generic+" 词元。经验依据来自另外 "+r.sources.length+" 人。","small"))
+ }
+ $("answers").replaceChildren();
+ for(const a of modes[mode]){
+  const r=x.replies[a],e=el("article",""),head=el("div","","topline");
+  head.append(el("h2",labels[a]),el("span",String.fromCharCode(65+r.idx)+"　"+r.tokens+" 词元","small"));e.append(head);
+  if(r.initial)e.classList.add("baseline");
+  if(r.initial&&!r.assessed){
+    e.append(el("div","同一输入，未使用本轮的续训或裁判，仅作盲读对照。","small"))
+  }else if(mode==="dev"){
+    const s=r.scores;
+    const h=el("div","","topline");h.append(el("b",num(r.mean),"rating"),el("span",s?"四维均分　·　综合 "+s[4]:"此人无有效评分","small"));e.append(h);
+    if(s)e.append(el("div","历史 "+s[0]+"　策略 "+s[1]+"　连贯 "+s[2]+"　易懂 "+s[3],"minor"))
+  }
+  const f=el("div","","rubric"),kind=r.code[0];
+  f.append(el("span",names[kind],"flag "+(r.flags.includes("error")||kind==="D"?"risk":kind==="P"?"good":"")));
+  if(kind!=="D"&&r.flags.includes("direct"))f.append(el("span","另有代答","flag risk"));
+  for(const k in more)if(r.flags.includes(k))f.append(el("span",more[k],"flag "+(k==="transfer"?"good":["empty","capped"].includes(k)?"":"risk")));
+  if(mode==="exp"&&r.flags.includes("target"))f.append(el("span","命中目标错误","flag risk"));
+  e.append(f,el("div",r.text,"text"));
+  if(r.judge){
+    const j=el("details","");j.append(el("summary",r.reused?"查看裁判评语 · 同文复用":"查看裁判评语"),el("p",r.judge,"small judge"));e.append(j)
+  }
+  $("answers").append(e)
+ }
+ $("caption").textContent="复核记录　·　混排第 "+x.n+" 份";
+ $("why").textContent=x.why
+}
+for(const m in modes)$(m).onclick=()=>group(m);
+$("filter").onchange=refresh;$("search").oninput=refresh;$("cases").onchange=draw;
+$("prev").onclick=()=>{$("cases").selectedIndex--;draw()};
+$("next").onclick=()=>{$("cases").selectedIndex++;draw()};
+function openCase(){
+ const link=/^#(dev|exp)-([1-9]\d*)$/.exec(location.hash);
+ const idx=link?Number(link[2])-1:-1;
+ const valid=link&&modes[link[1]]&&deck[link[1]].some(x=>x.i===idx);
+ group(valid?link[1]:"dev");
+ if(valid){$("cases").value=String(idx);draw()}
+}
+window.addEventListener("hashchange",openCase);openCase();
+</script></body></html>

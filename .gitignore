@@ -8,3 +8,10 @@ models/
 *.safetensors
 *.pt
 *.bin
+
+/.codex_tmp/
+/交接/
+/新机接手.md
+/OPSD-Resume/
+*.dpapi
+*.7z

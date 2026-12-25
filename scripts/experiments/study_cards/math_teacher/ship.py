@@ -47,7 +47,7 @@ def pack(out, mode, panel, access, pilot=None):
     return p, f'{PY} -u forward.py {mode} {MODEL} {ADAPTER}'
 
 
-def launch(out,payload,cmd,limit):
+def launch(out,payload,cmd,limit,*,wait_card=None):
     assert re.fullmatch(r"[a-z0-9_]+",out.name)
     dest=WHERE+"/"+out.name
     script="""#!/usr/bin/env bash
@@ -69,6 +69,18 @@ if test -d result; then
 fi
 mv code.txt exitcode
 """
+    if wait_card:
+        assert re.fullmatch(r"GPU-[0-9a-f-]{36}", wait_card)
+        queue=f'''exec 8>"$HOME/opsd-bupt/runs/.math_teacher_1218_{wait_card}.lock"
+echo queued; date -Is
+flock -w 14400 8 || {{ echo 96 >exitcode; exit 96; }}
+exec 7>"$HOME/opsd-bupt/experiment-{wait_card}.lock"
+flock -w 120 7 || {{ echo 96 >exitcode; exit 96; }}
+echo acquired; date -Is
+test "$(nvidia-smi --query-gpu=uuid --format=csv,noheader)" = "{wait_card}" || {{ echo 99 >exitcode; exit 99; }}
+test "$(nvidia-smi --query-gpu=memory.free --format=csv,noheader,nounits)" -gt 21400 || {{ echo 98 >exitcode; exit 98; }}
+'''
+        script=script.replace('exec 9>',queue+'exec 9>')
     (payload/"launch.sh").write_text(script,encoding="utf8",newline="\n")
     tar=out/"send.tgz"
     with tarfile.open(tar,"x:gz") as t:
@@ -76,9 +88,10 @@ mv code.txt exitcode
             assert f.is_file()
             t.add(f,arcname=f.name)
     stamp=identity()
-    info=ssh(stamp+f"""test -z "$(nvidia-smi --query-compute-apps=pid --format=csv,noheader)"
+    precheck="" if wait_card else """test -z "$(nvidia-smi --query-compute-apps=pid --format=csv,noheader)"
     test "$(nvidia-smi --query-gpu=memory.free --format=csv,noheader,nounits)" -gt 21400
-    mkdir {dest};date -Is; nvidia-smi --query-gpu=name,memory.free --format=csv""")
+    """
+    info=ssh(stamp+precheck+f"""mkdir {dest};date -Is; nvidia-smi --query-gpu=name,memory.free --format=csv""")
     print(info)
     scp(str(tar),host+":"+dest+"/send.tgz")
     result=ssh(stamp+f"""cd {dest}

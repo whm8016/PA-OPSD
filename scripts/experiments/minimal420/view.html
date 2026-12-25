@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>420 条教学反馈 · 原文与证据</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f5f5;color:#192e3e;font:15px/1.7 "Microsoft YaHei",system-ui,sans-serif;overflow-wrap:anywhere}main{margin:auto;max-width:1450px;padding:20px 3vw 64px}
+h1,h2,h3,p{margin:0}h1{font-size:26px;letter-spacing:1px}h2{font-size:20px}h3{font-size:16px}small,.info{font-size:13px;color:#516673}header{background:#143445;color:white;padding:22px 3vw}header>div{max-width:1370px;margin:auto}header p{color:#c5dfe5;font-size:14px;margin-top:5px}
+nav,.bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 12px}button,input,select{background:white;border:1px solid #ced9db;padding:8px 11px;border-radius:6px;color:inherit;font:inherit;line-height:1.4;max-width:100%}button,select,summary{cursor:pointer}button:hover{background:#e4f2ef}input{width:80px}#find{width:190px}button.on,.go{background:#08675d;color:white;border-color:#08675d}
+article,details{background:white;border:1px solid #d9e3e3;padding:17px 20px;border-radius:9px;margin:12px 0}summary{font-weight:bold}summary small{font-weight:normal}.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.grid>article{margin:0;min-width:0}.grid>article:nth-child(2){border-top:3px solid #008473}
+.text{white-space:pre-wrap;line-height:1.88;margin-top:9px;font-size:16px}mark{background:#dff4e6;color:#154f3b}body.hide mark{background:transparent;color:inherit}.chip{color:#276d66;background:#e0f2ec;display:inline-block;padding:2px 9px;border-radius:5px;font-size:13px}.warn{color:#8e4818;background:#fff0db}.notice{padding:12px 15px;border-left:3px solid #ce8032;background:#fff4e7;margin:10px 0}
+.extra{border:2px solid #158172;background:#f9fffc}.row{padding:10px 0;border-top:1px solid #e6ebed;white-space:pre-wrap;margin-top:9px}.row b{color:#08665e}table{width:100%;border-collapse:collapse}th,td{padding:7px;border-bottom:1px solid #e2e9eb;text-align:left;font-variant-numeric:tabular-nums}td:first-child{font-weight:bold}a{color:#08665e}.scroll{overflow:auto}table{min-width:500px}.bar h2{margin-right:auto}.filters{border-bottom:1px solid #d6e0e2;padding-bottom:14px;margin-bottom:18px}.key{color:#647983;font-size:12px}input[type=checkbox]{width:auto}label{cursor:pointer}
+@media(max-width:780px){.grid{grid-template-columns:1fr}article,details{padding:13px}h1{font-size:22px}button,input,select{padding:7px 8px}main{padding:14px 12px}.text{font-size:15px}}
+</style><body><header><div><h1>420 条教学反馈 · 原文与证据</h1><p id="sub"></p></div></header>
+<main>
+<nav><button data-i="391">391 内角和</button><button data-i="367">367 同秒</button><button data-i="271">271 数表方向</button><button data-i="54">54 帐篷总数</button><button data-i="327">327 方程</button><button data-i="240">240 旧题答错</button><button data-i="251">251 例子泄题</button><button data-i="408">408 图号重复</button><button data-i="409">409 题尾算式</button></nav>
+<nav class="filters"><select id="type" aria-label="按条件筛选"></select><input id="find" placeholder="查题号或正文" aria-label="搜索"><button id="prev">← 上条</button><button id="next">下条 →</button><span id="count"></span><input type="number" id="num" aria-label="行号" min="1" max="420"><button id="jump" class="go">跳转</button><label><input type="checkbox" id="highlight" checked>高亮新写文字</label></nav>
+<section id="content"></section>
+<details><summary>评分和筛选口径</summary><div id="metric"></div></details>
+</main><script type="application/json" id="data">/*PAYLOAD*/</script>
+<script>
+const $=id=>document.getElementById(id),{items,audit,grades,preview}=JSON.parse($('data').textContent),esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;'),fmt=x=>x==null?'—':Number(x).toFixed(2),badge=(s,w=false)=>'<span class="chip '+(w?'warn':'')+'">'+esc(s)+'</span>',txt=s=>'<div class="text">'+esc(s)+'</div>';
+const pictures=JSON.parse($('data').textContent).images
+const filt={'全部记录':x=>true,'已补入新卡':x=>x.supplement,'原卡为空':x=>!x.old.length,'补查后仍留空':x=>!x.old.length&&!x.supplement,'金标有卡外题':x=>x.ties.length||x.miss.length,'卡外题仅同刻出现':x=>x.ties.length,'输入风险':x=>x.risk.length,'有原图':x=>pictures[x.qid].length,'长度变化超过20%':x=>x.over,'超过192词元':x=>x.step,'前192仅教师示范':x=>x.step&&!x.step.student_prompt,'固定128人':x=>x.panel,'预测与标注不同':x=>x.conflict};
+filt['局改 Content 低于短稿']=x=>x.panel_scores?.v2.content<x.panel_scores?.v1.content
+filt['原稿图题错例']=x=>[120,271,420].includes(x.i)
+for(let [k,f] of Object.entries(filt))$('type').add(new Option(k+' · '+items.filter(f).length,k))
+$('sub').textContent=(preview?'内部核验中 · ':'')+'原学情卡 420 人 · 112 道当前题 · 另列 15 人补卡方案　｜　每条数据均为示范，尚未训练'
+let selected=items,at=390
+function numGrade(g){return g?'<small>Content '+fmt(g.content)+'　IC '+(g.ic??g.status??'—')+'</small>':''}
+function draw(){
+ $('count').textContent=selected.length?(at+1)+' / '+selected.length:'无结果'
+ if(!selected.length){$('content').textContent='换个筛选条件试试。';return}
+ const x=selected[at],s=x.supplement,g=x.panel_scores; $('num').value=x.i
+ document.querySelectorAll('[data-i]').forEach(b=>b.classList.toggle('on',Number(b.dataset.i)===x.i))
+ let h='<div class="bar"><h2>第 '+x.i+' 行　·　题 '+x.qid+'</h2>'+badge(x.flags)+badge(x.panel?'已纳入固定 128 人':'未纳入评分')+(x.conflict?badge('预测诊断与标注不同',true):'')+'</div>'
+ h+='<article><h3>当前题　<small>预判 '+esc(x.prediction)+'　·　下方题面按公开输入展示</small></h3>'+txt(x.now)+'<p class="info">所求　'+esc(x.slots)+'</p></article>'
+ if(pictures[x.qid].length)h+='<details open><summary>原图核查　<small>来自题库，仅审阅时可见。图号与选项顺序须另核。</small></summary>'+pictures[x.qid].map(v=>'<div class="key">'+esc(v.key)+'</div><img style="display:block;max-width:100%;max-height:260px" src="'+v.url+'" alt="'+esc(v.key)+'">').join('')+'</details>'
+ if(x.risk.length)h+='<div class="notice">'+x.risk.map(esc).join('<br>')+'</div>'
+ h+='<div class="grid"><article><h3>金标原文　'+badge(x.lengths[0]+' 词元')+' '+(g?' <small>批量 IC '+(g.raw.ic??g.raw.status??'—')+'</small>':'')+'</h3>'+txt(x.source)+'</article><article><h3>局部修订　'+badge(x.lengths[2]+' 词元')+' '+numGrade(g?.v2)+'</h3><div class="text">'+x.diff+'</div></article></div>'
+ h+='<details><summary>查看旧短稿　'+badge(x.lengths[1]+' 词元')+' '+numGrade(g?.v1)+'</summary>'+txt(x.v1)+'</details>'
+ h+='<article><h3>原卡上模型能看到的旧题 · '+x.old.length+' 条</h3><p class="info">“正文引用”指右侧局部修订稿采用的记录。其余题目也随原卡输入模型。题号只供核查。</p>'
+ if(!x.old.length)h+='<div class="notice">原卡没有展示旧题。不能据此推断从未练习。</div>'
+ x.old.forEach((v,j)=>{h+='<div class="row">'+badge(x.refs.includes(v.id)?'正文引用':'未引用')+' '+esc(x.why[j]?.why.join('、'))+' · 早 '+v.delta_seconds+' 秒<br>'+esc(v.record)+'</div>'})
+ h+='</article>'
+ if(s)h+='<article class="extra"><h3>另一套输入 · 补录旧题 '+esc(s.event.text.slice(0,s.event.text.indexOf(']')+1))+'　'+badge('早 '+s.event.gap_sec+' 秒')+'</h3>'+txt(s.event.text)+'<div class="row">'+esc(s.proof.relation)+'<br><small>XES 原始行 '+s.proof.raw_row+' · 历史位置 '+s.proof.pos+' · 时间戳 '+s.proof.time_ms+' → '+s.proof.current_ms+'</small></div><h3>补卡以后才可采用的示范　'+badge(s.tokens+' 词元')+'</h3>'+txt(s.content)+'</article>'
+ if(x.match.length){h+='<article><h3>金标提及的旧题在原始记录中的位置</h3>'
+ for(const v of x.match){const label=v.gap===0?'同一时间戳，时序未定':v.why.length?'原卡可见':'早于当前题，原卡未选'
+ h+='<div class="row">'+badge(label,!v.why.length)+'　记录 '+v.pos+' / 199　·　相隔 '+v.gap+' 秒<br>'+esc(v.text)+'</div>'}h+='</article>'}
+ h+='<article><h3>复核记录</h3>'+txt(x.review.note)+(x.original.length?'<div class="row"><b>原稿审阅线索</b><br>'+x.original.map(esc).join('<br>')+'</div>':'')+'<div class="row"><b>数学核查</b><br>'+esc(x.proof)+'</div><p class="info">数学核查和题库信息只在审阅时使用。对图题，文字模型只读图片占位符。</p></article>'
+ if(x.step)h+='<details><summary>前 192 词元　'+badge(x.step.student_prompt?'已有学生操作提示':'仅教师示范',!x.step.student_prompt)+'</summary>'+txt(x.first192)+'<div class="row">'+esc(x.step.note)+'</div></details>'
+ if(g){
+ h+='<details open><summary>同题示范评分</summary><div class="scroll"><table><tr><th>版本</th><th>历史</th><th>策略</th><th>连贯</th><th>易懂</th><th>四维均值</th><th>总体</th><th>IC</th></tr>'
+ for(let [a,n] of [['raw','原稿'],['v1','短稿'],['v2','局改']]){let t=g[a];h+='<tr><td>'+n+'</td>'+[t.history_score,t.strategy_score,t.coherence_score,t.comprehension_score,fmt(t.content),t.overall_score,t.ic??t.status].map(v=>'<td>'+esc(v??'—')+'</td>').join('')+'</tr>'}
+ h+='</table></div><p class="info">原稿作为 Content 参考，未与自身比较。下列裁判意见可能出错，特别是遇到图片或参考稿本身有误时。</p>'
+ for(let [a,n] of [['raw','原稿'],['v1','短稿'],['v2','局改']]) h+='<div class="row"><b>'+n+'</b>　'+esc(g[a].reason??'')+'<br>IC　'+esc(g[a].ic_reason??'无结果')+'</div>'
+ h+='</details>'}
+ $('content').innerHTML=h+'<div class="key">样本键 '+esc(x.id)+'</div>'
+}
+function filter(){let q=$('find').value.trim();selected=items.filter(x=>filt[$('type').value](x)&&(!q||[x.now,x.source,x.v1,x.v2,x.supplement?.content,...x.old.map(t=>t.record)].join(' ').includes(q)));at=0;draw()}
+function go(i){if(!Number.isInteger(i)||i<1||i>420)return;$('type').selectedIndex=0;$('find').value='';selected=items;at=i-1;draw()}
+function move(delta){if(selected.length){at=(at+delta+selected.length)%selected.length;draw()}}
+$('type').onchange=filter;$('find').oninput=filter;$('prev').onclick=()=>move(-1);$('next').onclick=()=>move(1);$('jump').onclick=()=>go(Number($('num').value))
+$('num').onkeydown=e=>{if(e.key==='Enter')$('jump').click()}
+document.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>go(Number(b.dataset.i)))
+$('highlight').onchange=()=>document.body.classList.toggle('hide',!$('highlight').checked)
+document.onkeydown=e=>{if(['INPUT','SELECT'].includes(e.target.tagName))return;if(e.key==='ArrowLeft')move(-1);if(e.key==='ArrowRight')move(1)}
+$('metric').innerHTML=txt('长度包括结束符。高亮表示与原稿相比增加或替换的文字，原稿保留在左侧。旧题必须早于当前题。卡外题的出处只供核查。补录稿另改公开卡，未并入原卡对比。\n四维均值按历史、策略、连贯、易懂等权计算。裁判仅看原稿和候选稿。批量 IC 每次六条，另读题目与历史，不能证明无代答或历史属实。128 人不含任何原始空卡。')
+draw()
+</script></body></html>

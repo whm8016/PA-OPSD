@@ -525,6 +525,12 @@ if __name__ == "__main__":
     elif sys.argv[1:2] == ["slow-diagnosis"]:
         from scripts.experiments.opd_evolver.slow_cycle import main as slow_main
         slow_main(sys.argv[2:])
+    elif sys.argv[1:2] == ["equation-review"]:
+        if __package__:
+            from ..opd_evolution_research.equation_review import train_equation
+        else:
+            import train_equation
+        train_equation.main(sys.argv[2:], sys.modules[__name__])
     elif sys.argv[1:2] == ["step-state"]:
         if __package__:
             from ..study_cards.step_state import train_policy

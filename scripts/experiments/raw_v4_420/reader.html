@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>原稿与清洗稿 · 140 人开发集</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1160px;padding:28px 24px 60px;color:#183349;background:#f3f6f8;font:16px/1.7 system-ui,"Microsoft YaHei",sans-serif}header{color:#436273;font-size:13px;font-weight:650;letter-spacing:.08em}h1{margin:6px 0 18px;line-height:1.32;font-size:clamp(23px,4vw,32px)}button,select,input,details,article{background:white;border:1px solid #cfdae2;color:inherit;font:inherit;border-radius:9px;padding:7px 13px;min-width:0}button,summary,select{cursor:pointer}button:hover{background:#ebf3f5}button[aria-pressed=true]{color:white;background:#163c52;border-color:#163c52}button:disabled{opacity:.45;cursor:default}nav,.tools{display:flex;flex-wrap:wrap;gap:9px;align-items:center}nav button{flex:1;text-align:left;font-size:14px}nav b{font-size:18px;display:block}.sub,#compare{font-size:14px;color:#4c6574}#compare{margin:12px 0 22px}.tools{margin-top:12px}#pos{width:82px}#query{flex:1;min-width:128px}#record{margin:18px 0 8px;font-weight:650}details{margin:10px 0 14px}summary{font-size:15px;color:#245771}#body{display:grid;grid-template-columns:1fr 1fr;gap:14px}article{padding:18px 22px;border-top:4px solid #c47a37}article+article{border-top-color:#18816f}h2{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:17px;margin:0 0 3px}h2 b{font-variant-numeric:tabular-nums}pre{font:inherit;white-space:pre-wrap;overflow-wrap:anywhere;margin:10px 0;line-height:1.85}#prompt{font-size:14px;max-height:42vh;overflow:auto}mark{background:#ffedbe;color:#683900}.warn{color:#885018;font-size:14px}footer{margin-top:18px;border-top:1px solid #cedbe3;padding-top:13px}article{min-width:0}
+@media(max-width:730px){body{padding:15px 12px}nav button{flex:1 0 45%;padding:7px 10px}nav b{font-size:16px}#body{grid-template-columns:1fr}article{padding:14px}#query{flex-basis:100%}.tools{gap:6px}}
+</style>
+<header>LONGTUTOR　/　TEACHING-V4　/　SFT 420</header>
+<h1>同一位学生，两种示范训练出的首答</h1>
+<nav id="epochs"></nav>
+<div id="compare"></div>
+<div class="tools"><label>开发行 <input id="pos" type="number" min="1" max="140" value="1"></label>
+<select id="filter" aria-label="筛选"><option value="all">全部学生</option><option value="up">清洗组得分更高</option><option value="down">原稿组得分更高</option><option value="day">原稿提及至少一天前的题为刚才</option><option value="hour">原稿关联间隔至少一小时</option><option value="long">任一回复超过 192 词元</option><option value="cut">任一回复未自然结束</option></select>
+<input id="query" placeholder="搜索题号或回复" aria-label="关键词"><button id="prev">上一条</button><button id="next">下一条</button></div>
+<div id="record"></div>
+<details id="history"><summary>查看同一份题面、学情卡和诊断</summary><pre id="prompt"></pre></details>
+<div id="body"></div>
+<footer class="sub">同一批 140 人、92 道当前题。单人贪心生成，最多 384 个新词元。Content 为 LongTutor 四项等权平均，范围 1 至 5 分，分差按清洗减原稿计算。只新增首轮和第四轮评分，清洗组沿用已核验的旧评分。区间按题号聚类重采样 20,000 次。<br>高亮仅表示字面匹配。时间差只标注紧邻“刚才”或“刚刚”且能唯一回链到卡内旧题的记录。无法回链的表述不作推断。查看回复时可展开学情卡核对。数据仅供本地研究使用。</footer>
+<script>
+const data=/*DATA*/;
+const $=id=>document.getElementById(id), fmt=n=>n==null?'未评':n.toFixed(4);
+let epoch=Object.keys(data.pairs).at(-1), current=1, filtered=[];
+function add(parent,tag,txt,cls){let el=document.createElement(tag);el.textContent=txt;if(cls)el.className=cls;parent.append(el);return el}
+function selectEpoch(e){
+ epoch=e;$('epochs').replaceChildren();
+ for(let j of Object.keys(data.pairs)){
+  const t=data.stats['e'+j],b=add($('epochs'),'button','第 '+j+' 轮');
+  add(b,'b',fmt(t.raw.mean[5])+' → '+fmt(t.clean.mean[5]));
+  b.setAttribute('aria-pressed',String(j===e));b.onclick=()=>selectEpoch(j)
+ }
+ const p=data.stats['e'+e].clean_minus_raw;
+ $('compare').textContent=p?'原稿 → 清洗　分差 '+(p.effect[5]>0?'+':'')+fmt(p.effect[5])+'　95% 区间 ['+p.ci.map(fmt).join(', ')+']　'+p.wins+' 升 · '+p.ties+' 平 · '+p.losses+' 降':'原稿组本轮未送评，保留全部首答。清洗组沿用此前评分。';
+ refresh()
+}
+function refresh(){
+ const key=$('query').value.trim(),f=$('filter').value;
+ filtered=Object.values(data.pairs[epoch]).filter(x=>{
+  let a=x.raw,b=x.clean,u=a.scores[4],v=b.scores[4];
+  if(key&&![x.q,a.text,b.text].some(s=>s.includes(key)))return false;
+  if(f==='up'||f==='down')return u!=null&&v!=null&&(f==='up'?v>u:v<u);
+  if(f==='hour'||f==='day')return a.links.some(y=>y[1]>=(f==='hour'?3600:86400));
+  if(f==='long')return Math.max(a.size,b.size)>192;
+  if(f==='cut')return !a.eos||!b.eos;
+  return true
+ });
+ if(!filtered.some(x=>x.i===current)&&filtered.length)current=filtered[0].i;
+ render()
+}
+function render(){
+ let idx=filtered.findIndex(x=>x.i===current),x=filtered[idx];
+ $('body').replaceChildren();$('prev').disabled=idx<=0;$('next').disabled=idx<0||idx===filtered.length-1;
+ $('history').hidden=!x;
+ if(!x){$('record').textContent='没有符合条件的首答。';return}
+ $('pos').value=x.i;
+ $('record').textContent='开发集第 '+x.i+' 人　·　当前题 '+x.q+'　·　筛选结果 '+(idx+1)+' / '+filtered.length;
+ $('prompt').textContent=data.public[x.i-1];
+ for(let k of ['raw','clean']){
+  let y=x[k],a=add($('body'),'article',''),h=add(a,'h2',k==='raw'?'原始金标组':'清洗金标组');
+  add(h,'b',y.scores[4]==null?'未评分':'Content '+y.scores[4].toFixed(2));
+  add(a,'div',y.size+' 词元 · '+(y.eos?'自然结束':'达到上限'),'sub');
+  if(y.scores[4]!=null)add(a,'div',['历史','策略','连贯','易懂'].map((s,i)=>s+' '+y.scores[i]).join('　'),'sub');
+  let p=add(a,'pre','');
+  for(let s of y.text.split(/(刚才|刚刚|\[\d+\])/g))add(p,/^(刚才|刚刚|\[\d+\])$/.test(s)?'mark':'span',s);
+  for(let [id,t] of y.links)add(a,'div',id+' 距当前题 '+Math.floor(t/3600)+' 小时 '+Math.floor(t%3600/60)+' 分 '+t%60+' 秒','warn')
+ }
+}
+$('filter').onchange=refresh;$('query').oninput=refresh;
+$('pos').onchange=()=>{current=Math.max(1,Math.min(140,Math.round(+$('pos').value)));$('filter').value='all';$('query').value='';refresh()};
+for(let id of ['prev','next'])$(id).onclick=()=>{const next=filtered[filtered.findIndex(x=>x.i===current)+(id==='prev'?-1:1)];if(next){current=next.i;render()}};
+selectEpoch(epoch);
+</script></html>

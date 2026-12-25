@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LongTutor · 128 份教学材料核验</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;max-width:1240px;padding:36px 24px;font:16px/1.65 "Microsoft YaHei","PingFang SC",sans-serif;color:#162f43;background:#f6f8f7}h1,h2,h3,p{margin:0 0 .5em}h1{font-size:28px}h2{font-size:19px}h3{font-size:14px;color:#326e6b;font-weight:600}p{white-space:pre-wrap;overflow-wrap:anywhere}section{background:white;border:1px solid #dce4e4;border-radius:10px;padding:19px;min-width:0}strong,em{color:#006d69;font-style:normal}header{border-bottom:1px solid #cadbd9;padding-bottom:15px}small,summary{font-size:14px;color:#476171}summary,button{cursor:pointer}nav{display:flex;gap:10px;padding:18px 0;align-items:center;flex-wrap:wrap}button,select,input{font:inherit;border-radius:6px;padding:6px 10px;border:1px solid #b8cdcd;background:white;color:inherit}button:hover{background:#e0f5f1}button[disabled]{opacity:.4}main{display:grid;grid-template-columns:1fr 1fr;gap:14px}article>section{margin-bottom:14px}article{min-width:0}details{background:#f4f8f7;padding:9px 12px;margin-top:11px}details p{font-size:15px;padding:7px 0}.check{border-left:4px solid #0e847d}.risk{border-left:4px solid #c47a33}aside{font-size:14px;color:#536d71;margin:12px 0}#list{max-width:250px}#summary{flex:1;text-align:right;font-size:14px}#pick{font-weight:bold}output{background:#eef6f3;display:block;padding:13px 15px}a{color:#156f73}b{color:#a44c24}@media(max-width:760px){main{grid-template-columns:1fr}body{padding:16px}h1{font-size:22px}#summary{min-width:90px}}
+</style>
+<header><small>LONGTUTOR　/　EPI-OPSD　/　2026.12.21</small>
+<h1>128 份教学材料中，哪些可以直接学？</h1>
+<p>首错纠正中 90 份可解析，82 份能找到原句，<strong>29 份</strong>通过复核。另 99 人继续用完整示范。<br>示范中 12 份采用原文，116 份沿用已有复核材料。给学生的示范用题意指代旧题。本轮生成材料新增 DK 请求 <strong>0 次</strong>。</p>
+<small>默认显示第 72 人，纠正步骤可用，理由里却漏掉了 21。序号从 1 开始。仅供项目内部核对。</small></header>
+<nav><select id="filter" aria-label="按类型"><option value="all">全部 128 份</option><option value="M">数学纠正 6 份</option><option value="H">历史纠正 22 份</option><option value="E">图形证据 1 份</option><option value="X">回退示范 99 份</option><option value="changed">改判的旧纠正</option><option value="rev">复测时改过的 15 份</option><option value="raw">采用原示范</option></select>
+<input id="query" placeholder="按题意、原稿或序号搜索" aria-label="搜索"><select id="list" aria-label="样本"></select><button id="prev">上一份</button><button id="next">下一份</button><span id="summary"></span></nav>
+<div id="paper"></div>
+<aside>分差计算方式为改写片段的平均对数概率减去原片段的平均对数概率。越大表示相对更偏向改写，负值表示原片段仍占优。两段都从相同旧稿前缀出发。修订全文条件直接暴露候选文本，只用作参照。此处不评价学生提升或真实学习效果。</aside>
+<script>
+const data=__DATA__;
+const $=s=>document.getElementById(s),kind={M:'数学关系',H:'历史证据',E:'图形证据',X:'回退示范'},route={original_DK:'采用 DK 原文',cached_guide:'复用数学引导',cached_link:'复用旧题联系和数学引导',cached_pass:'复用二次审稿',cached_edit:'复用修订稿'},parse={ok:'可解析',length:'生成截断',suffix:'结尾异常',syntax:'格式异常'};
+let active=[],i=71;const e=x=>String(x??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const part=(heading,body)=>'<h3>'+e(heading)+'</h3><p>'+e(body||'无')+'</p>',fold=(heading,body)=>'<details><summary>'+e(heading)+'</summary><p>'+e(body||'无')+'</p></details>';
+function show(){
+ const x=data[i],n=active.indexOf(i);
+ $('list').value=i;$('prev').disabled=n<1;$('next').disabled=n<0||n===active.length-1;
+ $('summary').textContent=(n+1)+' / '+active.length;
+ if(n<0){$('paper').textContent='没有符合条件的材料。';return}
+ let left='<section><h2>第 '+(i+1)+' 人　原题与学情</h2><p>'+e(x.problem)+'</p><small>外置预测　'+e(x.prediction)+'</small>'+fold('查看可引用历史 · '+x.card.length+' 条',x.card.join('\n\n'))+'</section>';
+ if(x.public) left+='<section>'+fold('学生模型的实际输入',x.public)+fold('教师另读的备课材料',x.prep)+'</section>';
+ if(x.changes?.length) left+='<section class="risk"><h2>复测前的修订</h2>'+x.changes.map(v=>part(v.field==='full'?'完整示范改动依据':'首错片段改动依据',v.reason)+fold('查看修订前的文字',v.old)).join('')+(x.events.length?fold('所指的历史事件',x.events.join('\n\n')):'')+'</section>';
+ left+='<section><h2>完整示范</h2>'+part('原始 DK 返回',x.demo)+part('复核依据 · '+x.reason,x.review)+part((x.changes?.some(v=>v.field==='full')?'再次修订 · ':'')+route[x.source],x.target)+'</section>';
+ let right='<section class="'+(x.first?'check':'risk')+'"><h2>首错处理 · '+e(kind[x.first_decision])+'</h2><small>'+e(parse[x.raw_fix]||x.raw_fix)+'　'+(x.located?'原句已定位':'原句未定位')+'</small><p>'+e(x.first_review)+'</p>'+part('7B 旧稿',x.draft);
+ if(x.quote)right+=part('DK 标注片段',x.quote)+part('DK 原始理由，可能含错',x.why)+part('DK 建议改写',x.fix);
+ if(x.first&&x.pre) right+=fold('被遮罩的旧前文 · '+x.masked+' 个词元',x.pre)+fold('被替换的片段',x.old);
+ if(x.first)right+=part('实际监督的片段'+(x.kept?' · '+x.kept+' 个词元':''),x.first)+part('自教师独有的复核信息',x.feedback.trim());
+ else right+='<output>该人采用完整示范。教师不追加本条纠错，学生不学习这段纠正。</output>';
+ right+='</section>';
+ if(x.first)right+='<section><h2>零更新前向 · 两个候选片段的分差</h2>'+Object.entries({A:'仅备课',B:'普通提醒',C:'核对理由',D:'核验事实',E:'理由和事实',F:'修订全文'}).map(([k,v])=>'<p>'+v+'　<strong>'+x.margin[k].toFixed(3)+'</strong></p>').join('')+'</section>';
+ $('paper').innerHTML='<main><article>'+left+'</article><article>'+right+'</article></main>';
+}
+function filter(){
+ const f=$('filter').value,q=$('query').value.trim();
+ active=data.filter(x=>(f==='all'||f===x.first_decision||(f==='changed'&&((x.legacy==='C')!==!!x.first))||(f==='raw'&&x.source==='original_DK')||(f==='rev'&&x.changes?.length))&&(!q||(/^\d+$/.test(q)?String(x.i+1)===q:[x.problem,x.target,x.demo,x.draft,x.first,x.first_review,x.feedback].join('\n').includes(q)))).map(x=>x.i);
+ $('list').innerHTML=active.map(k=>'<option value="'+k+'">序号 '+(k+1)+' · '+e(kind[data[k].first_decision])+'</option>').join('');
+ if(!active.includes(i))i=active[0]??-1;show();
+}
+$('filter').onchange=filter;$('query').oninput=filter;$('list').onchange=()=>{i=+$('list').value;show()};
+for(let [id,d] of [['prev',-1],['next',1]])$(id).onclick=()=>{i=active[active.indexOf(i)+d];show()};
+filter();
+</script></html>

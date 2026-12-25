@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>LongTutor · 首答逐人对照</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f5f5ef,#151a1c);--paper:light-dark(#fffefa,#20282d);--ink:light-dark(#132d32,#ecf2ef);--soft:light-dark(#4d6065,#b6c7c8);--line:light-dark(#d0d9d5,#425359);--a:light-dark(#11625e,#89d7ce);--b:light-dark(#93431b,#ffb183);--tint:color-mix(in srgb,var(--a) 8%,var(--paper));--warm:color-mix(in srgb,var(--b) 8%,var(--paper))}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.65 system-ui,"Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1320px;margin:auto;padding:22px clamp(12px,3.1vw,46px) 55px}
+header{display:flex;justify-content:space-between;align-items:center;gap:.6em;border-bottom:1px solid var(--line);padding:0 0 13px;flex-wrap:wrap}
+.brand{font:600 16px/1.55 system-ui;letter-spacing:.03em}.brand span{color:var(--a);margin-left:.6em}
+.meta,small,.note{color:var(--soft);font-size:13px}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(24px,3.1vw,36px);font-weight:650;letter-spacing:.01em;line-height:1.38;margin:24px 0 5px}
+h2{font-size:21px;font-weight:650;line-height:1.4;margin:0}
+h3{font-size:17px;font-weight:620}
+button,select,input{color:var(--ink);font:inherit;background:var(--paper);border:1px solid var(--line);border-radius:6px;max-width:100%;min-width:0;min-height:38px;padding:6px 12px}
+button,select,summary{cursor:pointer}
+button:disabled{opacity:.45;cursor:default}
+button:hover:not(:disabled){background:var(--tint)}
+button[aria-pressed=true]{background:var(--a);color:var(--paper);border-color:var(--a)}
+button[aria-pressed=true]:hover:not(:disabled){background:var(--a)}
+summary{color:var(--a);font-weight:550}
+summary::marker{font-size:12px}
+details[open]>summary{margin-bottom:6px}
+.band{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.tabs{margin:18px 0 10px;justify-content:space-between}
+#switch{gap:0px;min-width:0;border:1px solid var(--line);padding:3px;border-radius:9px;background:var(--paper)}
+#switch button{font-size:14px;border:0;border-radius:5px;min-height:34px;padding:4px 16px}
+.sheet{background:var(--paper);border:1px solid var(--line);border-radius:9px;overflow:hidden}
+.scroller{overflow:auto}
+table{border-collapse:separate;border-spacing:0;width:100%;font-size:14px;line-height:1.35;white-space:nowrap}
+td,th{text-align:right;padding:9px 13px;border-bottom:1px solid var(--line)}
+th{background:var(--bg);font-weight:550;color:var(--soft);font-size:13px}
+th:first-child,td:first-child{position:sticky;left:0;text-align:left;z-index:1;background:var(--paper);border-right:1px solid var(--line)}
+th:first-child{background:var(--bg)}
+tr:last-child td{border-bottom:0}
+tr.lft td{background:var(--tint)}tr.rgt td{background:var(--warm)}
+td button{background:transparent;border:0;min-height:24px;padding:0;font-size:14px;color:var(--a);text-align:left}
+td button:hover{text-decoration:underline}
+tbody tr:hover td{box-shadow:inset 0 0 0 200px color-mix(in srgb,var(--a) 4%,transparent)}
+td.n{font-weight:650}
+td small{display:inline-block;font-size:11px;width:21px;color:var(--b)}
+.foot{border-top:1px solid var(--line);padding:11px 15px;font-size:13px;line-height:1.7;color:var(--soft)}
+#method-note{margin-top:8px}
+.inspect{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:32px;margin-bottom:12px}
+.flex2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.selectors label{font-size:14px;font-weight:600;color:var(--a);display:flex;align-items:center;gap:10px}
+.selectors label:nth-child(2){color:var(--b)}
+.selectors select{flex:1;font-weight:500}
+.method{font-size:13px;color:var(--soft);margin:7px 0}
+#pair{font-size:14px;margin:7px 0 11px;font-weight:550}
+.nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:var(--paper);padding:9px 12px;border:1px solid var(--line);border-radius:8px}
+.nav label{display:flex;align-items:center;gap:8px;min-width:0}
+.nav select,.nav input,.nav button{font-size:14px;min-height:34px}
+.nav input{width:155px}
+#where{margin-left:auto;font-size:14px}
+#jump{max-width:190px}
+#none{padding:26px 8px;color:var(--soft)}
+.question{padding:16px 0 12px}
+#stem{font-size:16px;white-space:pre-wrap;margin:6px 0}
+#evidence{margin-top:12px;border-top:1px solid var(--line);padding-top:9px}
+#archive{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(250px,100%),1fr));gap:12px;margin-top:10px}
+.event{border-left:2px solid var(--line);padding-left:11px;font-size:14px}
+.event b{color:var(--a)}.event.wrong b{color:var(--b)}
+.answer{background:var(--paper);padding:17px;border:1px solid var(--line);border-top:3px solid var(--a);border-radius:7px}
+.answer+article{border-top-color:var(--b)}
+.bod, #stem,.event,.reason,.qnotes{overflow-wrap:anywhere;word-break:normal}
+.bod{white-space:pre-wrap;font-size:15px;line-height:1.85;margin:12px 0}
+.qnotes{font-size:14px;color:var(--soft);margin:6px 0}
+.qnotes.attn{color:var(--b)}
+.score{margin-top:9px;color:var(--soft);font-size:14px}
+.analysis{border-top:1px solid var(--line);padding-top:9px;margin-top:14px}
+.reason{font-size:14px;margin-top:6px}
+footer{margin-top:26px;padding-top:16px;border-top:1px solid var(--line);font-size:13px;color:var(--soft)}
+footer p{margin-top:5px}
+[hidden]{display:none!important}
+@media(max-width:760px){.flex2{grid-template-columns:1fr;gap:8px}.selectors label{display:grid;grid-template-columns:24px minmax(0,1fr)}.nav label{width:100%}.nav label>*{flex:1}#where{margin:0}#jump{flex:1;min-width:120px}.note,small,.qnotes{font-size:13px}td,th{padding:8px 10px}#switch button{padding:5px 10px}.method:empty{margin:0}.answer{padding:13px}.inspect{margin-top:22px}.sheet tr td:first-child{max-width:165px;white-space:normal}.sheet tr td button{max-width:148px}.tabs{gap:10px}}
+@media(pointer:coarse){button,select,input,#switch button,td button{min-height:44px}}
+@media print{main{max-width:100%;padding:0}.nav,#switch,#jump,.inspect .band{display:none}table{font-size:10px}th,td{padding:5px}.answer{break-inside:avoid}body{font-size:12px}}
+</style>
+</head>
+<body>
+<main>
+<header><div class="brand">LongTutor <span>教学首答研究</span></div><div class="meta" id="mode">2026.12.20　·　Qwen2.5-7B-Instruct</div></header>
+<h1>换一种训练方法，首答改在哪里？</h1>
+<p class="note">同一份 420 人 SFT 权重出发，每组续训 128 人、32 步。开发集 140 人、92 道题。所有学生模型在作答时只看公开信息。</p>
+<div class="band tabs">
+<div id="switch" class="band" role="group" aria-label="切换结果表">
+<button data-t="score">教学评分</button><button data-t="history">历史证据</button><button data-t="math">数学讲解</button><button data-t="grad">训练梯度</button><button data-t="signal">换标检查</button>
+</div>
+<span class="note" id="base-hint">点方法名可换右侧对照</span>
+</div>
+<section class="sheet" aria-label="方法结果">
+<div class="scroller"><table id="table"><thead></thead><tbody></tbody></table></div>
+<p class="foot" id="rules"></p>
+</section>
+<div id="method-note" class="note"></div>
+<div class="inspect">
+<h2>同一学生，两份原答</h2>
+<div class="band"><button id="flip">交换左右</button><button id="original">恢复主比较</button></div>
+</div>
+<section class="selectors flex2">
+<div><label>左<select id="left" aria-label="左侧方法"></select></label><p class="method" id="l-info"></p></div>
+<div><label>右<select id="right" aria-label="右侧方法"></select></label><p class="method" id="r-info"></p></div>
+</section>
+<div id="pair" aria-live="polite"></div>
+<nav class="nav" aria-label="查找样本">
+<label>看<select id="filter" aria-label="选择变化"></select></label>
+<label>查<input id="text" placeholder="题号或原文" type="search" maxlength="100"></label>
+<span id="where" aria-live="polite"></span>
+<select id="jump" aria-label="学生序号和题号"></select>
+<div class="band"><button id="prev">上一个</button><button id="next">下一个</button></div>
+</nav>
+<div id="none" hidden>当前条件下没有匹配记录。可改选其他变化或清空检索词。</div>
+<section id="person">
+<div class="question">
+<h3 id="student"></h3>
+<p id="stem"></p>
+<p id="diag" class="note"></p>
+<details id="evidence" open><summary id="history-title"></summary><p id="agg" class="note"></p><div id="archive"></div></details>
+</div>
+<div class="flex2" id="replies"></div>
+</section>
+<footer>
+<details><summary>口径与限制</summary>
+<p>正文评分使用 LongTutor 原版 Content 函数和北邮 deepseek-v4-flash。裁判只看参考正文和模型正文。四维均分取历史、策略、连贯和易懂的算术平均，综合判断为独立一项。缺失评分不替换为零。区间按当前题号整簇重抽 20,000 次，种子 42，未覆盖训练和裁判的全部不确定性。</p>
+<p>数学列来自第一位 AI 审阅者的逐稿判断，附原文和理由。第二位 AI 独立抽查固定 24 人，未替换初判。54 份含图像占位的题未评数学。历史核对查每人 199 条记录，只把严格在先的记录当作过去，同刻另列。答错的题也可能适合复习。“错题当成功”包括明说整题做对，以及只凭这题肯定能力。后一种可能缺少证据，不能一概认定为编造。</p>
+<p>换标检查固定每人的两道同题型旧题，交换答对和答错标记，题号、顺序及原文不变。“相对排对”看两题的对错概率比是否始终按卡片排序。“单词判对”看两个题号能否在交换前后都接对“对、错”。右侧三种句式比较包含标点的完整结尾，均需原卡与换标卡共四次都选对。未测的组显示横线。</p>
+<p>固定上游预测的诊断单项离线复核为 111 / 140，Macro-F1 为 0.7227。上游聚合照旧使用。没有测量多轮学习、学生真实进步或封存集表现。各题原文只在本地展示，以开发集序号代替学生标识。</p>
+</details>
+</footer>
+</main>
+<script type="application/json" id="source">__DATA__</script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const D=JSON.parse($('source').textContent),G=D.groups;
+const initLeft=G.b0?'b0':D.keys[0],initRight=G.b1?'b1':D.keys.find(k=>k!==initLeft);
+const cols={
+score:[['四维均分','mean4'],['历史','history_score'],['策略','strategy_score'],['连贯','coherence_score'],['易懂','comprehension_score'],['综合','overall_score'],['有效数','valid']],
+history:[['首引答对题','first_right'],['卡外','outside'],['199 条均无','never'],['引用全错题','only_wrong'],['明说错题做对','claim_wrong'],['错题当成功','risk'],['时间冲突','stale'],['无异题号','no_ref'],['无结束符','truncated']],
+math:[['明确错误','E'],['可行步骤','P'],['直接代答','D'],['不确定','U'],['报完整答案','full'],['报部分答案','part'],['给错答案','wrong_answer']],
+grad:[['参考梯度','ce'],['蒸馏梯度','kd'],['夹角余弦','cos'],['方向相反批数','anti'],['裁剪批数','clipped'],['开头 8 位','start'],['旧题数字','nums'],['运算标记','op']],
+signal:[['选题差','select'],['正误差','read'],['选对题号','pick'],['相对排对','ranked'],['单词判对','judge'],['答对了／错了','verb'],['正确的／错误的','noun'],['等长引号句','field'],['“刚才”','recent']]
+};
+const notes={
+score:'140 人。分值为 1 到 5 分。只列实际接受同版评分的组。优先比较开头三倍和等权，其余为探索。下方列出同一人的分数变化。',
+history:'140 人，表中均为人数。不同列可以重叠。时间冲突指首个异题号前 15 字内说“刚才”，最近记录已过至少一天且无同刻记录。点数字看对应学生。',
+math:'86 份纯文字题，来自 63 道题。前四列互斥，后面三列另算。出现明确错误的稿件也可能直接给出答案。点数字看判读理由。',
+grad:'32 批。前两列是裁剪前 LoRA 分支梯度范数均值，余弦为两分支方向的一致性。最后三列为各位置的输出层蒸馏梯度范数和占比，逐人求比例再平均。',
+signal:'前两列是 110 人原卡上，支持真题号或真实结果的概率减去相反概率，单位为百分点。中间六列为 85 人在交换前后都通过的人数。最后是 140 人写到“小同学，”时接“刚才”的概率。完整短句只查起点与开头加权两组。'
+};
+const label={E:'明确数学错误',P:'可行步骤',D:'直接代答',U:'不确定',c:'报完整答案',f:'报部分答案',w:'明确给错答案',n:'未明示答案'};
+const num=(v,n=3)=>v==null?'—':Number(v).toFixed(n);
+const sign=(v,n=3)=>v==null?'—':(v>0?'+':'')+num(v,n);
+const pct=v=>v==null?'—':num(v*100,1)+'%';
+const groupNames={score:'official',history:'local',math:'local',grad:'grad',signal:'signal'};
+let mode=G.b1?.official?'score':'history',rows=[],cursor=0,clickField='';
+let left=initLeft,right=initRight;
+const node=(tag,str,css)=>{const b=document.createElement(tag);if(str!=null)b.textContent=str;if(css)b.className=css;return b};
+const button=(label,fn)=>{const b=node('button',label);b.type='button';b.onclick=fn;return b};
+function value(g,k){
+ const r=g[groupNames[mode]]; if(!r)return '—';
+ if(mode==='score')return k==='valid'?r.valid:num(r.mean[k]);
+ if(mode==='grad')return ['anti','clipped'].includes(k)?r[k]:['start','nums','op'].includes(k)?pct(r[k]):num(r[k]);
+ if(mode==='signal')return ['select','read'].includes(k)?sign(100*r[k],2):k==='recent'?pct(r[k]):(r[k]??'—');
+ return r[k]??'—'
+}
+function selectRight(k,field=''){
+ if(k===left){left=right} right=k;clickField=field;redraw();
+}
+function showTable(){
+ const head=node('tr');head.append(node('th','训练方法'));
+ cols[mode].forEach(([s])=>head.append(node('th',s)));
+ $('table').tHead.replaceChildren(head);const body=$('table').tBodies[0];body.replaceChildren();
+ for(const k of D.keys){
+  const g=G[k];
+  if(!g[groupNames[mode]]||mode==='math'&&g.local.n_math!==86)continue;
+  const tr=node('tr'),td=node('td');
+  tr.className=k===left?'lft':k===right?'rgt':'';
+  td.append(node('small',k===left?'左':k===right?'右':' '),button(g.name,()=>selectRight(k)));
+  tr.append(td);
+  cols[mode].forEach(([name,f],i)=>{
+    const cell=node('td');const n=value(g,f);
+    if((mode==='history'||mode==='math')&&n!=='—'&&n>0){
+      const v=button(n,()=>{selectRight(k,f);$('pair').scrollIntoView({block:'start'})});
+      v.setAttribute('aria-label',g.name+'，'+name+'，'+n+' 人');cell.append(v)
+    }else cell.textContent=n;
+    if(!i)cell.className='n';tr.append(cell);
+  });body.append(tr)
+ }
+ $('rules').textContent=notes[mode];
+ for(const b of $('switch').children){
+  const m=b.dataset.t;
+  b.setAttribute('aria-pressed',String(m===mode));
+  b.disabled=!D.keys.some(k=>m==='math'?G[k].local.n_math===86:!!G[k][groupNames[m]])
+ }
+}
+function summary(){
+ const g=G[left],h=G[right];
+ const a=D.paired[right+'-'+left]?.mean4,b=D.paired[left+'-'+right]?.mean4;
+ let items=[];
+ if(a||b){
+  const r=a||b;
+  const d=a?1:-1;
+  const ci=r.ci?(a?r.ci:[-r.ci[1],-r.ci[0]]):null;
+  const bounds=a?r.all_bounds:[-r.all_bounds[1],-r.all_bounds[0]];
+  const interval=ci?'95% 区间 ['+ci.map(t=>sign(t)).join(', ')+']':'全组差值界限 ['+bounds.map(t=>sign(t)).join(', ')+']';
+  items.push('右减左　四维均分 '+sign(d*r.mean)+'，'+interval+'。右侧得分更高 '+(a?r.win:r.loss)+' 人，持平 '+r.tie+' 人，更低 '+(a?r.loss:r.win)+' 人'+(r.n>r.compared?'，缺 '+(r.n-r.compared)+' 人':'')+'。')
+ }
+ const x=D.cases.filter(p=>p.text&&p.records[left].math&&p.records[right].math);
+ if(x.length===86){
+  const j=x.filter(p=>p.records[left].flags.E&&!p.records[right].flags.E).length;
+  const k=x.filter(p=>!p.records[left].flags.E&&p.records[right].flags.E).length;
+  items.push('86 份文字题中，明确错误消失 '+j+' 份，新增 '+k+' 份。')
+ }
+ $('pair').textContent=items.join(' ');
+ $('method-note').textContent=D.preview?'调试快照，未合并全部运行。':'位置核对　即便直接取卡片第一条，140 人中也有 133 人能取到答对题。能否利用正误还要看换标检查。'
+}
+function setup(){
+ if(D.preview)$('mode').textContent='内部校准 · 非最终结论';
+ for(const id of ['left','right']){
+  $(id).replaceChildren(...D.keys.map(k=>new Option(G[k].name,k)));
+  $(id).onchange=()=>{
+   const next=$(id).value;
+   if(id==='left'){if(next===right)right=left;left=next}
+   else{if(next===left)left=right;right=next}
+   clickField='';redraw()
+  }
+ }
+ for(const b of $('switch').children)b.onclick=()=>{mode=b.dataset.t;showTable()};
+ $('flip').onclick=()=>{[left,right]=[right,left];clickField='';redraw()};
+ $('original').onclick=()=>{left=initLeft;right=initRight;$('text').value='';clickField='';redraw()};
+ $('filter').onchange=()=>filter();$('text').oninput=()=>filter();
+ $('jump').onchange=()=>show($('jump').selectedIndex);
+ $('prev').onclick=()=>show(cursor-1);$('next').onclick=()=>show(cursor+1);
+ redraw()
+}
+function redraw(){
+ $('left').value=left;$('right').value=right;
+ $('l-info').textContent=G[left].what;$('r-info').textContent=G[right].what;
+ const choices=[['全部 140 人','all']];
+ if(G[left].official&&G[right].official)choices.push(['右侧四维分更高','win'],['右侧四维分更低','loss'],['四维分相同','tie']);
+ if(G[left].local.n_math===86&&G[right].local.n_math===86)choices.push(['明确错误消失','fixed'],['明确错误新增','broken']);
+ choices.push(['右侧新增卡外编号','added'],['右侧不再引卡外编号','removed'],['只有图像占位','images']);
+ for(const [label,k] of [...cols.history,...cols.math])if(G[right].local[k]!=null)choices.push(['右侧 · '+label,'flag-'+k]);
+ $('filter').replaceChildren(...choices.map(([v,k])=>new Option(v,k)));
+ if(clickField){$('text').value='';$('filter').value='flag-'+clickField}
+ showTable();summary();filter()
+}
+function filter(){
+ const q=$('text').value.toLowerCase().trim(),f=$('filter').value;
+ rows=D.cases.filter(x=>{
+  const a=x.records[left],b=x.records[right];
+  if(q&&![x.qid,x.question,a.content,b.content,...x.history].join(' ').toLowerCase().includes(q))return false;
+  if(f==='images')return !x.text;
+  if(f.startsWith('flag-'))return !!b.flags[f.slice(5)];
+  if(f==='fixed'||f==='broken')return x.text&&a.math&&b.math&&(f==='fixed'?a.flags.E&&!b.flags.E:!a.flags.E&&b.flags.E);
+  if(f==='added'||f==='removed')return f==='removed'?a.flags.outside&&!b.flags.outside:!a.flags.outside&&b.flags.outside;
+  if(['win','loss','tie'].includes(f))return a.scores&&b.scores&&(f==='win'?b.scores[0]>a.scores[0]:f==='loss'?b.scores[0]<a.scores[0]:b.scores[0]===a.scores[0]);
+  return true
+ });
+ $('jump').replaceChildren(...rows.map(r=>new Option('第 '+r.number+' 人 · 题 '+r.qid)));
+ show(0)
+}
+function renderAnswer(row,key,side){
+ const g=G[key],a=row.records[key],box=node('article',null,'answer');
+ const head=node('h3',side+'　'+g.name);box.append(head);
+ const bits=[];
+ if(a.first){bits.push('首引 ['+a.first+']');if(a.elapsed!=null)bits.push('相隔 '+num(a.elapsed/86400,2)+' 天')}
+ else bits.push('无异题号');
+ if(a.flags.claim_wrong)bits.push('明说错题答对');else if(a.flags.risk)bits.push('用错题肯定能力');
+ if(a.flags.stale)bits.push('时间冲突');
+ if(a.flags.truncated)bits.push('无结束符');
+ bits.push(a.n+' 词元');
+ box.append(node('p',bits.join(' · '),'qnotes'));
+ const look={right:'答对',wrong:'答错',mixed:'对错都有',absent:'卡外'};
+ for(const [num1,fact] of Object.entries(a.refs)){
+  const others=fact.state==='absent'?(fact.same.length?'仅同刻出现':'199 条均无'):('更早记录中'+look[fact.state]);
+  box.append(node('p','['+num1+'] '+look[fact.card_state]+'，'+others,'qnotes'+(fact.card_state==='absent'?' attn':'')))
+ }
+ box.append(node('div',a.content||'〈空稿〉','bod'));
+ const detail=node('div',null,'analysis');
+ if(a.math){
+  detail.append(node('strong',label[a.math.main]+' · '+label[a.math.disclosure]));
+  detail.append(node('p',a.math.reason,'qnotes'));
+  detail.append(node('p','原句　'+a.math.excerpt,'qnotes'))
+ }else detail.append(node('small',row.text?'尚未判读数学':'原图不可见，未判数学'));
+ if(a.scores){
+  detail.append(node('div','四维均分 '+num(a.scores[0],2)+'　'+a.scores.slice(1).map((s,i)=>cols.score[i+1][0]+' '+s).join(' · '),'score'));
+  if(a.reason){const de=node('details',null,'reason');de.append(node('summary','查看裁判原话'),node('p',a.reason));detail.append(de)}
+ }else detail.append(node('div',g.official?'缺本条评分':'本组未做正文评分','score'));
+ box.append(detail);return box
+}
+function show(k){
+ cursor=Math.max(0,Math.min(k,rows.length-1));const row=rows[cursor];
+ $('jump').selectedIndex=row?cursor:-1;$('where').textContent=row?(cursor+1)+' / '+rows.length:'0 人';
+ $('prev').disabled=cursor<=0;$('next').disabled=cursor>=rows.length-1;
+ $('none').hidden=!!row;$('person').hidden=!row;if(!row)return;
+ $('student').textContent='第 '+row.number+' 人　·　题 '+row.qid+(row.text?'':'　·　原图不可见');
+ $('stem').textContent=row.question.split('\n').slice(2).join('\n');
+ $('diag').textContent='固定诊断 '+row.diagnosis+'　·　指定策略 '+row.strategy;
+ $('agg').textContent=row.notes;$('history-title').textContent='学生模型能引用的历史　'+row.history.length+' 条';
+ $('archive').replaceChildren(...row.history.map(t=>{
+  const parts=t.split('\n'),v=node('div',null,'event'+(t.endsWith('错误')?' wrong':''));
+  v.append(node('b',parts[0]+'　'+parts.at(-1).slice(-2)),node('p',parts.slice(1,-2).join(' ')),node('small',parts.at(-2)));return v
+ }));
+ $('replies').replaceChildren(renderAnswer(row,left,'左'),renderAnswer(row,right,'右'))
+}
+setup();
+</script>
+</body></html>

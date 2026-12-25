@@ -12,7 +12,7 @@ import torch
 from scripts.experiments.diagnoser_evidence.evidence import fields
 
 from . import content_opsd as op
-from .content_compare import generate, packet_rows
+from .content_compare import CONTENT_LIMIT, generate, packet_rows
 from .history_teacher import TRAIN, select
 
 data = op.data
@@ -331,7 +331,7 @@ def run(args):
         "arm": args.method,
         "phase": "short" if args.smoke else "extended",
         "greedy": True,
-        "max_new_tokens": 192,
+        "max_new_tokens": CONTENT_LIMIT,
         "batch_size": 4,
         "adapter_sha256": data.digest(root / "adapter/adapter_model.safetensors"),
     }

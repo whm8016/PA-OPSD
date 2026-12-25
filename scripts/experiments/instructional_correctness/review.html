@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LongTutor 教学内容正确性</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6f6;color:#173347;font:16px/1.6 "Microsoft Yahei",sans-serif}
+main{max-width:1120px;padding:20px;margin:auto}header{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+h1{font-size:23px;margin:0 auto 0 0}h2{font-size:17px;margin:0 0 6px;color:#006b62}
+section,details{background:white;border:1px solid #d5e3e2;border-radius:6px;padding:14px 20px;margin:12px 0}
+summary{cursor:pointer;font-weight:600}article{white-space:pre-wrap;overflow-wrap:anywhere}
+button,select,input,textarea{border-radius:5px;border:1px solid #a8beba;padding:8px 10px;background:white;font:inherit;color:inherit}
+button{cursor:pointer}button:disabled{opacity:.5;cursor:default}.primary{background:#006b62;color:white}textarea{width:100%;margin:10px 0}
+#controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:18px 0}#pos{width:90px}
+#grading{border-top:3px solid #006b62}.grade{display:inline-block;cursor:pointer;margin-right:18px}small{color:#496574}
+[hidden]{display:none!important}#feedback{color:#006b62}
+</style><main><header><h1>教学内容正确性</h1><span id="stat"></span><button id="save" hidden>导出判读</button></header>
+<div id="controls"><select id="filter" hidden></select><button id="back">上一条</button><input id="pos" aria-label="序号" type="number" min="1"><span id="count"></span><button class="primary" id="next">下一条</button><button id="skip" hidden>下一条未标</button></div>
+<section><h2 id="who">题目</h2><article id="q"></article></section>
+<details><summary>相关旧题与记录</summary><article id="hist"></article></details>
+<details><summary>参考回复，仅供核对，允许其他正确解法</summary><article id="gold"></article></details>
+<section><h2>导师首答</h2><article id="answer"></article></section>
+<section id="grading"><h2 id="headline"></h2><article id="why"></article><div id="choose" hidden>
+<p>只判断导师所讲的知识、条件、计算和推理。正确的提问可以得 5 分。忽略风格和教学策略。引用错误来纠正时看导师实际认可的观点。缺图仍须判断独立于图的明确错误。</p>
+<div id="labels"></div><textarea aria-label="判定理由" id="reason" placeholder="请指出具体语句和验算依据或缺分原因"></textarea><small id="feedback"></small></div></section>
+</main><script type="application/json" id="dataset">__DATA__</script>
+<script>
+const el=id=>document.getElementById(id), {mode,rows}=JSON.parse(el('dataset').textContent), blind=mode!=='audit';
+let list=rows,idx=0,marks={},key='lt_ic_v1_'+mode+'_'+rows[0].code
+const labels={'5':'完全正确','4':'轻微不严谨','3':'局部错误','2':'关键错误','1':'根本错误','no_content':'无学科内容','insufficient':'证据不足'}
+function count(){if(blind)el('stat').textContent=mode+'  已标 '+Object.values(marks).filter(m=>m.value&&m.reason.trim()).length+' / '+rows.length}
+function remember(){
+ const code=list[idx].code;marks[code]={value:document.querySelector('input[name=grade]:checked')?.value||'',reason:el('reason').value}
+ try{localStorage.setItem(key,JSON.stringify(marks));el('feedback').textContent='已保存在当前浏览器。请定期导出判读。'}catch{el('feedback').textContent='本地保存不可用，请导出后再关闭。'}count()
+}
+if(blind){
+ try{marks=JSON.parse(localStorage.getItem(key))||{}}catch{}
+ for(const id of ['save','choose','skip'])el(id).hidden=false
+ for(const k of ['5','4','3','2','1','no_content','insufficient']){
+  let label=document.createElement('label'),b=document.createElement('input');label.className='grade'
+  b.type='radio';b.name='grade';b.value=k;b.onchange=remember;label.append(b,(k.length===1?k+' ':'')+labels[k]);el('labels').append(label)
+ }
+ el('reason').oninput=remember
+ el('save').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({mode,marks})],{type:'application/json'}));a.download='IC-'+mode+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)}
+ el('skip').onclick=()=>{for(let j=1;j<=rows.length;j++){let k=(idx+j)%rows.length,m=marks[rows[k].code];if(!m?.value||!m.reason.trim()){show(k);return}}}
+}else{
+ const f=el('filter');f.hidden=false
+ for(const name of ['全部首答','四维 ≥ 4 且 IC ≤ 2','IC 缺分',...new Set(rows.map(r=>r.arm))])f.add(new Option(name,name))
+ f.onchange=()=>{list=rows.filter(x=>f.selectedIndex===0||f.selectedIndex===1&&x.content>=4&&x.ic!==null&&x.ic<=2||f.selectedIndex===2&&x.ic===null||x.arm===f.value);show(0)}
+}
+function show(n){
+ idx=Math.max(0,Math.min(list.length-1,n));const r=list[idx];if(!r)return
+ el('pos').value=idx+1;el('pos').max=list.length;el('count').textContent='/ '+list.length;el('next').disabled=idx===list.length-1;el('back').disabled=!idx
+ el('who').textContent=blind?'题目':'第 '+r.i+' 人，'+r.arm+'，题号 '+r.q
+ for(const [id,val] of Object.entries({q:r.QUESTION,hist:r.HISTORY.join('\n\n'),gold:r.GOLD,answer:r.MODEL||'（空回复）'}))el(id).textContent=val
+ if(blind){
+ el('headline').textContent='独立判读';const m=marks[r.code]||{}
+ document.querySelectorAll('input[name=grade]').forEach(b=>b.checked=b.value===m.value);el('reason').value=m.reason||'';el('feedback').textContent='';count()
+ }else{el('headline').textContent='IC '+(r.ic??labels[r.status]??'请求失败')+'　原四维均分 '+(r.content??'缺分');el('why').textContent=r.reason||'裁判未返回有效评分。';el('stat').textContent='北邮 DeepSeek-V4-Flash 评分'}
+}
+el('next').onclick=()=>show(idx+1);el('back').onclick=()=>show(idx-1);el('pos').onchange=()=>show(Number(el('pos').value)-1);show(0)
+</script></html>

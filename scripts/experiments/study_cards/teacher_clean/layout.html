@@ -1,0 +1,46 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>同一道题，教师给了什么反馈？</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6f8;color:#1c3344;font:16px/1.7 "Microsoft YaHei",sans-serif}main{max-width:1130px;margin:auto;padding:24px 20px 52px}header{border-bottom:1px solid #c6d2d9;padding-bottom:18px}h1,h2,h3,p{margin:0}h1{font-size:clamp(24px,3vw,34px);line-height:1.4;margin:7px 0 10px}h2{font-size:20px}h3{font-size:17px;margin-bottom:6px}small,.muted,summary,label{font-size:14px;color:#526877}b,strong{font-weight:650}strong{color:#00635a}.label{color:#00665c;font-weight:650;font-size:13px;letter-spacing:1px}select,button{background:#fff;border:1px solid #b5c6d0;color:inherit;font:inherit;padding:8px 12px;border-radius:6px;max-width:100%;min-width:0}select{width:100%;display:block;font-size:15px}button,summary,select{cursor:pointer}button:hover{background:#dfebe8}summary{color:#155e75}details{padding-top:10px;margin-top:10px;border-top:1px solid #e2e9ed}pre,.quote,.quoteMore{white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word}pre{font-family:inherit;font-size:14px}.grid,.control{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:15px 0}.grid>*,.control>*{min-width:0}.control{grid-template-columns:1.4fr 1fr auto;align-items:end}.box{border:1px solid #ccd9df;background:white;border-radius:9px;padding:18px 21px;overflow-wrap:anywhere}.box p+p{margin-top:7px}.quote{font-size:18px;line-height:1.8;margin:10px 0 12px}.score{font-size:22px;color:#00695c;float:right;font-weight:600}.highlight{background:#edf8f4;border:1px solid #abcec5}.alt{border-top:4px solid #00695c}.base{border-top:4px solid #45647d}.meta{font-size:14px;color:#496372}a{color:#075c71}.tab{overflow-x:auto}table{border-collapse:collapse;font-size:14px;width:100%;white-space:nowrap;font-variant-numeric:tabular-nums}td,th{padding:5px 9px;text-align:right;border-bottom:1px solid #d8e2e8}td:first-child,th:first-child{text-align:left}tr:last-child{font-weight:bold;color:#005950}section{margin-top:16px}#prior .box{margin-top:10px}.info{padding:4px 0;font-size:14px}#short{background:#fff8e8;border-left:4px solid #ba7626;padding:14px 16px;margin:14px 0}nav{display:flex;gap:6px}
+@media(max-width:780px){.grid,.control{grid-template-columns:100%}main{padding:15px 12px}.box{padding:14px}.quote{font-size:16px}button{flex:1}.score{font-size:19px}}
+</style></head><body><main>
+<header><div class="label">LONGTUTOR　 /　冻结教师　 /　训练池复测</div><h1>同一道题，教师给了什么反馈？</h1>
+<p>48 名学生，39 道当前题。比较公开学情卡、原版教师与修改后的提示。各组使用同一 7B 基座，固定预测诊断和策略，未蒸馏。</p></header>
+<div id="effects" class="grid"></div>
+<details><summary>查看五组均分和输入差别</summary><div id="table" class="tab"></div>
+<p class="info">C 和 E 按原文复放。O 沿用 E 指定的旧题，统一提示、隐藏编号、最多保留一条答对旧题。N 换用复核后的选择，找不到合适旧题就直接讲当前题。M 将通用建议换成这两题之间具体的数学联系，末尾指令不变。16 人无合适旧题，N、M 输入相同，复用一次。</p>
+<p class="info">分数缺失时显示“未评”，保留原文，各组按可用评分计算均值。组间差只使用同一学生的有效配对。四维均分取历史利用、策略匹配、连贯性、理解与难度的算术平均。整体分单列。区间按当前题整组重采样 20,000 次。裁判仅看到参考与待评回复。分数不能保证数学正确。</p></details>
+<section><h2>逐人读原文</h2><div class="control"><label>训练行与当前题<select id="who"></select></label><label>比较条件<select id="mode"></select></label><nav><button id="back">上一条</button><button id="next">下一条</button></nav></div>
+<div class="box" id="item"></div><div id="both" class="grid"></div><div id="short"></div>
+<details id="toggle" class="box"><summary>追加实验 · 查看本题步骤、旧题摘要的原始回复（不计分）</summary><div id="probe"></div></details>
+<details><summary>查看本条参考回复及诊断</summary><div id="ref" class="box"></div></details></section>
+<details><summary>原来出过问题的 6 条，修改后如何作答？（另外生成，不计分）</summary><div id="prior"></div></details>
+<section class="muted">公开卡只含筛选出的个人历史和统计。原始长历史输入未单独测试。修改后的卡片候选只做离线校验。此页未展示学生模型或开发集效果。</section>
+</main><script>
+const d=@@DATA@@, el=id=>document.getElementById(id), esc=t=>String(t??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;'), f=(x,n=3)=>x==null?'未评':x.toFixed(n),sg=x=>(x>0?'+':'')+f(x)
+const desc=(v,title)=>'<div class="box"><span class="score">'+sg(v.delta[0])+'</span><h3>'+title+'</h3><p class="meta">有效配对 '+v.paired+'/'+v.n+'　95% 区间 ['+v.ci.map(sg).join(', ')+']　提高 / 持平 / 下降　'+v.win_tie_loss.join(' / ')+'</p></div>'
+el('effects').innerHTML=desc(d.e,'新方案对原 EPI 教师 · 48 人')+desc(d.g,'单独加入数学联系 · 32 人')
+el('table').innerHTML='<table><tr><th>条件</th>'+d.cols.map(k=>'<th>'+k+'</th>').join('')+'</tr>'+Object.entries(d.means).map(([a,v])=>'<tr><td>'+a+'　'+d.names[a]+'</td>'+v.map(s=>'<td>'+f(s)+'</td>').join('')+'</tr>').join('')+'</table>'
+const who=el('who'),mode=el('mode')
+d.rows.forEach((r,i)=>who.add(new Option((r.note?'◆ ':'')+r.row+'　'+r.stem.slice(0,28),i)))
+d.versus.forEach(k=>mode.add(new Option(d.names[k[2]]+' → '+d.names[k[0]],k)))
+function side(r,a,cls){
+const v=r.views[a], id=a==='C'?'':('EO'.includes(a)?r.old:r.new), old='EO'.includes(a)?r.old_stem:r.new_stem
+return '<article class="box '+cls+'"><span class="score">'+f(v.values[0],2)+'</span><h3>'+a+'　'+d.names[a]+'</h3><p class="muted">'+(a==='C'?'沿用公开卡，未指定旧题':id?'指定旧题 '+id+'　'+esc(old):'无指定旧题，直接引导当前题')+'</p><div class="quote">'+esc(v.content)+'</div><p class="meta">'+v.values.slice(1).map((x,i)=>d.cols[i+1]+' '+(x??'—')).join('　')+'</p><details><summary>裁判原评语</summary><pre>'+esc(typeof v.reason==='string'?v.reason:JSON.stringify(v.reason,null,2))+'</pre></details><details><summary>教师输入原文 · '+v.prompt_tokens+' 词元</summary><pre>'+esc(r.inputs[a])+'</pre></details></article>'
+}
+function probe(v){
+  const extra=v.title?'<p class="meta">旧题摘要　'+esc(v.title)+'</p>':''
+  return '<p class="meta">本题步骤　'+esc(v.hint)+'</p>'+extra+[['T','只换本题解题提示'],['S','只换旧题摘要'],['U','两者都换']].map(([k,title])=>v[k]?'<div class="box"><h3>'+k+'　'+title+'</h3><p class="quoteMore">'+esc(v[k])+'</p></div>':'').join('')
+}
+function show(){
+const r=d.rows[+who.value],k=mode.value
+el('item').innerHTML='<div class="label">当前题 '+r.qid+'　/　'+r.kind+'　/　'+(r.new?(r.visible?'新选旧题在原卡中':'新选旧题不在原卡中'):'未找到合适的成功异题')+'</div><p>'+esc(r.stem)+'</p>'+(r.relation?'<p class="muted">M 的备课提示　'+esc(r.relation)+'</p>':'')
+el('both').innerHTML=side(r,k[2],'base')+side(r,k[0],'alt')
+el('probe').innerHTML=probe(r.extra);el('short').hidden=!r.note;el('short').textContent='核对 M 组原文　'+r.note
+el('ref').innerHTML='<p>'+esc(r.reference)+'</p><p class="muted">预测 '+esc(r.prediction)+'　标注 '+esc(r.diagnosis_gold)+'　固定策略 '+esc(r.strategy)+'</p>'
+}
+who.onchange=mode.onchange=show
+function move(n){who.selectedIndex=(who.selectedIndex+n+d.rows.length)%d.rows.length;show()}
+el('next').onclick=()=>move(1);el('back').onclick=()=>move(-1)
+el('prior').innerHTML=d.regression.map(r=>'<div class="box"><h3>第 '+r.row+' 行　'+esc(r.stem)+'</h3><p>旧版 '+r.arm+'　'+esc(r.old)+'</p><p><strong>本轮 M</strong>　'+esc(r.new)+'</p><p class="muted">旧版指定　'+esc(r.older)+'<br>本轮指定　'+esc(r.newer||'无')+'</p><details><summary>追加实验</summary>'+probe(r.extra)+'</details></div>').join('')
+who.selectedIndex=d.rows.findIndex(r=>r.row===111);show()
+</script></body></html>

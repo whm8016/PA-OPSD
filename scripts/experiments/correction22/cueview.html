@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>只给数学关系，教师还会选对吗？ · LongTutor</title>
+<style>
+:root{--base:#18273b;--light:#52657a;--soft:#e4e9e8;--teal:#086656;--orange:#9c341d;--blue:#2b56a0;--gray:#edf1f5;--warm:#fff2e7;--cool:#e3f4ec}
+*{box-sizing:border-box}
+html{color:var(--base);background:#f6f7f3;font:16px/1.65 "Microsoft YaHei UI","PingFang SC",sans-serif;text-size-adjust:100%;font-variant-numeric:tabular-nums}
+body{margin:0}
+main{width:min(1080px,calc(100% - 64px));margin:0 auto 60px}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(24px,3.1vw,35px);line-height:1.34;letter-spacing:-.045em;margin:7px 0 10px}
+h2{font-size:21px;line-height:1.45;margin-bottom:13px}
+h3{font-size:17px;line-height:1.5;margin-bottom:8px}
+nav,header,.flex,.tools,.offset{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+nav,header,.flex{justify-content:space-between}
+nav{padding-top:24px;font-size:14px;color:#425a75}
+.brand{font:bold 16px/1.3 "Segoe UI", sans-serif;letter-spacing:.07em;color:#166153}
+header{padding:16px 0 22px}
+.quiet,small{color:var(--light)}
+small{font-size:14px;display:block}
+.eyebrow{font-size:13px;letter-spacing:.12em;color:var(--teal);font-weight:bold}
+.big{background:var(--base);color:#fff;padding:15px 21px;border-radius:12px;min-width:192px}
+.big b{font:bold 32px/1.05 "Segoe UI",sans-serif;margin-right:7px;letter-spacing:-.03em}
+.big small{color:#d7dfe9}
+#preview{padding:9px 16px;color:var(--orange);background:#ffe2cb;border-radius:9px}
+[hidden]{display:none!important}
+select,button{border:1px solid #b8c5cf;background:#fff;border-radius:7px;font:inherit;color:var(--base);padding:8px 13px;cursor:pointer}
+button{font-weight:600}
+button:hover,select:hover{border-color:#386988;background:#f0f7fa}
+button:focus-visible,select:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid #4979c3;outline-offset:4px}
+#case{max-width:100%;min-width:0;flex:1}
+.controls{padding:14px 0;border-top:1px solid #c8d1da}
+#pos{font-size:14px;min-width:54px;text-align:center}
+#stem{font-weight:550;margin:8px 0 0;white-space:pre-line;overflow-wrap:anywhere}
+.panel{background:white;border:1px solid var(--soft);border-radius:13px;padding:24px 27px;margin:0 0 15px;box-shadow:0 3px 12px #14293904}
+#jumps{margin:-1px 0 15px;font-size:14px;color:#4b596d;gap:5px 8px}
+#jumps button{padding:4px 9px;background:#f6f7f3;color:#204f8b;font-weight:normal;border:1px solid #cfd8e1}
+#jumps button[aria-pressed=true]{background:#e0e9f6;font-weight:bold;border-color:#95b2da}
+#question{padding:18px 26px;background:#edf1ec;margin-bottom:16px;border-radius:12px}
+.split{display:grid;grid-template-columns:1.04fr 1fr;gap:27px}
+.split>*{min-width:0}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.box{background:var(--gray);border-radius:9px;padding:14px 16px;overflow-wrap:anywhere}
+.warn{background:var(--warm);color:var(--orange)}
+.ok{background:var(--cool);color:var(--teal)}
+.box>b{display:block;line-height:1.6;white-space:pre-wrap;margin-top:3px;font-size:18px}
+.box small{font-weight:600;color:inherit}
+#reason{margin-top:12px}
+#context{margin:14px 0 11px;white-space:pre-wrap;color:#47586e;line-height:1.65;overflow-wrap:anywhere}
+.dot{display:inline-block;background:var(--teal);color:white;border-radius:5px;font-size:14px;padding:0 5px;margin:0 2px}
+.line{padding:14px 0 13px;border-top:1px solid var(--soft);font-size:15px}
+.shift{font-weight:bold;font-size:20px;letter-spacing:-.04em;margin:5px 0;overflow-wrap:anywhere}
+.first{color:var(--orange)}
+.end{color:var(--teal)}
+#verdict{padding:12px 15px;border-left:3px solid #416695;color:#264772;background:#f0f4fa;font-size:15px}
+#question .tag{font-size:14px;color:var(--teal);font-weight:bold}
+details{border-top:1px solid var(--soft);padding:12px 0 0;margin-top:14px;overflow-wrap:anywhere}
+details summary{cursor:pointer;color:#204f8b;font-weight:600}
+details[open] summary{margin-bottom:9px}
+details p{margin-bottom:10px}
+mark{color:#6a230c;background:#ffdfbd;border-radius:3px}
+.full{font-size:15px;line-height:1.75;white-space:pre-wrap;overflow-wrap:anywhere}
+.tabset{display:flex;gap:3px;background:var(--gray);padding:3px;border-radius:9px}
+.tabset button{font-size:14px;color:var(--light);border:0;background:transparent;padding:8px 14px}
+.tabset [aria-pressed=true]{background:white;box-shadow:0 1px 3px #0001;color:#18273b}
+.tabset button:hover{color:var(--teal)}
+#scale{margin:10px 0 14px}
+.methods{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}
+.method{padding:14px 15px;border:1px solid var(--soft);border-radius:10px;min-width:0;display:flex;flex-direction:column;overflow-wrap:anywhere}
+.method[data-key=rule]{border-color:#99c6b5;background:#f4fbf7}
+.method[data-key=rule] h3{color:var(--teal)}
+.note{flex:1;font-size:15px}
+.reading{padding-top:14px}
+.value{font:600 22px/1.3 "Segoe UI",sans-serif;display:block}
+.meter{position:relative;margin:9px 0 10px;height:10px;background:#e2e7ea;border-radius:5px}
+.meter::after{content:"";position:absolute;left:50%;top:-4px;height:18px;border-left:1px solid #5e728d}
+.meter i{display:block;position:relative;height:10px;border-radius:5px}
+.negative{background:#c56240}.positive{background:#29866c}
+.foot{margin:14px 0 0;font-size:15px;color:#495c72}
+.flow{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:12px 0 14px}
+.flow>div{background:#f2f5f7;border-radius:8px;padding:12px;min-width:0;overflow-wrap:anywhere}
+#links{font-size:14px;display:flex;gap:20px;flex-wrap:wrap}
+a{color:#1c5894;text-decoration-thickness:1px;text-underline-offset:4px}
+#omitted{margin:12px 0 0;padding-left:22px;font-size:15px}
+#omitted li{margin:6px 0}
+@media(max-width:810px){
+main{width:calc(100% - 30px);margin-bottom:28px}
+nav{font-size:12px;padding-top:15px;gap:6px}
+header{align-items:start;gap:10px;padding:12px 0}
+h1{letter-spacing:-.025em}
+.big{display:flex;align-items:center;gap:8px;width:100%;padding:11px 15px}
+.big b{font-size:24px}.big small{flex:1;font-size:13px}
+.panel,#question{padding:17px}
+.tools{gap:7px}
+#case{flex:1 1 100%;width:100%}
+.controls{justify-content:center}
+.split,.methods{grid-template-columns:1fr;gap:15px}
+.flow{grid-template-columns:repeat(2,1fr)}
+.box{padding:11px}.box>b{font-size:16px}.shift{font-size:18px}
+h2{font-size:19px}
+.tabset{max-width:100%}.tabset button{padding:8px 11px}
+#links{gap:12px}
+}
+@media print{body,html{background:#fff}main{width:100%}.panel{break-inside:avoid}button,#case,nav{display:none}}
+</style></head>
+<body>
+<main>
+<nav><span class="brand">LONGTUTOR</span><span>420 SFT　/　纯 KL 训练原稿　/　固定教师复查</span></nav>
+<header>
+<div><p class="eyebrow">数学纠错　·　逐题看原文</p><h1>只给数学关系，教师还会选对吗？</h1>
+<p class="quiet">128 份现场稿里有 28 份数学建议，22 份能核实局部改法。每份都保留模型自己写的前文。</p></div>
+<div class="big"><b>0 / 22</b><small>处数学改动得到带理由的 KL</small></div>
+</header>
+<p hidden id="preview">检查稿　已载入真实原文，前向分数未载入。</p>
+<div class="controls tools">
+<select id="case" aria-label="选择训练案例"></select>
+<button id="prev">上一份</button><span id="pos"></span><button id="next">下一份</button>
+</div>
+<div id="jumps" class="tools"><span>看三种情况</span><button data-i="106">先换了说法</button><button data-i="47">同位置换不同词</button><button data-i="19">位置和词都相同</button></div>
+<div id="question"><div id="meta" class="tag"></div><p id="stem"></p></div>
+<section class="panel">
+<div class="split">
+<div>
+<h2>哪一步要改</h2>
+<p class="quiet">左边来自模型的原答，右边是审阅者拟的对照。只核实标出的部分。</p>
+<div class="pair"><div class="box warn"><small>原稿里的片段</small><b id="wrong"></b></div><div class="box ok"><small>局部改法</small><b id="righted"></b></div></div>
+<p id="reason"></p>
+<details><summary>展开原稿和 DeepSeek 的接写</summary><h3>模型原稿</h3>
+<p class="full" id="draft"><span id="left"></span><mark id="quoted"></mark><span id="right"></span></p>
+<h3>DeepSeek 指出的原话</h3><p id="quote" class="full"></p>
+<h3>保留前文后的建议稿</h3><p id="proposal" class="full"></p>
+<small>建议稿按原样展示，保留下来的部分仍可能有错。</small></details>
+</div>
+<div>
+<h2>实际监督到了哪里</h2><small>词元下标从 0 算起。22 例中有 20 例先改了其他词，中位间隔为 11 个词元。</small>
+<div class="line"><span>整段接写最早改动</span><p id="splice" class="shift"></p><small id="first"></small></div>
+<div class="line"><span>局部数学改法最早改动</span><p id="local" class="shift"></p><small id="difference"></small></div>
+<p id="verdict"></p>
+</div>
+</div>
+<details><summary>查看真实前文、词元 ID 和读取位置</summary>
+<p id="context"><span id="pre"></span><span class="dot">此处预测</span></p>
+<p id="position"></p><p id="target"></p>
+<small>从零开始编号。提示有 L 个词元，第 k 个回答词由第 L + k − 1 个位置预测。单个词元解码不完整时保留原 ID。候选文本只用于读出，不在首词预测之前告诉教师。</small></details>
+</section>
+<section class="panel">
+<div class="flex"><h2>同一前文，换一句备课提醒</h2><div class="tabset" role="group" aria-label="比较方式">
+<button id="margin" aria-pressed="true">首个词</button><button id="avg" aria-pressed="false">整个片段</button><button id="direction" aria-pressed="false">KL 方向</button>
+</div></div>
+<p class="quiet" id="scale"></p>
+<div class="methods" id="read" aria-live="polite"></div>
+<p class="foot" id="explain"></p>
+<details><summary>这三种提示怎么控制长度</summary>
+<p id="length"></p><p>通用提示和数学关系这两段新增文字，均不含首个不同词的原文或 ID，也没有阿拉伯数字。原题、已有备课和前面写过的内容保持不动。数学关系是审阅者看过错例后写的，其中仍有语义线索。</p>
+<p>首词是单独截断读的。两种接法的后文各自沿自己的文字打分。展开后的右侧填充不计分。比较不同长短的片段时，平均值和总和可能给出不同方向。下一词分数和局部偏好都不能替代完整首答评分。</p>
+</details>
+</section>
+<section class="panel" id="studentBlock"><h2>撤掉提醒后，学生模型更喜欢哪个词</h2>
+<p class="quiet">只保留公开输入和上面的同一段前文。下方是新词减原词的分差。正数偏新词，负数偏原词。</p>
+<div class="flow" id="student"></div><p class="foot">三组均从 420 SFT 各续训 32 步。原稿取自纯 KL 组，其他组并不一定写过这段话。这里是同机重放，不能倒推出当时某一步更新的因果影响。</p>
+</section>
+<div id="links"><a id="original" href="../view01/逐题纠错.html">查看本人的纠错审批和损失</a><a href="../brief01/首答一页.pdf">查看开发集成绩</a></div>
+<details><summary>另外 6 份为什么没有配对</summary><ol id="omitted"></ol></details>
+<p class="foot">128 人均参与路径核查，19 处有普通 KL，3 处没有覆盖。另一个数也是 19，指原批评里直接出现新词的份数。两个范围不完全相同。所有补查均为训练池内零更新前向，未启用封存集。</p>
+</main>
+<script id="data" type="application/json">@@DATA@@</script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id),db=JSON.parse($("data").textContent),all=db.cases;
+let model="margin",idx=all.findIndex(z=>z.i===106);
+const keys=["neutral","rule","review"],pretty=["等长通用提醒","只给数学关系","DeepSeek 原批评"];
+const show=(id,v)=>$(id).textContent=v;
+const signed=(x,n=3)=>x===0?"0":(x>0?"+":"−")+(Math.abs(x)<10**(-n)?Math.abs(x).toExponential(2):Math.abs(x).toFixed(n));
+const pct=p=>p<.00001?(100*p).toExponential(2)+"%":(100*p).toFixed(3)+"%";
+function add(root,tag,v,cls){const n=document.createElement(tag);n.textContent=v;if(cls)n.className=cls;root.append(n);return n}
+function draw(){
+  const x=all[idx];
+  const headline={margin:"新词和原词的分差",avg:"改后减改前的平均每词对数概率",direction:"正向 KL 对新旧分差的直接推动方向"}[model];
+  const pre="同一例的三条横线共用刻度，正数向右，负数向左。";
+  show("scale",headline+"。"+pre);
+  const el=$("read");el.replaceChildren();
+  const scale=x.measure?Math.max(1e-15,...keys.map(k=>Math.abs(x.measure[k][model]))):1;
+  keys.forEach((k,j)=>{
+    const item=add(el,"article","","method");item.dataset.key=k;
+    add(item,"h3",pretty[j]);add(item,"p",x.teacher[k],"note");
+    if(!x.measure){add(item,"small","核验中","reading");return}
+    const s=x.measure[k],v=s[model],ratio=50*v/scale;
+    const block=add(item,"div","","reading");
+    add(block,"b",signed(v,model==="direction"?5:3),"value "+(v>0?"end":v<0?"first":""));
+    const meter=add(block,"div","","meter");meter.setAttribute("aria-hidden","true");
+    const bar=add(meter,"i","",v>0?"positive":"negative");
+    bar.style.width=Math.abs(ratio)+"%";bar.style.left=(ratio>0?50:50+ratio)+"%";
+    if(model==="margin"){
+      add(block,"small","原词「"+x.local.old+"」 "+pct(s.old));
+      add(block,"small","新词「"+x.local.new+"」 "+pct(s.new));
+      add(block,"small","全词表第一「"+s.best+"」");
+    }else if(model==="avg"){
+      add(block,"small","原片段 "+s.old_lp.length+" 词，改法 "+s.new_lp.length+" 词");
+      add(block,"small","整段对数概率总和之差 "+signed(s.total));
+    }else{
+      add(block,"small",v>0?"朝新词":v<0?"朝原词":"两者持平");
+      add(block,"small","教师新旧概率差 "+signed(s.new-s.old,5));
+    }
+  });
+  const meaning={
+    margin:"两词的分数相减，等于新词与原词概率之比的自然对数。百分数按整个词表算。支持新词也可能更偏好第三种写法。",
+    avg:"比较从首次分叉到片段末尾的两种接法。大于零说明教师按每词平均更喜欢改法。另列总和，以便识别长度的影响。",
+    direction:"按教师新旧概率差减去学生新旧概率差计算。正数表示直接调整输出分数会推向新词。这里用学生起点，没有使用更新前的逐步权重。"
+  };
+  show("explain",meaning[model]+(x.literal?" 这份原批评出现了新词。":" 这份原批评未直接出现新词。"));
+  for(const id of ["margin","avg","direction"])$(id).setAttribute("aria-pressed",String(id===model));
+}
+
+function render(z){
+  idx=(z+all.length)%all.length;
+  const x=all[idx];
+  for(const b of document.querySelectorAll("#jumps button"))b.setAttribute("aria-pressed",String(Number(b.dataset.i)===x.i));
+  $("case").value=String(x.i);show("pos",(idx+1)+" / "+all.length);
+  location.hash="fit-"+x.i;
+  show("meta","训练第 "+x.i+" 人　·　题号 "+x.q+"　·　第 "+x.step+" 步"+(x.image?"　·　含图片占位":""));
+  for(const k of ["stem","wrong","righted","left","right","quote","proposal"])show(k,x[k]);
+  show("quoted",x.wrong);show("reason",x.note);
+  const fork=t=>"下标 "+t.k+"　「"+t.old+"」→「"+t.new+"」";
+  show("splice",fork(x.first));show("local",fork(x.local));
+  show("first",x.first.used?"采纳了建议，只在这里给教师看了批评。":"改稿未采纳，仍按没有这句批评的教师来教。");
+  const d=x.local.k-x.first.k;
+  show("difference",d===0?(x.matches?"两处恰好一致。":"下标相同，改成的词不同。"):"比整段接写的改动"+(d>0?"晚 ":"早 ")+Math.abs(d)+" 个词元。");
+  show("verdict",x.represented?"训练算了这处的 KL。教师当时看到了原备课，没看到这条批评。":"这份稿只在接写的分叉处算了 KL，数学改动处没有带理由的直接监督。");
+  show("pre","…"+x.context);
+  show("position","旧词 ID "+x.local.oldId+"　新词 ID "+x.local.newId+"。同一前文，学生取下标 "+x.position[0]+"，三种教师输入都取下标 "+x.position[1]+"。");
+  show("target","原接法　"+x.oldTokens.join(" | ")+"　→　局部改法　"+x.newTokens.join(" | "));
+  show("length","三条提醒分别拼到相同备课末尾，带聊天模板的输入各 "+x.defined+" 个词元。");
+  $("original").href="../view01/逐题纠错.html#kl-"+x.i;
+  $("student").replaceChildren();
+  if(x.measure){
+    ["base","ce","mix","kl"].forEach((a,j)=>{
+      const t=x.student[a],n=add($("student"),"div","");
+      add(n,"small",["420 SFT 起点","纯 CE","各半","纯 KL"][j]);
+      add(n,"b",signed(t.margin),"value "+(t.margin>0?"end":t.margin<0?"first":""));
+      add(n,"small","全词表第一「"+t.best+"」");
+    });
+  }
+  draw();
+}
+function fromHash(){
+  const t=all.findIndex(x=>"#fit-"+x.i===location.hash);
+  render(t<0?all.findIndex(x=>x.i===106):t);
+}
+$("preview").hidden=!db.preview;
+$("links").hidden=$("studentBlock").hidden=db.preview;
+for(const x of all){
+  const label="第 "+x.i+" 人　·　题 "+x.q+"　"+x.wrong.slice(0,23);
+  const o=add($("case"),"option",label);o.value=String(x.i);
+}
+for(const x of db.skip)add($("omitted"),"li","第 "+x.i+" 人　题 "+x.q+"　"+x.why);
+for(const k of ["margin","avg","direction"])$(k).onclick=()=>{model=k;draw()};
+$("case").onchange=e=>render(all.findIndex(t=>t.i===Number(e.target.value)));
+for(const b of document.querySelectorAll("#jumps button"))b.onclick=()=>render(all.findIndex(t=>t.i===Number(b.dataset.i)));
+$("prev").onclick=()=>render(idx-1);$("next").onclick=()=>render(idx+1);
+window.addEventListener("hashchange",()=>{if(location.hash!=="#fit-"+all[idx].i)fromHash()});
+fromHash();
+</script></body></html>

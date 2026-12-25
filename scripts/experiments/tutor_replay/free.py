@@ -49,7 +49,7 @@ def run(root,out,short):
             group=chosen[off:off+4]
             p=[tok.encode(tok.apply_chat_template(dev[i]['public'],add_generation_prompt=True,tokenize=False),add_special_tokens=False) for i in group]
             assert p==[orig[i]['prompt'] for i in group]
-            ys=generate(lm,p,tok)
+            ys=generate(lm,p,tok,max_new_tokens=meta['budget'])
             for i,s,y in zip(group,p,ys,strict=True):
                 assert dev[i]['id']==orig[i]['id'] and len(y)<=192
                 results.append(dict(id=dev[i]['id'],j=i+1,prompt=s,tokens=y,content=tok.decode(y,skip_special_tokens=True),prediction=dev[i]['prediction']))

@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline';script-src 'unsafe-inline'">
+<title>换一个词，梯度往哪推 · LongTutor</title>
+<style>
+:root{--bg:#f6f5f0;--ink:#1d302f;--sub:#536661;--rule:#d7ded7;--new:#016657;--old:#a8421f;--n:#d4eee3;--o:#fbe2d5}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--bg);font:16px/1.66 "Segoe UI","Microsoft YaHei",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{width:min(1130px,94%);margin:auto;padding:24px 0 44px}
+h1,h2,p{margin:0}h1{font-size:clamp(26px,3vw,37px);font-weight:710;line-height:1.32}
+h2{font-size:20px;font-weight:650}h3{margin:.4rem 0;font-size:17px}
+header,nav,.row,.controls,.eq{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+header{padding-bottom:14px;border-bottom:2px solid var(--ink)}
+.tag{letter-spacing:.1em;color:var(--new);font-size:13px;font-weight:650}
+.muted,small,footer{color:var(--sub);font-size:14px}
+nav{margin:14px 0}
+button,select{cursor:pointer;border:1px solid #a9bab4;border-radius:6px;padding:7px 10px;color:inherit;background:#fff;font:inherit;max-width:100%;font-size:15px;min-height:40px}
+button:disabled{color:#97a49e;cursor:default}button:hover:enabled,button.active{background:var(--new);color:#fff}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #aa831f;outline-offset:2px}
+#select{flex:1;min-width:0}.ticks{display:flex;align-items:center;gap:6px;font-size:14px}
+input{accent-color:var(--new)}input[type=checkbox]{height:16px;width:16px}
+aside{margin:0 0 16px;font-size:15px}
+article,section{border:1px solid var(--rule);background:white;border-radius:12px;padding:18px;min-width:0}
+.head{display:flex;align-items:center;gap:10px;margin-bottom:12px}.num{font:600 13px/22px monospace;border-radius:4px;background:#ebf0ec;color:var(--sub);padding:0 6px}
+.grid{display:grid;grid-template-columns:minmax(0,1.02fr) minmax(0,1fr);gap:16px;align-items:start}
+.left,.right{display:grid;gap:16px;min-width:0}
+.copy{margin:10px 0;padding:10px 13px;border-left:3px solid #a6b2ac;background:#f8f9f7;overflow-wrap:anywhere;white-space:pre-wrap;font-size:15px}
+.copy strong{display:block;white-space:normal;margin-bottom:4px}mark{font-size:1.05em;font-weight:700;padding:1px 3px;border-radius:3px}
+.before{background:var(--o);color:var(--old)}.after{background:var(--n);color:var(--new)}
+.bad{color:var(--old)}.good{color:var(--new)}
+.question{font-size:15px;color:var(--sub);overflow-wrap:anywhere;white-space:pre-line}
+details{margin-top:10px;padding-top:8px;border-top:1px solid var(--rule);font-size:15px}
+summary{cursor:pointer;font-weight:600}
+details p{margin:7px 0}
+#quote,#reason{font-size:15px;overflow-wrap:anywhere}
+#more{white-space:pre-wrap;overflow-wrap:anywhere}
+table{width:100%;border-collapse:collapse;font-size:15px;text-align:right}
+td,th{font-weight:400;padding:6px 4px;border-bottom:1px solid #e1e6e1}
+th{color:var(--sub);font-size:14px}
+td:first-child,th:first-child{text-align:left}
+th:first-child{width:24%}
+#scores td:last-child{font-size:13px}
+#summary{padding:10px 0 0;color:var(--sub);font-size:14px}
+.signal{border-radius:6px;background:#ecf4ef;padding:10px 13px;margin-top:12px;font-size:15px}
+.rail{display:block;margin:7px 0 4px;width:100%}
+#range{width:100%;margin:12px 0 0}
+.pair{display:flex;justify-content:space-between;gap:6px}
+#pct{font-size:18px;font-weight:650}
+.controls{gap:6px;margin:10px 0}.controls button{font-size:14px;flex:1;padding:6px 4px}
+#scale{margin:10px 0}
+.tracks{margin:12px 0;display:grid;gap:9px}
+.track{display:grid;grid-template-columns:76px 1fr 94px;align-items:center;gap:8px}
+.track b{font-size:15px}
+.track strong{text-align:right;font-size:15px}
+.axis{height:21px;position:relative;background:#f6f5f2}
+.axis:after{position:absolute;left:50%;content:"";top:-3px;bottom:-3px;width:1px;background:#69726a}
+.bar{height:100%;position:absolute;transition:width .12s ease-out}
+#cohort{margin-top:0}
+#cohort table{max-width:790px}
+#cohort p,footer{margin-top:10px}
+.formula{font:14px/1.8 ui-monospace,"Cascadia Mono",monospace;overflow-wrap:anywhere;white-space:pre-line;margin-top:8px}
+@media(max-width:850px){
+.grid{grid-template-columns:1fr}.left,.right,.grid{gap:10px}
+main{width:94%;padding-top:16px}article,section{padding:14px}nav{gap:6px}nav .ticks{width:100%}
+select#select{font-size:14px;padding-left:6px}#cohort{margin-top:0}
+td,th{padding:6px 2px}th{font-size:13px}td{font-size:14px}
+}
+@media(max-width:430px){main{width:95%}button{padding:5px 7px}.track{grid-template-columns:70px 1fr 90px;gap:5px}
+.row{gap:5px}h2{font-size:18px}.tag{letter-spacing:0}#cohort th:first-child{width:22%}
+}
+@media print{button,nav,input,.controls{display:none}main{width:100%}body{background:white}article,section{break-inside:avoid}}
+</style>
+</head>
+<body>
+<main>
+<header><div><div class="tag">LONGTUTOR　/　420 SFT　/　固定旧稿</div><h1>换一个词，梯度往哪推？</h1></div>
+<div class="muted">128 人前向 · 36 份有对应的改稿<br>固定前文，只算方向，不更新模型</div></header>
+<nav><button id="back" aria-label="上一份">上一份</button><select id="select" aria-label="选择已核对的旧稿"></select><button id="next" aria-label="下一份">下一份</button>
+<label class="ticks"><input type="checkbox" id="different">只看正反向 KL 推向相反的稿子 <span id="difnum"></span></label></nav>
+<aside>先看模型已经写了什么，再看教师想说什么。拖动 CE 权重，右侧数字会随之变化。下方同时显示全部 36 份，保留其余 92 人没有可比较改词的事实。</aside>
+<div class="grid">
+<div class="left">
+<article>
+<div class="head"><span class="num">01</span><h2>先找到第一个不同的词</h2></div>
+<p id="question" class="question"></p>
+<div class="copy"><strong class="bad">原稿</strong><span id="pre0"></span><mark class="before" id="old"></mark><span id="tail0"></span></div>
+<div class="copy"><strong class="good">改稿</strong><span id="pre1"></span><mark class="after" id="new"></mark><span id="tail1"></span></div>
+<p class="muted" id="index"></p>
+<p id="quote"></p>
+<details><summary>展开原稿全文</summary><p id="more"></p></details>
+</article>
+<article>
+<div class="head"><span class="num">02</span><h2>冻结教师看到什么</h2></div>
+<label class="row">给教师的材料 <select id="cond" aria-label="教师材料">
+<option value="feedback">备课和具体理由</option><option value="generic">备课和通用提醒</option><option value="teacher">仅备课</option></select></label>
+<p class="copy" id="reason"></p>
+<table id="scores"><thead><tr><th>下一词</th><th>学生概率</th><th>教师概率</th><th>教师排名</th></tr></thead><tbody></tbody></table>
+<p id="summary"></p>
+<p class="signal" id="intuition"></p>
+</article></div>
+<div class="right">
+<section>
+<div class="head"><span class="num">03</span><h2>同一处，换三种蒸馏损失</h2></div>
+<div class="pair"><strong id="pct"></strong><small id="length"></small></div>
+<input id="range" type="range" min="0" max="100" step="1" value="50" aria-label="CE 权重百分比">
+<div class="controls"><button data-w="0">只蒸馏</button><button data-w="50">各一半</button><button data-w="100">只学改稿</button></div>
+<label class="ticks" id="scale"><input type="checkbox" id="match">先把各蒸馏梯度的长度调到与正向 KL 相同</label>
+<div class="pair"><small class="bad" id="towardold"></small><small class="good" id="towardnew"></small></div>
+<div id="tracks" class="tracks" aria-live="polite"></div>
+<p class="muted">数字是“新词分数减原词分数”的局部变化方向和强度。条形左右从零起，在本题内共用刻度。没有乘学习率或批平均。</p>
+<p class="signal" id="explain"></p>
+<details><summary>三个数字怎么算</summary><div class="formula" id="formula"></div>
+<p>把学生的每个输出分数当成能单独改动的量，沿降低损失的方向走极小一步。比较新词和原词两项的变化，正数向新词，负数向原词。其他词通过整张分布参与计算。实际更新还经过模型参数、裁剪和 AdamW。</p></details>
+<details><summary>为什么反向 KL 可能换方向</summary>
+<p>正向按教师概率加权。反向按学生概率加权，更在意学生正在给哪些词较高概率、而教师不认同。这并不等于让学生模仿自己的错话。JS 让两套分布各自与它们的平均分布比较。</p>
+<p id="reverse"></p><p>取 p 为学生分布，q 为教师分布。对某个词，正向 KL 的下降方向是 q − p。反向 KL 的下降方向是 p × [KL(p‖q) − log(p/q)]。新词方向减去原词方向就是这里的数值。</p>
+</details>
+</section>
+<section id="cohort">
+<div class="head"><span class="num">04</span><h2>把同一配方放回全部 36 份</h2></div>
+<table><thead><tr><th>蒸馏项</th><th>推向新词</th><th>推向原词</th><th>持平</th></tr></thead><tbody id="all"></tbody></table>
+<p id="aggregate"></p>
+<p class="muted">36 人都属于训练池。不同人可能做同一道题。旧改稿的第一词经常是“先”“我们”等开头，用它衡量数学能力会失真。这里的对照也无法复现三组续训后各自新写的回答。</p>
+</section></div></div>
+<footer>本机离线复算 · 152,064 个词的完整分布 · 双精度自动微分和显式公式相互核对 · 2026 年 12 月 20 日<br>教师与学生均为 420 SFT 的同一份 7B 起点。教师多看备课材料，学生只看公开输入。空格以 ␣ 标出，排名考虑并列。页面不联网，不发送数据。</footer>
+</main>
+<script id="data" type="application/json">@@ITEMS@@</script>
+<script>
+"use strict";
+const el=id=>document.getElementById(id),put=(k,v)=>el(k).textContent=v;
+const items=JSON.parse(el("data").textContent),terms=["forward","reverse","js"],names=["正向 KL","反向 KL","对称 JS"];
+const sign=x=>x>1e-10?1:x< -1e-10?-1:0;
+const fmt=x=>Math.abs(x)<1e-10?"0":(x>0?"+":"−")+(Math.abs(x)<.00001?Math.abs(x).toExponential(2):Math.abs(x).toFixed(5));
+const token=x=>x.replaceAll(" ","␣");
+const pc=x=>x===0?"0":x<.00001?(x*100).toExponential(2)+"%":(x*100).toFixed(3)+"%";
+const num=x=>Math.abs(x)<.00001?x.toExponential(3):x.toFixed(5);
+const state={id:59};
+const tr=(node,v)=>{const line=document.createElement("tr");v.forEach(x=>{let c=document.createElement("td");c.textContent=x;line.append(c)});node.append(line)};
+function opposite(d){const m=d.per[el("cond").value].measures;return sign(m.forward.gain)*sign(m.reverse.gain)===-1}
+function filters(){
+ const choices=items.filter(opposite);
+ el("different").disabled=!choices.length;
+ if(!choices.length)el("different").checked=false;
+ put("difnum","（"+choices.length+"）");
+ let group=el("different").checked?choices:items;
+ if(!group.some(x=>x.i===state.id))state.id=group[0].i;
+ let menu=el("select");
+ menu.replaceChildren(...group.map(x=>new Option("第 "+(x.i+1)+" 人　"+x.q+"　"+token(x.old)+" → "+token(x.new),x.i)));
+ menu.value=state.id;
+}
+function choose(){
+ const menu=el("select"),x=items.find(x=>x.i===Number(menu.value));
+ state.id=x.i;
+ el("back").disabled=menu.selectedIndex<=0;
+ el("next").disabled=menu.selectedIndex>=menu.length-1;
+ const hash="#fit-"+(x.i+1);
+ if(location.hash!==hash)history.replaceState(null,"",hash);
+ put("question",x.question.replace(/^当前题\s*/,"").replaceAll("$","").replace(/question_\d+-image_\d+/g,"〔缺图〕"));
+ for(let k of ["pre0","pre1"])put(k,x.prefix);
+ put("old",token(x.old));put("new",token(x.new));
+ const truncate=t=>t.length>72?t.slice(0,72)+"…":t;
+ put("tail0",truncate(x.original));put("tail1",x.revised);
+ put("more",x.prefix+x.old+x.original);
+ const a=x.interval;
+ put("index","原话覆盖第 ["+a.join(", ")+") 个词元。首次分叉在第 "+x.k+" 个，"+(x.k<a[0]?"比引文早 "+(a[0]-x.k)+" 个。":x.k<a[1]?"落在引文里。":"在引文之后。")+" 下标从 0 起。");
+ put("quote","审阅时定位到“"+x.quote+"”。");
+ const cond=el("cond").value,r=x.per[cond];
+ put("reason",x.context[cond]||"没有新增提醒。仍保留同一份原备课。");
+ const tb=el("scores").tBodies[0];tb.replaceChildren();
+ for(let k of ["old","new"])tr(tb,[token(x[k]),pc(r.p[k]),pc(r.q[k]),r.q["rank_"+k]]);
+ put("summary","只比较标记的两个词。排名 1 可能并列，分母为完整词表。"+(r.q.ties>1?"教师首位有 "+r.q.ties+" 个并列。":""));
+ let diff=r.q.margin, f=r.measures.forward.gain;
+ const one=diff===0?"教师给两个词相同分数。":"两个词中，教师更偏好“"+token(diff>0?x.new:x.old)+"”。";
+ const two="单独做正向 KL，"+(sign(f)===0?"两者的分差基本不动。":"分差会向“"+token(f>0?x.new:x.old)+"”移动。");
+ put("intuition",one+two+(diff<0&&f>0?"教师给原词的概率优势比学生小，学生会减轻对原词的偏好。":""));
+ put("reverse","这份稿子的反向 KL 是 "+num(r.measures.reverse.value)+"。对原词的 log(p/q) 是 "+num(Math.log(r.p.old/r.q.old))+"，对新词是 "+num(Math.log(r.p.new/r.q.new))+"。两者都要和整张词表上的反向 KL 比。");
+ update();
+}
+function update(){
+ const c=el("cond").value,w=Number(el("range").value)/100,b=el("match").checked;
+ const x=items.find(v=>v.i===state.id),p=x.per[c];
+ const gain=(r,k)=>r.measures[k].gain*(b?r.measures.forward.norm/r.measures[k].norm:1);
+ const calc=(r,k)=>w*r.ce+(1-w)*gain(r,k);
+ const slopes=terms.map(k=>calc(p,k)),max=Math.max(1e-10,...slopes.map(Math.abs));
+ put("pct","CE "+Math.round(w*100)+"%　蒸馏 "+Math.round(100-w*100)+"%");
+ put("length","CE 分摊到 "+x.length+" 个词元");
+ document.querySelectorAll("[data-w]").forEach(b=>{b.classList.toggle("active",Number(b.dataset.w)===Number(el("range").value));b.setAttribute("aria-pressed",b.classList.contains("active"))});
+ put("towardold","← 原词　"+token(x.old));put("towardnew",token(x.new)+"　新词 →");
+ const tracks=el("tracks");tracks.replaceChildren();
+ slopes.forEach((v,i)=>{
+  const t=document.createElement("div");t.className="track";
+  const n=document.createElement("b");n.textContent=names[i];
+  const a=document.createElement("div");a.className="axis";
+  const bar=document.createElement("div");bar.className="bar";bar.style.width=sign(v)===0?0:Math.abs(v)*50/max+"%";
+  bar.style.backgroundColor=v>0?"var(--new)":"var(--old)";
+  bar.style[v>=0?"left":"right"]="50%";a.append(bar);
+  const value=document.createElement("strong");value.className=sign(v)>0?"good":sign(v)<0?"bad":"";value.textContent=fmt(v);
+  t.append(n,a,value);tracks.append(t);
+ });
+ const pos=slopes.filter(v=>sign(v)>0).length;
+ let tip=w===1?"只学改稿时，三条线用的都是同一个 CE，数值相同。":w===0?"只用蒸馏时，教师没有指定必须选哪个词。":"CE 总在推新词，但它要分摊到 "+x.length+" 处。蒸馏只算这一个位置。";
+ if(w!==1)tip+=" 现在有 "+pos+" 项推向新词。";
+ if(b&&w!==1)tip+=" 这里人为统一了输出梯度的长度。";
+ put("explain",tip);
+ put("formula","CE 贡献 = [1 − p(新) + p(原)] / "+x.length+" = "+num(p.ce)+"\n"+terms.map((k,i)=>names[i]+"　"+w.toFixed(2)+" × "+num(p.ce)+" + "+(1-w).toFixed(2)+" × ("+fmt(gain(p,k))+") = "+fmt(slopes[i])).join("\n")+"\n显示值已舍入，运算使用完整精度。");
+ const all=el("all");all.replaceChildren();
+ terms.forEach((k,i)=>{const val=items.map(r=>sign(calc(r.per[c],k)));tr(all,[names[i],...[1,-1,0].map(s=>val.filter(v=>v===s).length)])});
+ const count=fn=>items.filter(x=>fn(x.per[c].q)).length;
+ put("aggregate","此时教师在两个词中更偏好新词 "+count(q=>q.margin>0)+" 份，偏好原词 "+count(q=>q.margin<0)+" 份，打平 "+count(q=>q.margin===0)+" 份。新词在整张词表单独排第一的有 "+count(q=>q.rank_new===1&&q.ties===1)+" 份。");
+}
+function openHash(){let id=Number(location.hash.split("#fit-")[1])-1;if(items.some(d=>d.i===id))state.id=id;el("different").checked=false;filters();choose()}
+el("select").onchange=choose;
+for(const k of ["different","cond"])el(k).onchange=()=>{filters();choose()};
+el("range").oninput=el("match").onchange=update;
+for(let b of document.querySelectorAll("[data-w]"))b.onclick=()=>{el("range").value=b.dataset.w;update()};
+el("back").onclick=()=>{el("select").selectedIndex--;choose()};
+el("next").onclick=()=>{el("select").selectedIndex++;choose()};
+window.addEventListener("hashchange",openHash);
+openHash()
+</script>
+</body>
+</html>

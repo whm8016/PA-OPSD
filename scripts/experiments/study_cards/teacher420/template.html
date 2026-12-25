@@ -1,0 +1,54 @@
+<!doctype html><html lang="zh-CN"><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>教师回复对照 · LongTutor</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6f8;color:#142b43;font:16px/1.65 "Microsoft YaHei",sans-serif}
+main{max-width:1220px;margin:auto;padding:26px 24px 70px}h1{margin:0 0 2px;font-size:30px}h2,h3{margin:0;font-size:20px}small,.sub{font-size:14px;color:#4d6579}
+b{font-weight:600}header{border-bottom:2px solid #253e58;padding-bottom:12px;margin-bottom:14px}
+label{font-size:14px;display:grid;gap:5px}select,button{border:1px solid #a9bac9;border-radius:6px;color:inherit;background:white;font:inherit;padding:8px 12px;min-height:44px;max-width:100%;cursor:pointer}button:hover{border-color:#006956;background:#e5fbf5}
+nav{display:flex;align-items:end;gap:12px;flex-wrap:wrap;padding:15px 0}nav label{min-width:0;flex:1 1 285px}
+.box,article,details{background:white;border:1px solid #cedae1;border-radius:10px;padding:16px 20px;margin-bottom:12px;overflow-wrap:anywhere}
+details{padding:12px 20px}summary{font-weight:bold;cursor:pointer}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}article{border-top:4px solid #47638d;display:flex;flex-direction:column;min-width:0}article+article{border-color:#007966}
+.quote{font-size:19px;line-height:1.8;white-space:pre-wrap;margin:16px 0;flex:1}
+.stats{display:flex;gap:10px;flex-wrap:wrap;padding-top:12px;border-top:1px solid #cedae1}.stats span{font-size:13px;display:grid;color:#49647b}.stats strong{font-size:21px;color:#142b43}
+.badge{color:#106856;background:#ebf8f4;padding:4px 8px;font-size:14px;border-radius:6px}
+table{border-collapse:collapse;white-space:nowrap;width:100%;font-variant-numeric:tabular-nums}th,td{padding:7px 10px;text-align:right;border-bottom:1px solid #e0e6eb;font-size:14px}th:first-child,td:first-child{text-align:left}.scroll{overflow:auto}
+p{margin:6px 0}.context{font-size:15px;margin-top:10px;background:#f4f7fa;padding:10px 12px;border-radius:6px}
+@media(max-width:760px){main{padding:14px}.grid{grid-template-columns:1fr;gap:0}h1{font-size:24px}nav{gap:8px}.quote{font-size:17px}}
+nav label{grid-template-columns:minmax(0,1fr)}nav select{width:100%;min-width:0}
+nav label{grid-template-columns:minmax(0,1fr)}nav select{min-width:0;width:100%;text-overflow:ellipsis}nav button{white-space:nowrap}
+</style>
+<main><header><small>LongTutor　/　训练池 420 人　/　冻结教师前向</small><h1>换旧题、讲联系、选追问，分别改变了什么？</h1><div class="sub">16 道当前题 · 32 名学生 · 每人五种条件 · 原始回复逐字保留</div></header>
+<details open><summary>全部学生的配对结果</summary><div class="scroll" id="eff"></div><small>分差为右组减左组。按当前题重采样估计区间。四维均分与裁判给出的整体分单独列示。样本按题对挑选，仅作教师端探索。</small></details>
+<nav><label>对照条件<select id="compare"></select></label><label>训练行与当前题<select id="choose"></select></label><button id="prev">上一人</button><button id="next">下一人</button><button id="peer">看同题另一人</button></nav>
+<section class="box" id="stem"></section><div class="grid" id="both"></div>
+<section class="box"><b>对照题面复核</b>　<small>逐人阅读笔记，未参与打分</small><p id="notes"></p></section>
+<details><summary>查看该学生的参考回复及诊断标签</summary><div id="gold"></div></details>
+<div class="sub">旧题均为本人在当前题之前答对的记录。答对不证明曾采用某一解法。互换组只交换追问重点。裁判看到参考回复和模型回复，看不到完整历史，评价可能漏掉引用错误。分数范围为 1 至 5。序号为原训练文件的行号，从 1 开始。</div></main>
+<script>
+const data=__PAYLOAD__, rows=data.rows, byId=id=>document.getElementById(id), fmt=(x,d=3)=>x==null?'缺失':x.toFixed(d), diff=x=>(x>0?'+':'')+fmt(x), esc=t=>String(t).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+const sel=byId('choose'), cmp=byId('compare')
+for(const [k,v] of Object.entries(data.versus))cmp.add(new Option(v+'　'+k[2]+' → '+k[0],k))
+for(const r of rows)sel.add(new Option('第 '+r.row+' 行　题 '+r.qid+'　'+r.stem.slice(0,18),r.row))
+byId('eff').innerHTML='<table><thead><tr><th>单项及组合对照</th><th>有效配对</th><th>四维均分差</th><th>95% 区间</th><th>胜 / 平 / 负</th><th>历史利用差</th><th>整体分差</th></tr></thead><tbody>'+Object.entries(data.summary.effects).map(([k,e])=>'<tr><td>'+data.versus[k]+'　'+k[2]+' → '+k[0]+'</td><td>'+e.paired+'/'+e.n+'</td><td>'+diff(e.delta[0])+'</td><td>['+e.ci.map(x=>diff(x)).join(', ')+']</td><td>'+e.win_tie_loss.join(' / ')+'</td><td>'+diff(e.delta[1])+'</td><td>'+diff(e.delta[5])+'</td></tr>').join('')+'</tbody></table>'
+function show(){
+const r=rows[sel.selectedIndex],peer=rows.find(t=>t.row===r.peer),k=cmp.value,a=k[2],b=k[0]
+const x=r.views[a].values[0],y=r.views[b].values[0]
+byId('stem').innerHTML='<div class="sub">训练第 '+r.row+' 行　/　题 '+r.qid+'　/　同题配对第 '+r.peer+' 行　<span class="badge">四维均分差 '+(x&&y?diff(y-x):'缺失')+'</span></div><h2>'+esc(r.stem)+'</h2><div class="sub">固定预测　'+esc(r.prediction)+'　·　'+esc(r.strategy)+'</div>'
+byId('both').innerHTML=[a,b].map(t=>{
+const v=r.views[t],old=t==='A'?'old':'new'
+let h='<article><h3>'+t+'　'+data.names[t]+'</h3><div class="context"><b>答对的旧题 '+r[old]+'</b>　'+esc(r[old+'_stem'])+'</div>'
+if('MPX'.includes(t))h+='<div class="context"><b>数学联系</b>　'+esc(r.shared+'。'+r.delta)+'</div>'
+if('PX'.includes(t))h+='<div class="context"><b>追问重点</b>　'+esc(t==='P'?r.focus:peer.focus)+'</div>'
+return h+'<div class="quote">'+esc(v.content)+'</div><div class="stats">'+v.values.map((z,i)=>'<span>'+data.cols[i]+'<strong>'+fmt(z,i===0?2:0)+'</strong></span>').join('')+'</div><small>输入 '+v.prompt_tokens+' · 输出 '+v.reply_tokens+' tokens'+(v.reused?' · 与 B 输入完全一致，复用回复':'')+'</small><details style="margin-top:12px"><summary>查看裁判原评语</summary><p>'+esc(v.reason||'未返回有效评语')+'</p></details></article>'}).join('')
+byId('gold').innerHTML='<p>'+esc(r.reference)+'</p><small>原诊断　'+esc(r.diagnosis_gold)+'</small>'
+byId('notes').textContent=data.notes[r.row]
+if(location.hash!=='#'+r.row+'/'+k)location.hash=r.row+'/'+k
+}
+const [id,contrast]=location.hash.slice(1).split('/')
+sel.value=rows.some(r=>String(r.row)===id)?id:'154'
+cmp.value=Object.hasOwn(data.versus,contrast)?contrast:'M-B'
+sel.onchange=cmp.onchange=show
+for(const [id,d] of [['prev',-1],['next',1]])byId(id).onclick=()=>{sel.selectedIndex=(sel.selectedIndex+d+rows.length)%rows.length;show()}
+byId('peer').onclick=()=>{sel.value=rows[sel.selectedIndex].peer;show()};show()
+</script></html>

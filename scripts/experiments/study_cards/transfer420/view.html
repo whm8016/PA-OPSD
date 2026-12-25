@@ -1,0 +1,49 @@
+<!DOCTYPE html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>420 条训练样本 · 旧题匹配复核</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;background:#f1f4f7;font:16px/1.65 "Microsoft YaHei",sans-serif;color:#18304b;padding:24px;max-width:1170px}
+h1{font-size:28px;margin:0}h2{margin:0 0 8px;font-size:19px}small,label,.sub{font-size:14px;color:#526579}p{margin:7px 0}
+nav,section,details{border:1px solid #d3dde6;background:white;padding:17px 21px;margin-top:14px;border-radius:10px;overflow-wrap:anywhere}
+nav{display:flex;gap:9px;flex-wrap:wrap;align-items:center}button,select,input{font:inherit;color:inherit;background:white;border:1px solid #b9c8d7;border-radius:6px;padding:4px 10px}button,summary,select{cursor:pointer}button:hover{background:#e6f5f3}input{width:92px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.b{border-top:4px solid #098678}.a{border-top:4px solid #8b99a9}b{color:#00766b}
+img{max-height:156px;max-width:95%;margin:8px;vertical-align:middle}.form{background:#eff6fa;padding:9px 12px;border-radius:6px}
+summary{font-weight:bold}details details{border-radius:0;border-width:1px 0 0;padding:10px 0;margin:0}details>p{font-size:15px}a{color:#146a77} @media(max-width:700px){.grid{display:block}body{padding:12px}nav,section,details{padding:12px}}
+</style>
+<h1>旧题能帮学生解决哪一步？</h1>
+<div class="sub">LongTutor　/　420 条训练样本　/　按个人作答历史复核　·　首选只用此前有答对且无答错的同构题或变式。行号对应原始训练文件。</div>
+<nav><label>样本行 <input id="num" type="number" min="1" max="420"></label><button id="go">查看</button><button id="back">上一条</button><button id="next">下一条</button>
+<select id="pick"><option value="">全部变化</option><option>更换</option><option>补上</option><option>撤下</option><option>延续</option><option>仍空</option></select><span id="count"></span></nav>
+<p class="sub">示例　<a href="#11">四格面积</a>　<a href="#263">同构题恢复</a>　<a href="#406">单位产出</a>　<a href="#206">保留错题，首选留空</a></p>
+<main></main>
+<script>
+const D=/*DATA*/, $=q=>document.getElementById(q),esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+function item(q){
+ const v=D.items[q],photos=v.images.map(n=>D.imgs[n]?'<img alt="'+esc(n)+'" src="'+D.imgs[n]+'">':esc(n)).join('');
+ return '<p>'+esc(v.stem.replace(/question_\d+-image_\d+/g,'')).replaceAll('\n','<br>')+'</p>'+photos+'<p>'+Object.entries(v.options||{}).map(([k,x])=>esc(k+' '+x)).join('　')+'</p>'+(v.profile?'<div class="form">'+esc(v.profile[1])+'</div>':'')+(v.warning?'<small>资料提示　'+esc(v.warning)+'</small>':'')
+}
+let idx=11;
+function show(i){
+ if(!Number.isInteger(i)||i<1||i>420)return;
+ idx=i;$('num').value=i;let x=D.cases[i-1],b=x.current,list=D.byrow[i]||[];
+ if($('pick').value&&x.change!==$('pick').value)$('pick').value='';
+ $('count').textContent=pool().length+' 条';
+ const pair=a=>D.pairs[a+'_'+b];
+ function info(a){
+ let p=pair(a),z=list.find(t=>t.old===a);
+ return '<small>原判 '+p.previous+'　·　'+esc(z.events.map(t=>'第 '+t.position+' 条　'+t.time.replace('T',' ')+' '+(t.correct?'答对':'答错')).join(' / '))+'</small>'+item(a)+'<p><b>'+p.kind+'　</b>'+esc(p.shared)+'</p><p>'+esc(p.delta)+'</p>'
+ }
+ function card(a,prev){
+ return '<section class="'+(prev?'a':'b')+'"><h2>'+(prev?'原表首选':'本次首选')+'　'+(a?'#'+a:'留空')+'</h2>'+(a?info(a):prev?'原表没有可用的答对类比。':esc(x.reason))+'</section>'
+ }
+ let html='<section><h2>第 '+i+' 行　当前题 #'+b+'　<b>'+x.change+'</b></h2><small>仅看 '+esc(x.cutoff.replace('T',' '))+' 之前的异题记录</small>'+item(b)+'</section><div class="grid">'+card(x.previous,1)+card(x.selected,0)+'</div>';
+ html+='<details><summary>查看本行全部候选与取舍（'+list.length+'）</summary><p>同构按相同求解模板判定。变式需说清条件或目标怎样变。步骤仅供复核。同级按最近一次答对排序，时间完全相同时按题号升序展示，无优劣之分。原判“未入表”表示此次补查。</p>';
+ for(let t of list.slice().sort((a,b)=>['可选','仅步骤','仅有答错','对错并存','暂停','不选'].indexOf(a.use)-['可选','仅步骤','仅有答错','对错并存','暂停','不选'].indexOf(b.use))){
+ let p=pair(t.old); html+='<details><summary>#'+t.old+'　'+p.previous+' → '+p.kind+'　'+t.use+'</summary>'+info(t.old)+'</details>'
+ }
+ document.querySelector('main').innerHTML=html+'</details><p class="sub">原表首选取自旧结构表中排第一的答对候选。原首选栏也显示本次的复核判断。题目数据仅供离线核对，未生成辅导回复或评分。</p>';
+}
+function pool(){return D.cases.filter(x=>!$('pick').value||x.change===$('pick').value).map(x=>x.row)}
+function jump(i){if(i>=1&&i<=420){location.hash=i;show(i)}}
+$('pick').onchange=()=>jump(pool()[0]);$('go').onclick=()=>jump(+$('num').value);$('num').onkeydown=e=>{if(e.key==='Enter')$('go').click()};
+function move(d){let p=pool();jump(p[(p.indexOf(idx)+d+p.length)%p.length])}
+$('next').onclick=()=>move(1);$('back').onclick=()=>move(-1);onhashchange=()=>show(+location.hash.slice(1)||11);show(+location.hash.slice(1)||11)
+</script></html>

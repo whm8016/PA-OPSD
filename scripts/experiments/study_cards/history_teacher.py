@@ -169,7 +169,7 @@ def run(plan, model_path, pin, out):
     def batch(group, arm):
         prompts = [op.ids(tok, r["views"][arm]) for r in group]
         with torch.autocast("cuda", dtype=torch.bfloat16):
-            outputs = generate(model, prompts, tok)
+            outputs = generate(model, prompts, tok, max_new_tokens=info["budget"])
         return [
             {
                 "id": r["id"],

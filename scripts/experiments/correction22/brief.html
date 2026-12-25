@@ -1,0 +1,71 @@
+<!doctype html><html lang="zh-CN"><head>
+<meta charset="utf-8"><title>LongTutor 首次教学回复 · 420 SFT 续训结果</title>
+<style>
+@page{size:A4;margin:0}
+:root{--ink:#132f38;--green:#006e62;--fox:#ad4719;--muted:#445e65;--line:#c7d4d0}
+*{box-sizing:border-box}
+body{font:15px/1.65 "Microsoft YaHei",sans-serif;color:var(--ink);width:210mm;margin:0;background:white;font-variant-numeric:tabular-nums}
+main{padding:39px 43px 22px}
+p,h1,h2,h3{margin:0}
+.row,.pair{display:flex;align-items:center;justify-content:space-between;gap:16px}
+header{padding-bottom:15px;border-bottom:2px solid var(--ink)}
+header .row{font:600 13px/1.5 "Segoe UI","Microsoft YaHei",sans-serif;letter-spacing:.06em;color:var(--green)}
+h1{font-size:30px;line-height:1.37;letter-spacing:.01em;margin:14px 0 8px;font-weight:bold}
+.lead{font-size:16px;line-height:1.7}
+section{margin-top:21px}
+h2{font-size:19px;line-height:1.4;margin:0 0 11px;font-weight:700}
+h2 span{color:var(--green);font:700 17px "Segoe UI";display:inline-block;margin-right:9px}
+h3{font-size:15.5px;margin:0 0 4px}
+.plot{background:#f3f6f4;padding:6px 13px 9px;border-radius:5px;font-family:"Segoe UI","Microsoft YaHei",sans-serif}
+.line{display:grid;align-items:center;grid-template-columns:104px 69px 62px 75px 214px 1fr;line-height:1.2;min-height:35px;border-bottom:1px solid #d9e3e1;font-size:15px;text-align:right}
+.line strong{text-align:left;font-weight:600}
+.line>span:last-child{font-size:14px}
+.line.kl{border:0}
+.line.ce b,.line.ce strong{color:var(--green)}
+.line.ce .axis{color:var(--green)}
+.line .axis{height:34px;position:relative;margin:0 8px;color:#49646a}
+.axis b{background:#8aa09f;display:block;position:absolute;left:31.25%;width:1px;top:0;bottom:0}
+.axis span{display:block;position:absolute;top:16px;height:2px;background:currentColor}
+.axis span:before,.axis span:after{position:absolute;top:-3px;width:1px;height:8px;background:currentColor;content:""}
+.axis span:before{left:0}.axis span:after{right:0}
+.axis i{display:block;position:absolute;top:12px;height:10px;width:10px;transform:translateX(-50%);background:currentColor;border-radius:6px}
+.head,.head>span:last-child{font-size:13px;color:var(--muted);min-height:30px}
+.ticks{margin:0 8px;display:flex;justify-content:space-between;font-size:11.5px;position:relative}
+.ticks i{position:absolute;font-style:normal;left:31.25%;transform:translateX(-50%)}
+.note{margin-top:7px;color:var(--muted);font-size:13px;line-height:1.55}
+.comp{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:13px}
+.comp>div{border-top:1px solid var(--line);padding-top:9px}
+.comp p{font-size:14px}
+.finding{padding:12px 16px;border-left:4px solid var(--fox);background:#fdf4eb}
+.finding b{color:#933a10}
+.example{font-size:14px;margin-top:8px}
+.foot{border-top:2px solid var(--ink);padding-top:12px;margin-top:20px;font-size:14.5px}
+footer{margin-top:12px;border-top:1px solid var(--line);padding-top:10px;font-size:12.5px;color:var(--muted);line-height:1.55}
+</style></head>
+<body><main>
+<header><div class="row"><span>LONGTUTOR　/　首次教学回复</span><span>2026 年 12 月 20 日</span></div>
+<h1>首答涨了分，在线纠错的贡献还没证实</h1>
+<p class="lead">三组里纯 CE 最高，比原来的 420 SFT 提高 0.277 分。可是它只用了 13 份新改稿，其余 115 份仍学完整示范。前轮只学示范为 3.171 分，这次是 3.136 分。</p>
+</header>
+<section>
+<h2><span>01</span>同一批 140 名学生，拿掉教师材料后比较</h2>
+<div class="plot">
+<div class="line head"><strong>训练办法</strong><span>采纳修改</span><span>均分</span><span>减起点</span><div class="ticks"><span>−0.25</span><i>0</i><span>+0.55</span></div><span>差值的 95% 区间</span></div>
+@@ROWS@@</div>
+<p class="note">起点 @@BASE@@ 分。圆点表示各组相对起点的分差，竖线为零。训练用同一批 128 人，各 32 步。开发按同人作差，再按 92 个题号整组重抽 20,000 次。各组 140 份全部有效，起点为追加对照。</p>
+<div class="comp">
+<div><h3>加一半自蒸馏有没有用？</h3><p>预定主比较为各半减纯 CE，均分差 @@MAIN@@，区间 @@MAINCI@@。目前看不出各半有优势。</p></div>
+<div><h3>增加纠错比只学示范好吗？</h3><p>这轮纯 CE 减前轮完整示范，差 @@DEMO@@，区间 @@DEMOCI@@。暂时无法确认有额外收益。</p></div>
+</div>
+</section>
+<section><h2><span>02</span>为什么指出了算式错误，训练却在改过渡词？</h2>
+<div class="finding"><b>第 2288 题</b>　被除数和除数之和等于 2019。左边减 19，右边也应改成 2000。DeepSeek 指对了，但接写先把“即”换成“注意”。纯 KL 只在这里学教师的词表概率，后面的 2000 没有直接监督。</div>
+<p class="example">三组共采纳 48 次改稿，10 次主要针对数学。实际带上批评做 KL 的 5 次，切点的新词分别为“从”“你能”“注意”“另一个”“先”。要核对关系或算式，就要找到出错的那一步。</p></section>
+<section><h2><span>03</span>回到学生听到的那句话</h2>
+<div class="comp">
+<div><h3>能给出具体下一步，但仍会讲错</h3><p>相对起点，纯 CE 给出可行一步且不代答的回复从 65 增至 94 份。另与前轮完整示范对读，86 份纯文字题的明确数学或条件错从 40 减至 25。初读口径的区间跨零，需独立复核。</p></div>
+<div><h3>找到旧题之后，还要知道能说什么</h3><p>89 人的卡上已有能借用的旧题，纯 CE 只有 17 人能正确联系旧题、给出一步、不代答、不编经历且自然收尾。全组有 75 份从作答结果推断了没有证据的做法、速度或熟练程度。</p></div>
+</div></section>
+<div class="foot"><b>下一轮保留 OPSD 和自进化。</b> 先把可核实的数学关系和真实历史交给教师，检查它在错处是否偏向正确词，再看去掉提醒后，学生模型能否独立说对。暂不把当前各半配方扩到 420 人。</div>
+<footer>LongTutor 官方 Content 四维均分，北邮 deepseek-v4-flash，1–5 分。数学与历史由 Codex 打乱组别读稿，不能代替独立教师评价。固定上游诊断，单种子，封存集未用。未测多轮或真实学习增益。</footer>
+</main></body></html>

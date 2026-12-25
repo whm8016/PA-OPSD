@@ -1,0 +1,29 @@
+<!DOCTYPE html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>同一道题，导师怎么教 · LongTutor</title>
+<style>
+*{box-sizing:border-box}body{max-width:1160px;margin:32px auto;padding:0 20px;font:16px/1.72 "Microsoft YaHei",sans-serif;color:#16314a;background:#f4f6f7}h1{font-size:30px;letter-spacing:.5px;margin:6px 0 12px}header{color:#077061;font-weight:bold;letter-spacing:2px}small,footer{color:#51667a;font-size:14px}
+nav{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:20px 0}button,input,select{font:inherit;border:1px solid #bbcad3;color:#143449;border-radius:6px;padding:6px 12px;background:white}button,select,summary{cursor:pointer}button:hover{color:#fff;background:#116759}button:disabled{opacity:.45}input{width:82px}main{display:grid;gap:16px;grid-template-columns:1fr 1fr;margin:16px 0}article,section{border:1px solid #d5dfe4;border-radius:12px;padding:20px;background:white}article{white-space:pre-wrap;overflow-wrap:anywhere}article+article{border-top:4px solid #187667}article:first-child{border-top:4px solid #3e6491}summary{color:#116759;padding-top:8px}details div{white-space:pre-wrap;font-size:14px;margin:12px 0}b{color:#126151}p{margin:6px 0 12px;white-space:pre-wrap}h2{font-size:18px;margin:12px 0 5px}footer{margin-top:15px}select{max-width:100%}@media(max-width:750px){main{grid-template-columns:1fr}h1{font-size:24px}body{margin:16px auto;padding:0 12px}}
+</style>
+<header>LONGTUTOR　/　开发集 140 人</header>
+<h1>同一道题，导师怎么教</h1>
+<small>同一位学生、同一条学情卡，切换模型看原始首答。保留全部题号、截断及错误。</small>
+<nav><button id="prev">上一人</button><input type="number" min="1" max="140" aria-label="开发序号" id="idx"><button id="next">下一人</button>　<button data-i="19">追及问题 · 19</button><button data-i="140">倍数问题 · 140</button><button data-i="6">邮票问题 · 6</button></nav>
+<section><p id="question"></p><details><summary>展开当时可引用的旧题与作答结果</summary><div id="old"></div></details></section>
+<main><article><select id="left" aria-label="左组"></select><h2 id="lscore"></h2><small id="ls"></small><p id="lbody"></p></article><article><select id="right" aria-label="右组"></select><h2 id="rscore"></h2><small id="rs"></small><p id="rbody"></p></article></main>
+<footer>Content 为历史、策略、连贯、易懂四项均分。教学分取自原版 LongTutor 脚本和北邮 DeepSeek 裁判。数学为各轮 AI 首读，限 86 人文字题，跨轮标签存在差异。缺评分或未标记显示为“—”。只评导师第一条回复。</footer>
+<script>
+const [labels,rows]=/*DATA*/;
+const el=id=>document.getElementById(id);
+let index=19;
+for(const id of ['left','right'])for(const [key,text] of Object.entries(labels))el(id).add(new Option(text,key));
+el('left').value='sft';el('right').value='first';
+function show(i){
+index=Math.max(1,Math.min(140,Math.round(i)||19));let r=rows[index-1];el('idx').value=index;el('prev').disabled=index==1;el('next').disabled=index==140;
+el('question').textContent=r.q.replaceAll('$$','');el('old').textContent=r.history.join('\n\n').replaceAll('$$','')||'无可引用历史';
+for(let id of ['left','right']){let k=id[0],val=r.data[el(id).value],s=val.scores;el(k+'score').textContent='Content '+(s.length?(s.reduce((a,b)=>a+b,0)/4).toFixed(2):'—')+'　·　'+val.mark;
+el(k+'s').textContent=s.length?'历史 '+s[0]+'　策略 '+s[1]+'　连贯 '+s[2]+'　易懂 '+s[3]:'本组未新增外部评分';el(k+'body').textContent=val.reply||'（空回答）'}}
+el('prev').onclick=()=>show(index-1);el('next').onclick=()=>show(index+1);
+for(let id of ['left','right','idx'])el(id).onchange=()=>show(+el('idx').value);
+for(const b of document.querySelectorAll('button[data-i]'))b.onclick=()=>show(+b.dataset.i);
+show(Number(location.hash.slice(1))||19)
+</script></html>

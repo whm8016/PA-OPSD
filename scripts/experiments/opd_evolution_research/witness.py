@@ -1,0 +1,92 @@
+"""Independent calculations for the 63 text-only development tasks. Scoring host only."""
+from itertools import product,permutations,combinations,combinations_with_replacement
+from .common import *
+def verify():
+    out={}
+    def one(q,a,expect):
+        assert a==expect,(q,a,expect)
+        assert str(q) not in out
+        out[str(q)]=str(a)
+    def solve(test,low=0,high=601):
+        a,=[x for x in range(low,high) if test(x)]
+        return a
+    one(177,{(x+y)%2 for x,y in product(range(-7,10,2),repeat=2)},{0})
+    one(181,(1+1999)%2,0)
+    one(187,any(sum(c)==30 for c in combinations([7]*5+[5]*4+[3]*3,5)),False)
+    # n is Beijing to Guangzhou. Shanghai to Guangzhou is 4-n.
+    one(232,min((800*(10-n)+500*n+700*(2+n)+1000*(4-n),n) for n in range(5)),(11000,4))
+    one(255,solve(lambda x:4*(x-2)==22+3*x),30)
+    one(366,solve(lambda x:4*x+2*(25-x)==80),15)
+    one(374,solve(lambda x:(x/2+20)/2==20),40)
+    one(405,62-(46-6),22)
+    one(409,[3+3-3/3,3-3*3/3,3/3+3/3,3*3+3-3],[5,0,2,9])
+    one(435,sum(sum(z)==9 for z in combinations_with_replacement(range(1,10),3)),7)
+    one(439,(57*99+57,67*47+52*67+67),(5700,6700))
+    one(441,solve(lambda x:x+(x-10)==50),30)
+    one(443,len(list(permutations(range(4)))),24)
+    one(1035,solve(lambda x:3*(x-12)==x),18)
+    one(1052,list(range(3,200,10))[14],143)
+    n=solve(lambda x:2*x-10==x-2);one(1063,(n,n-2),(8,6))
+    one(1105,solve(lambda x:x+10==3*(80-x-6),0,81),53)
+    n=solve(lambda x:3*x-20==x+20+10)
+    one(1106,(3*n,n),(75,25))
+    one(1217,solve(lambda x:x/2+150-50==300),400)
+    a=list(range(4,101,3));one(1263,(a[9],a.index(49)+1),(31,16))
+    border=lambda n:sum(min(i,j)==0 or max(i,j)==n-1 for i,j in product(range(n),repeat=2))
+    one(1267,border(16),60)
+    one(1296,6*solve(lambda x:6*x-10==8*x-24)-10,32)
+    one(1309,[1-3+4-5+6,1+3-4-5+6,1+3+4+5-6,1-3-4-5+6],[3,1,7,-5])
+    one(1337,solve(lambda x:x==2*(561-40+10-x)),354)
+    one(1510,sum(10**i-1 for i in range(1,6)),111105)
+    a=solve(lambda x:7*x-6==43)
+    one(1525,(43+7*a==6,6+7*a==43,7*a-43==6),(False,False,True))
+    # Two parity vectors have even componentwise sum exactly when equal.
+    pts=list(product(range(2),repeat=3));assert all((a==b)==all((x+y)%2==0 for x,y in zip(a,b)) for a,b in product(pts,repeat=2))
+    one(1833,len(pts)<9,True)
+    one(1982,solve(lambda x:x+20==2*(100-x)),60)
+    one(2119,6*(solve(lambda n:6*(n+3)==8*(n-3))+3),144)
+    one(2190,solve(lambda x:18*x==4*(7+x)),2)
+    one(2277,solve(lambda x:x+6==3*(x-6)),12)
+    one(2278,30-solve(lambda x:30-5==x+5),10)
+    one(2287,solve(lambda x:divmod(137,x)==(22,5),1),6)
+    one(2379,[5+5/5,5-5/5,5+5*5,5-5*5],[6,4,30,-20])
+    one(2396,sum(sum(z)==10 for z in product(range(1,11),repeat=3)),36)
+    d=solve(lambda x:6*x+3+x+6+3==68)
+    one(2431,6*d+3,51)
+    one(2432,divmod(7985,135),(59,20))
+    from decimal import Decimal
+    a,b=map(Decimal,('0.90','0.900'));one(2534,(a==b,a.same_quantum(b)),(True,False))
+    one(2569,[1+2+3,1+2-3,1+2*3,1-2+3],[6,0,7,2])
+    one(2669,len(list(permutations(range(3)))),6)
+    t=solve(lambda x:4*x+2*(45-x)==136);one(2715,(t,45-t),(23,22))
+    one(2850,[sum(a+b==6 for a,b in combinations_with_replacement(range(m,7),2)) for m in [0,1]],[4,3])
+    one(2999,[(x,y) for x,y in product(range(1,62),repeat=2) if x-(y-x)==4 and y+(y-x)==61],[(23,42)])
+    one(3010,all(a*a*1==a**2 for a in range(-10,10)),True)
+    one(3015,sum(a for a in range(1,41) if a%4 in (0,1)),410)
+    one(3500,[a%4 for a in range(1,41) if a//4==9],[0,1,2,3])
+    one(3641,solve(lambda x:x+2*x+2==320),106)
+    one(3650,(border(15),15**2),(56,225))
+    one(3669,border(solve(lambda x:border(x)+border(x-2)==48,4,20)),28)
+    one(3816,solve(lambda x:10*x-(x-90)==3240),350)
+    import datetime
+    one(4074,(datetime.date(2018,10,1)+datetime.timedelta(days=27)).weekday(),6)
+    one(4086,[(x,y) for x,y in product(range(97),repeat=2) if 2*(x-y)==2*y-(x-y)==48],[(60,36)])
+    one(4144,180-30-30,120)
+    one(4209,solve(lambda t:40*(t-8)+50*(t-10)==350,10,24),13)
+    one(4221,[max(40,a,140-a) for a in [70,50,30]],[70,90,110])
+    one(4328,solve(lambda x:2*x+3*x+2==30+6*x-8*x),4)
+    one(4346,solve(lambda x:7*x-17==39),8)
+    one(5562,64*20+75*25,3155)
+    one(5697,7*solve(lambda x:7*x-24==x+24),56)
+    one(5928,solve(lambda x:2*(x-2)+2==x+1),3)
+    one(6602,(90-86)+39,43)
+    one(6826,solve(lambda x:10*x-60==30,0,10),9)
+    x=solve(lambda x:x*x==121);one(6937,(x,x,(x+1)**2-121),(11,11,23))
+    return out
+def run(out,deploy):
+    witness=verify()
+    refs=rows(use(deploy,'checks.jsonl'))
+    assert len(witness)==63 and set(witness)=={x['q'] for x in refs}
+    lines(out/'samples.jsonl',[dict(x,check=witness[x['q']]) for x in refs])
+    write(out/'info.json',dict(deploy=deploy,items=len(refs),api=0,steps=0))
+    print(len(refs))

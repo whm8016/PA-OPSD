@@ -12,6 +12,7 @@ from pathlib import Path
 from scripts.experiments.gold_evidence_first import data
 
 PREFIX = "scripts.experiments.study_cards."
+CONTENT_LIMIT = 512
 ARMS = {
     "base": None,
     "jsd": ("jsd", "step"),
@@ -75,7 +76,7 @@ def worker(args):
         "arm": args.arm,
         "phase": args.phase,
         "greedy": True,
-        "max_new_tokens": 192,
+        "max_new_tokens": CONTENT_LIMIT,
     }
     info["batch_size"] = 4 if args.phase == "extended" else 1
     if args.adapter:
@@ -136,11 +137,11 @@ def worker(args):
                 file.flush()
 
 
-def generate(model, prompts, tok):
+def generate(model, prompts, tok, *, max_new_tokens=CONTENT_LIMIT):
     import torch
 
     width = max(map(len, prompts))
-    if width + 192 > 32768:
+    if type(max_new_tokens) is not int or max_new_tokens <= 0 or width + max_new_tokens > 32768:
         raise ValueError("Generation exceeds context")
     device = next(model.parameters()).device
     pad = tok.eos_token_id
@@ -152,7 +153,7 @@ def generate(model, prompts, tok):
     seq = model.generate(
         inputs,
         attention_mask=mask,
-        max_new_tokens=192,
+        max_new_tokens=max_new_tokens,
         do_sample=False,
         pad_token_id=pad,
         use_cache=True,

@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline';script-src 'unsafe-inline';base-uri 'none';form-action 'none'">
+<title>LongTutor · 一条纠正是怎样进入训练的</title>
+<style>
+*{box-sizing:border-box}body{background:#f6f5f1;color:#1d3032;margin:0;font:16px/1.72 "Microsoft YaHei UI",system-ui,sans-serif}main{max-width:1160px;margin:auto;padding:26px 28px 60px}
+.brand,#number{font-size:13px;font-weight:700;letter-spacing:.06em;color:#356261}
+h1{font-size:clamp(24px,3.5vw,35px);letter-spacing:-.03em;line-height:1.4;margin:.2em 0}
+nav{display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding:14px 0 18px}
+button,select{font:inherit;font-size:15px;background:white;color:inherit;border:1px solid #b8c8c5;font-weight:600;border-radius:6px;min-height:41px;padding:7px 11px;cursor:pointer;max-width:100%}
+button:hover,button:focus-visible,select:focus-visible{outline:2px solid #3f7b6e}button:disabled{opacity:.48}
+#cases{flex:auto;min-width:0}.verdict{padding:13px 16px;border-left:5px solid #147261;background:#e1f1eb;margin:4px 0 18px;font-weight:600}.no{background:#f8ebd8;border-color:#ac6419}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
+h2{font-size:18px;margin:0 0 9px;line-height:1.4}h3{font-size:15px;color:#365d61;margin:12px 0 5px}
+p{margin:.35em 0}.brief{padding:14px 17px;background:#ebeeec;border-radius:7px}
+section{margin:16px 0 3px;min-width:0}.box{border:1px solid #d5ddd9;border-radius:7px;background:white;padding:16px 18px;min-width:0}
+.words{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.78}.compact{font-size:14px;color:#455e61}
+mark{padding:.1em 0;background:#ffe0ce;color:#852e13;font-weight:bold}details{border-top:1px solid #d5ddd9;margin-top:12px;padding:9px 0}summary{cursor:pointer;font-size:15px;font-weight:bold;color:#315e59}
+.metric{border-top:1px solid #ccd8d6;margin-top:17px;padding-top:12px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}
+.metric strong{font-size:25px;display:block;letter-spacing:-.02em;color:#135952;overflow-wrap:anywhere}.small{font-size:14px;color:#455e61}
+.strong{color:#175a50}footer{font-size:13px;color:#57696a;margin-top:20px}.text{font-variant-numeric:tabular-nums}#why{color:#5c402c}
+@media(max-width:720px){main{padding:16px 15px 42px}.row{grid-template-columns:1fr;gap:4px}.box{padding:13px}.metric{gap:10px}.metric strong{font-size:20px}.small,.compact{font-size:13px}#cases{width:100%;order:3}nav{gap:6px}button,select{font-size:14px}.words{font-size:15px}}
+#proposal mark{color:#125844;background:#d5f3e6}#evidence{color:#704300}#evidence:empty{display:none}
+#scale{margin-top:16px;background:#f2f6f3;border:1px solid #d7e4df;border-radius:6px;padding:13px 16px}#scale h3{margin:0 0 8px}#scale .flex{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}#alpha{width:100%;accent-color:#126b58;cursor:pointer}#scale button{min-height:32px;padding:4px 10px;font-size:14px}#trend{font-weight:700;color:#126751}#trend.minus{color:#983e14}#trend.zero{color:#4f6566}#weighted{font-variant-numeric:tabular-nums}
+</style>
+</head>
+<body>
+<main>
+<div class="brand">LONGTUTOR　/　首答纠错实验</div>
+<h1>一条纠正是怎样进入训练的</h1>
+<p id="number"></p>
+<nav aria-label="选择一条记录">
+<select id="arm" aria-label="训练组"></select>
+<select id="filter" aria-label="筛选"><option value="*">全部记录</option><option value="Y">通过的纠正</option><option value="N">回退的回答</option><option value="M">涉及数学的提议</option><option value="H">涉及历史的提议</option><option value="I">分叉落在错误引文内</option><option value="R">回退示范有数学问题</option><option value="U">回退示范的历史缺证</option></select>
+<select id="cases" aria-label="选择学生与题目"></select>
+<button id="prev">上一条</button><button id="next">下一条</button>
+</nav>
+<div class="verdict" id="verdict" aria-live="polite"></div>
+<div id="content">
+<div class="brief">
+<div class="words" id="stem"></div>
+<details><summary>查看这名学生当时可引用的历史</summary><div id="history" class="words small"></div></details>
+</div>
+<div class="row">
+<section class="box"><h2>Qwen 当时写了什么</h2><div class="words" id="draft"></div><p id="loc" class="compact"></p></section>
+<section class="box"><h2 id="reviewer">DeepSeek 提议的改法</h2><div id="why" class="words"></div><div id="proposalarea"><h3>保留原文开头，接上修改后的动作</h3><div id="proposal" class="words"></div><p class="small" id="splice"></p></div><details id="demopanel"><summary>展开实际使用的回退示范</summary><div class="words small" id="demo"></div></details></section>
+</div>
+<section class="box"><h2>Qwen 这一步学了什么</h2><div id="loss" class="text"></div>
+<p class="compact" id="review"></p>
+<p class="compact" id="evidence"></p>
+<details id="idea"><summary>查看备选讲法（未参与训练）</summary><p class="words" id="safer"></p><p class="compact">Codex 根据原题和可见历史另写的候选，未经独立教学审阅，未用于当前三组。</p></details>
+<div class="metric">
+<div><span class="small">CE 监督词数</span><strong id="ce"></strong></div>
+<div><span class="small">KL 监督位置数</span><strong id="kl"></strong></div>
+<div><span class="small">分叉位置 k</span><strong id="at"></strong></div></div>
+<div id="decision">
+<h3 id="pieces"></h3><p id="shift" class="text"></p>
+<div class="metric">
+<div><span class="small">学生模型偏好</span><strong id="student"></strong></div>
+<div><span class="small">带反馈教师偏好</span><strong id="teacher"></strong></div>
+<div><span class="small">反馈带来的变化</span><strong id="gain"></strong></div></div>
+<p class="compact">偏好为新词减旧词的 logit，正值代表更偏新词。变化是带反馈教师减同一教师原备课条件。这里观察到的是一次选词，不能据此判定整段教学质量。</p>
+<div id="scale">
+<h3>换个权重，这个位置会往哪边学？</h3>
+<div class="flex"><label for="alpha" id="weighted"></label><div><button id="onlykl">纯 KL</button> <button id="equal">各一半</button> <button id="onlyce">纯 CE</button></div></div>
+<input type="range" id="alpha" min="0" max="100" step="1" value="50">
+<div class="flex small"><span>更看重教师给出的概率</span><span>更看重核过的改法</span></div>
+<p id="trend" aria-live="polite"></p>
+<p id="calc" class="compact"></p>
+<p id="limits" class="compact"></p>
+</div>
+</div>
+</section>
+</div>
+<footer>本地离线查看 · 学生序号从 1 开始，字符和 token 均从 0 开始，区间右端不包含。每组使用相同学生顺序，后续采样会随训练分开。题面和历史省略公式外层标记，图片缺失处已标注。原始批评可能有误，未通过的提议不参与纠正。</footer>
+</main>
+<script id="data" type="application/json">**PAYLOAD**</script>
+<script>
+const $=x=>document.getElementById(x), info=JSON.parse($('data').textContent), txt=(k,s)=>$(k).textContent=s;
+const labels={ce:'纯 CE',kl:'纯 KL',mix:'各半混合'}, seq=Object.keys(info.groups);
+const fmt=x=>Math.abs(x)<1e-5?'0.000':(x>0?'+':'')+x.toFixed(3);
+const clean=s=>s.replace(/\$\$/g,'').replace(/question_\d+-image_\d+/g,'〔图未提供〕').replace(/\n{3,}/g,'\n\n');
+const status={invalid:'引文或改写未通过程序核对',gateway:'请求未获有效回执',length:'审稿超出长度上限'};
+for (const k of seq)$('arm').add(new Option(labels[k],k));
+function rebuild(keep){
+ const a=$('arm').value, m=info.meta[a],ls=info.groups[a],sel=$('cases'),f=$('filter').value,was=sel.value;
+ const ok=x=>f=='*'||f=='Y'&&x.accepted||f=='N'&&!x.accepted||f=='M'&&x.kind.includes('数学')||f=='H'&&x.kind.includes('历史')||f=='I'&&x.inside||f=='R'&&x.check?.flags.includes('数学或条件错误')||f=='U'&&x.check?.flags.includes('历史断言缺证');
+ sel.replaceChildren();
+ for (const x of ls.filter(ok))sel.add(new Option('第 '+(x.i+1)+' 人　题 '+x.q+'　'+(x.accepted?'通过':'回退'),x.i));
+ if(keep&&[...sel.options].some(v=>v.value===was))sel.value=was;
+ txt('number',(m.technical?'技术短批，不报效果':'420 SFT 起点')+'　·　'+m.accepted+' / '+m.n+' 份纠正通过　·　筛选后 '+sel.length+' 条');
+ draw();
+}
+function draw(){
+ const sel=$('cases'),a=$('arm').value,x=info.groups[a][Number(sel.value)];
+ $('prev').disabled=sel.selectedIndex<=0;$('next').disabled=sel.selectedIndex>=sel.length-1;
+ $('content').hidden=sel.length===0;
+ if(!sel.length){txt('verdict','没有符合条件的记录');return;}
+ let why=x.reason||status[x.category]||x.category;
+ $('verdict').className=x.accepted?'verdict':'verdict no';
+ txt('verdict','第 '+x.step+' 步　'+(x.accepted?'通过 · '+x.kind+'纠正':'回退 · '+why));
+ txt('stem',clean(x.question).replace(/^当前题\n\[(\d+)\]\n/,'第 $1 题　'));txt('history',clean(x.history.join('\n\n')));
+ const node=document.createElement('mark');node.textContent=x.claim[1];
+ $('draft').replaceChildren(x.claim[0],node,x.claim[2]);
+ txt('loc',x.qs?'引文字符 ['+x.chars.join(', ')+')，覆盖原稿 token ['+x.qs.join(', ')+')。'+(x.exact?'':'边缘跨词，按完整覆盖区间标出。'):'未取得可核验的逐字定位。');
+ txt('reviewer',x.proposal?'DeepSeek 提议的改法':'审稿结论');
+ txt('why',x.why||why);$('proposalarea').hidden=!x.proposal;
+ txt('proposal',x.proposal);txt('splice',x.proposal?'替换的原片段为「'+x.raw+'」':'');
+ if(x.accepted&&x.common!==undefined){
+    const added=document.createElement('mark');added.textContent=x.proposal.slice(x.common.length);
+    $('proposal').replaceChildren(x.common,added);
+ }
+ $('demopanel').hidden=!x.fallback;txt('demo',x.fallback);
+ txt('review',x.rationale?'当批改写复核（Codex AI）　'+x.rationale:'');
+ txt('evidence',x.check?'示范复核（Codex AI）　'+[x.check.source,...x.check.flags].join(' · ')+'。'+x.check.comments:'');
+ $('idea').hidden=!x.check?.suggested;txt('safer',x.check?.suggested||'');
+ const parts=[];
+ if(x.ce)parts.push(x.accepted?'CE 从首个不同词学到改法末尾':'CE 学固定示范及结束符');
+ if(x.kl)parts.push(x.accepted?'正向 KL 在分叉前用同一段原文，对齐冻结教师的下一词分布':'正向 KL 沿学生整稿对齐原备课教师');
+ txt('loss',parts.join('。')+'。'+(a=='mix'?'两项分别按自己的有效位置取均值，再各乘 0.5。':'只对这一项回传梯度。'));
+ txt('ce',x.ce);txt('kl',x.kl);txt('at',x.accepted?x.k:'—');
+ $('decision').hidden=!x.accepted;
+ if(x.accepted){
+ txt('pieces','原词「'+x.old+'」 ('+x.oldID+')　→　新词「'+x.new+'」 ('+x.newID+')');
+ txt('shift','学生模型在序列位置 '+x.first+'，冻结教师在 '+x.teacher_first+' 预测下一词。两者看到的回答前文相同，教师还看了备课和批评。'+(x.inside?'分叉在橙色引文范围内。':'分叉在橙色引文范围外。')+(x.common!==undefined?'绿色从首个不同词起标出改写的后文。':''));
+ txt('student',fmt(x.student));txt('teacher',fmt(x.teacher));txt('gain',fmt(x.shift));
+ const simulate=percent=>{
+   const u=x.forces,t=Number(percent)/100;$('alpha').value=percent;
+   const ce=t*u.ce/4,kl=(1-t)*u.kl/4,v=ce+kl;
+   const signed=n=>(n>=0?'+':'')+n.toFixed(6);
+   const pad=.0001/4,span=Math.max(Math.abs(u.lo-u.mix),Math.abs(u.hi-u.mix));
+   const radius=Math.max(pad,2*t*span/4+Math.max(0,1-2*t)*pad);
+   const unclear=Math.abs(v)<=radius;
+   txt('weighted','CE '+percent+'%　·　KL '+(100-percent)+'%');
+   $('trend').className=unclear?'zero':v<0?'minus':'';
+   txt('trend',(unclear?'接近抵消，方向未定':v>0?'更推向新词「'+x.new+'」':'更推向原词「'+x.old+'」')+'　'+signed(v));
+   txt('calc','CE 的局部作用 '+signed(ce)+'，KL 的局部作用 '+signed(kl)+'。CE 分摊到 '+u.ce_length+' 个词，KL 只对齐当前这一处。');
+   txt('limits',(u.paired_first?'首批三组看到了同一段原文。':'沿本组真实前文估算换权重的影响。')+'固定输出分数，比较新词减原词的负梯度，含批内除以 4。未重新训练，未乘学习率。实际更新还受其他位置和共享参数影响。');
+ };
+ $('alpha').oninput=e=>simulate(e.target.value);
+ $('equal').onclick=()=>simulate(50);$('onlyce').onclick=()=>simulate(100);$('onlykl').onclick=()=>simulate(0);
+ simulate(a==='ce'?100:a==='kl'?0:50);
+ }
+}
+$('cases').onchange=draw;$('filter').onchange=()=>rebuild(false);$('arm').onchange=()=>rebuild(true);
+$('prev').onclick=()=>{$('cases').selectedIndex--;draw()};$('next').onclick=()=>{$('cases').selectedIndex++;draw()};
+// Printed row numbers are 1-based. Never put an actual student identifier in a URL.
+function openCase(){
+ const link=/^#(mix|ce|kl)-([1-9]\d*)$/.exec(location.hash);
+ const valid=link&&seq.includes(link[1])&&Number(link[2])<=info.groups[link[1]].length;
+ $('arm').value=valid?link[1]:seq[0];
+ $('filter').value='*';rebuild(false);
+ if(valid){$('cases').value=String(Number(link[2])-1);draw()}
+}
+window.addEventListener('hashchange',openCase);openCase();
+</script>
+</body>
+</html>

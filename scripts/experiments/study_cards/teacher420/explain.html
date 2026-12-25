@@ -1,0 +1,44 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>题对关系怎么读</title>
+<style>
+*{box-sizing:border-box}body{font:16px/1.7 "Microsoft YaHei",sans-serif;color:#122c41;background:#f1f5f7;margin:0}main{max-width:1080px;margin:auto;padding:26px 20px 70px}h1{font-size:29px;line-height:1.4;margin:5px 0}h2{font-size:19px;line-height:1.5;margin:6px 0 10px}small,.sub{color:#53667a;font-size:14px}p{margin:7px 0}section,article,details{background:white;border:1px solid #cedae1;border-radius:10px;padding:16px 21px;margin:13px 0;overflow-wrap:anywhere}summary{font-weight:700;cursor:pointer}button,select{border:1px solid #97adba;border-radius:6px;font:inherit;padding:7px 12px;max-width:100%;color:inherit;background:white;cursor:pointer}
+button:hover{background:#ddf1ef}nav{display:flex;gap:7px;flex-wrap:wrap;margin:16px 0}
+h3{font-size:17px;margin:4px 0}.tip{background:#e9f5f0;border:1px solid #a2cbbf;border-radius:5px;padding:9px 14px;margin:8px 0}.warn{background:#fff4df;border-color:#edc88c}.label{color:#036454;font-weight:700}.bad{color:#994316}.main{border-left:5px solid #117868}.eq{font-family:Cambria,"Microsoft YaHei",sans-serif;font-size:18px}.examples{border-left:4px solid #425e85}a{color:#176080}
+@media(max-width:650px){main{padding:12px}section,article,details{padding:13px}h1{font-size:23px}button{font-size:14px}}</style>
+<main><small>LongTutor　/　训练侧逐人核查　/　420 人</small>
+<h1>这道旧题，能帮学生解决哪一步？</h1>
+<p>先看学生自己的旧题有没有答对，再看哪一步能借用、哪一步必须改。这里记录的是备课候选，不能据此认定学生的错因。</p>
+<details><summary>原表的“关系”“来源”“核查”分别是什么意思？</summary>
+<p><b>关系</b>是从旧题到当前题选出的一个主要对照点。例如“所求变化”表示要交的答案变了，“方向变化”表示多与少、加与减等方向变了。一对题可能同时有好几处变化。“局部步骤”只说明有部分运算可能共用。它没有说明两题整体接近。</p>
+<p><b>跨题关系表中的来源</b>指写法。逐对撰写是 Codex 针对这一对题单独写，规则归并是根据事先整理的题型、步骤和所求生成。两者都没有经过独立教师评审。</p>
+<p><b>历史题表中的来源</b>指单题的结构描述从哪里来。原表结构沿用过去的数学结构表，补充历史题编码由此次按题面整理，当前题逐题编码表示这道题也作为其他学生的当前题整理过。题干来自原题库，个人正误以实际记录为准。</p>
+<p><b>历史核查、当前核查</b>只涉及单道题的核对状态。算式成立不能证明这对题值得一起讲。“本题追问”属于备课建议。实测回复另见教师对照页。</p>
+<p>本次从学生本人的历史里遍历了 40,906 种不同的旧题到当前题组合。591 对被列出，其中 488 对标为局部步骤，5 对属同模板，17 对暂停。单个题对可以出现在多名学生的作答里，因此逐人展开后是 1,361 条。未入表的旧题也可能另有联系。</p></details>
+<nav><button data-i="45">45 行 · 所求变化</button><button data-i="154">154 行 · 方向变化</button><button data-i="42">42 行 · 弱关联</button><button data-i="263">263 行 · 同模板</button><button data-i="6">6 行 · 排序影响</button></nav>
+<label>选择原训练行　<select id="choice"></select></label>
+<section class="examples" id="current"></section>
+<div id="pair"></div><h2 id="head"></h2><div id="list"></div>
+<details><summary>为什么表中第一条未必是最适合的旧题？</summary>
+<p>先筛掉同题、同刻或未来记录，只把稳定答对且未停用的异题列为成功候选。原展示顺序优先同一步骤，再优先逐对撰写，再把局部步骤往后放，最后按最近的历史位置排。第二阶段采用了这个顺序，只选没有图片和已知问题的题。本批 32 人正好都采用第一候选。</p>
+<p>编写方式本身不代表教学价值。保留其他规则并取消逐对撰写优先时，301 名有成功候选的学生中有 7 人换了首选，本次 32 人中有 1 人变化。只复算了排序，未为替代方案再生成或评分。</p>
+<p>同模板的题可能最适合复习。排除它们是为了考查跨题迁移，不能解释成它们无教学价值。是否该用不同模板，应由当次教学目标决定。</p></details>
+<p class="sub">训练行号从 1 开始。题号是题库索引。“原位置”指个人 199 条历史中的顺序。该页不含姓名或账户信息。</p>
+</main>
+<script>
+const people=__DATA__, $=id=>document.getElementById(id), select=$('choice'), esc=v=>String(v??'未判定').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+for (const x of people)select.add(new Option('第 '+x.i+' 行　题 '+x.q+'　'+x.positive.length+' 道答对候选',x.i))
+function go(i){
+const x=people[i-1]; select.value=i
+$('current').innerHTML='<div class="sub">第 '+i+' 行　·　当前题 '+x.q+'　·　本次答错</div><h2>'+esc(x.stem)+'</h2><b>本题要处理的关系　</b><span class="eq">'+esc(x.expr)+'</span><p>本人有 '+x.positive.length+' 道答对候选。'+(x.best?'原排序排在首位的是 '+x.best+'。':'没有合格的成功经历，不应硬引旧题。')+'</p>'+(x.alt!==x.best?'<div class="tip warn">若去掉“逐对撰写优先”，第一候选会换成 '+x.alt+'。这个差别来自排序规则。</div>':'')
+let peer=people[x.peer-1]
+$('pair').innerHTML=''
+if(peer)$('pair').innerHTML='<section><h2>第二阶段只交换追问重点</h2><p>旧方法选 '+x.old+'，结构表选 '+x.best+'。两种选题方法都使用这个人答对过的旧题。</p><p><b>本人的追问重点　</b>'+esc(x.focus)+'</p><p><b>互换后用第 '+peer.i+' 行的重点　</b>'+esc(peer.focus)+'</p><p class="sub">比较这两种追问时，当前题、旧题 '+x.best+'、本人学情、诊断、教学策略和数学联系保持一致。只有追问重点改变。这两句是实验前写好的提示，不是模型回复。</p><button id="other">看同题第 '+peer.i+' 行的记录</button></section>'
+if(peer)$('other').onclick=()=>go(peer.i)
+$('head').textContent=x.hist.length?'本人记录中的 '+x.hist.length+' 道相关旧题':'没有已建立关系的旧题'
+$('list').innerHTML=x.hist.map(h=>{
+const ok=h.use==='可作答对类比', weak=h.kind==='局部步骤'
+return '<article class="'+(h.id===x.best?'main':'')+'"><div class="'+(ok?'label':'label bad')+'">旧题 '+h.id+'　·　原位置 '+h.status+'　·　'+h.use+(h.id===x.best?'　·　原排序第一':'')+'</div><h3>'+esc(h.stem)+'</h3><p class="eq">'+esc(h.expr)+'</p><div class="tip '+(weak||!ok?'warn':'')+'"><b>'+h.kind+'</b>　'+h.tier+(ok?'':'。本条不能说成学生以前做对的题。')+'</div><p><b>能借用什么　</b>'+esc(h.shared)+'</p><p><b>还要改什么　</b>'+esc(h.delta)+'</p>'+(ok?'<p><b>备课时可问　</b>'+esc(h.ask)+'</p>':'')+'<div class="sub">关系说明　'+h.mode+'<br>旧题结构　'+h.source+'</div></article>'
+}).join('')
+}
+select.onchange=()=>go(Number(select.value));for(const e of document.querySelectorAll('button[data-i]'))e.onclick=()=>go(Number(e.dataset.i))
+go(45)
+</script></html>

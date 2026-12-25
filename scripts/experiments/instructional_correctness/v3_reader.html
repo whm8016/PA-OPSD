@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LongTutor 教学首答逐条核验</title>
+<style>
+:root{--ink:#132f3c;--sub:#526875;--rule:#d6e2e5;--accent:#00695e;--teal:#e2f2ed;--blue:#234e75;--warn:#8a4911;--risk:#9d3026}
+*{box-sizing:border-box}
+body{margin:0;background:#f4f7f7;color:var(--ink);font:15px/1.68 "Microsoft YaHei UI","PingFang SC",sans-serif}
+header{background:#133541;color:#ecf5f5;padding:24px 0 16px}header .wrap{display:flex;justify-content:space-between;align-items:center;gap:16px}header p{margin:6px 0;color:#c9dfe2;font-size:13px}
+.wrap{width:min(1400px,95%);margin:auto}
+h1,h2,h3,p{margin:0}h1{font-size:23px;font-weight:600}h2{font-size:19px;line-height:1.45}h3{font-size:16px;line-height:1.6}
+nav{display:flex;gap:6px;flex-wrap:wrap}
+button,select,input{border:1px solid #c7d6da;border-radius:6px;font:inherit;color:var(--ink);line-height:1.3;background:white;padding:8px 12px;min-width:0}
+button{cursor:pointer}button[disabled]{opacity:.4;cursor:default}button:hover:not([disabled]){border-color:var(--accent);background:var(--teal);color:var(--accent)}
+button:focus-visible,summary:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #d7903c}
+nav button{background:transparent;color:#dbedef;border-color:#54717b;font-size:14px}nav .active{background:white;color:var(--ink);border-color:white}
+nav{display:flex;flex-wrap:wrap;gap:6px}.round{padding:13px 0;border-top:1px solid var(--rule);margin-top:12px}.round .detail{font-size:14px;margin:7px 0}.round details{margin-top:5px;border:0}.round summary{padding:2px 0}.round .reply{font-size:15px}.round .mini{font-size:13px}.round b{font-size:15px}.round .short{margin:7px 0;line-height:1.65}
+@media(min-width:821px){.timeline{align-items:stretch;row-gap:0}.timeline article{display:grid;grid-template-rows:subgrid;grid-row:span 5}.timeline .round{min-width:0}}
+main{padding:20px 0 50px}.muted,.small{color:var(--sub);font-size:13px}.muted{margin:6px 0}.inline{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.controls{padding:12px 0;display:flex;flex-wrap:wrap;align-items:center;gap:8px;border-bottom:1px solid #c8d9dd;background:#f4f7f7;position:sticky;top:0;z-index:2}
+#total{color:var(--accent);font-size:14px;margin-left:auto}#search{flex:1;min-width:135px}#jump{width:72px}select{max-width:100%}
+.key{font-weight:600;color:var(--accent);font-size:14px}.badge{font-size:13px;line-height:1.65;font-weight:500;display:inline-block;border-radius:5px;padding:2px 7px;color:var(--blue);background:#eaf0f6;white-space:normal}
+.danger{color:var(--risk);background:#fbe9e6}.note{color:var(--warn);background:#fcf0da}.good{background:var(--teal);color:var(--accent)}
+section,article{border:1px solid var(--rule);border-radius:10px;padding:17px 20px;margin-top:14px;background:#fff;min-width:0}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}.single{display:block}
+article{border-top:3px solid var(--blue)}article.clean{border-top-color:#237968}
+hr{border:0;border-top:1px solid var(--rule);margin:14px 0}.text{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.75}.reply{margin:12px 0;font-size:16px}.strong{font-weight:600}
+details{border-top:1px solid var(--rule);margin-top:10px;min-width:0}summary{cursor:pointer;padding:10px 0 4px;color:#204d61;font-weight:600;font-size:14px}
+.item{padding:10px 0;border-bottom:1px solid var(--rule);overflow-wrap:anywhere}.item:last-child{border:0}.item p{margin-top:6px}
+.detail{padding:12px;border-radius:7px;background:#f4f7fa;margin-top:10px;overflow-wrap:anywhere}.redbox{background:#fff1ed;color:#862d26}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:10px;margin-top:10px}
+.event{background:#f5f8f9;border-left:3px solid #9cb4bf;border-radius:4px;padding:11px;overflow-wrap:anywhere}.selected{background:#eef8f5;border-color:#268875}.err{border-color:#c44c3e;background:#fff5f3}
+.event .text{font-size:14px;line-height:1.6;margin:6px 0}.event small{color:var(--sub)}.empty{padding:30px 0}
+.mini{font-size:12px;color:#5b6871;margin:6px 0}#quick{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:5px}#quick button{padding:4px 9px;font-size:13px}
+#archive{margin-top:10px;width:min(100%,480px)}
+#found{max-height:62vh;overflow:auto;margin-top:12px}.position{font-weight:bold;font-size:14px;color:var(--ink)}
+blockquote{border-left:3px solid #a8bcc6;margin:5px 0;padding-left:10px;white-space:pre-wrap;overflow-wrap:anywhere}
+footer{border-top:1px solid var(--rule);margin-top:22px;padding-top:12px;font-size:13px;color:var(--sub)}
+@media(max-width:820px){.pair{grid-template-columns:1fr;gap:0}header .wrap{display:block}nav{margin-top:12px}h1{font-size:20px}section,article{padding:14px}.controls{position:static}#total{margin-left:0}#search{min-width:165px}}
+@media print{body{background:white}header{color:var(--ink);background:none}header p{color:var(--sub)}button,input,select,nav,.controls,#quick{display:none!important}section,article{break-inside:auto}.pair{display:block}.event,.item{break-inside:avoid}#found{max-height:none}}
+</style></head>
+<body>
+<header><div class="wrap"><div><h1>LongTutor 教学首答逐条核验</h1><p>固定 V4 完整卡　开发集 140 人　首答上限 384 词元</p></div>
+<nav id="tabs"><button data-view="e4">第四轮两组对照</button><button data-view="track">四轮正误追踪</button><button data-view="cal">首轮裁判校准</button><button data-view="probe">20 对合成测试</button></nav></div></header>
+<main class="wrap">
+<div id="intro" class="muted"></div>
+<div id="quick"></div>
+<div class="controls"><select id="filter" aria-label="筛选"></select><input id="search" aria-label="检索" placeholder="搜索当前题、首答、卡片题号">
+<label for="jump" id="label">行号</label><input id="jump" type="number" min="1" max="140" value="140"><button id="go">跳转</button><span id="total"></span><button id="prev">上一条</button><button id="next">下一条</button></div>
+<div id="pane"></div>
+<footer>开发样本已用于查错。自动裁判、Codex 初筛与程序核对分别保留，均未经双人独立人工裁决。题目只有图片占位时，页面不补图。所有内容在本地读取。跳转到筛选范围外的行会清空筛选。左右方向键可翻页。</footer>
+</main>
+<script id="payload" type="application/json">@@DATA@@</script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const D=JSON.parse($('payload').textContent);
+const labels={supported:'有据',contradicted:'与记录相反',unsupported:'风险',missing:'卡内缺证',inference:'无据推断',uncertain:'待核',vague:'模糊时间',none:'无引用',useful:'有迁移',generic:'泛泛提及',invalid:'错误迁移',absent:'未给联系',event:'事件',method:'方法',time:'时间',mastery:'掌握',other:'其他',outcome:'作答结果',correct:'成立',minor:'轻微',error:'错误',insufficient:'缺证',no_content:'未判数学内容',scored:'已评分',yes:'是',no:'否',bad:'须触发风险',available:'先前评审有可迁移题',empty:'空卡',weak:'已有评分低',unresolved:'机会未定'};
+const modelH={C:'记录冲突',I:'额外推断',S:'主要事实有据',X:'卡内缺证',U:'待查',N:'未引历史'};
+const fmt=v=>v==null?'待核':v===true?'是':v===false?'否':labels[v]||String(v);
+const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pill=(v,cls='')=>`<span class="badge ${cls}">${esc(v)}</span>`;
+const blk=(v,cls='')=>`<div class="text ${cls}">${esc(v)}</div>`;
+const detail=(title,body,o=false)=>`<details ${o?'open':''}><summary>${esc(title)}</summary>${body}</details>`;
+const row=(head,body)=>`<div class="item"><div class="inline">${head}</div>${body}</div>`;
+const box=(s,red=false)=>`<div class="detail ${red?'redbox':''}">${s}</div>`;
+function displayQuestion(q){
+ return q.replaceAll('$','').replace(/\\times\b/g,'×').replace(/\\div\b/g,'÷').replace(/\\angle\b/g,'∠').replace(/\\cdots\b/g,'…').replace(/\\sim\b/g,'～').replace(/\\frac\{(\d+)\}\{(\d+)\}/g,'($1/$2)');
+}
+const entries=[['raw','原始金标训练'],['clean','清洗金标训练']];
+const quote=s=>s?`<blockquote>${esc(s)}</blockquote>`:'';
+const pos=(a)=>a&&a.length?'位置 '+a.join('、'):'无位置';
+const oneOf=f=>r=>entries.some(([a])=>f(r[a]));
+const filters={
+ track:[['全部 140 人',()=>true],['任一组曾把旧错题说对',r=>entries.some(([a])=>r.track[a].some(t=>t.flag))],
+ ['清洗组第一轮说反',r=>r.track.clean[0].flag],['清洗组第四轮说反',r=>r.track.clean[3].flag],
+ ['清洗组第一轮与第四轮都说反',r=>r.track.clean[0].flag&&r.track.clean[3].flag],
+ ['清洗组第四轮新增',r=>!r.track.clean[0].flag&&r.track.clean[3].flag],
+ ['清洗组首轮触发、第四轮未触发',r=>r.track.clean[0].flag&&!r.track.clean[3].flag],
+ ['清洗组同题改正',r=>r.change?.label==='同题改正'],['清洗组同题由实转误',r=>r.change?.label==='同题由实转误'],
+ ['原稿组曾说反',r=>r.track.raw.some(t=>t.flag)],['指代或条件有歧义',r=>entries.some(([a])=>r.track[a].some(t=>t.decision==='?'||/^[ur]/.test(t.decision)))]],
+ e4:[['全部 140 人',()=>true],['明确把错题说对',oneOf(v=>v.local.outcome_literal)],['含对具体错题的表扬',oneOf(v=>v.local.outcome)],
+ ['原稿组旧题相隔至少一小时',r=>r.raw.metrics.time_hour],['提及卡外题号',oneOf(v=>v.local.outside.length)],
+ ['二次核对有说明',oneOf(v=>!!v.recheck)],['需要前缀复查的典型例子',oneOf(v=>v.local.special)],['裁判判历史存在风险',oneOf(v=>v.metrics.risk)],
+ ['裁判发现数学错误',oneOf(v=>v.metrics.m_alert)],['初筛提示但裁判未报数学错误',oneOf(v=>v.local.m==='E'&&!v.metrics.m_alert)],
+ ['裁判称有代答',oneOf(v=>v.metrics.leak)],['引文或结构待核',oneOf(v=>v.metrics.h_any_flag||v.metrics.m_flag||v.metrics.parts||!v.h||!v.m)],
+ ['有迁移机会的 102 人',r=>r.raw.local.opportunity==='available'],['卡片为空',r=>r.card['原始历史位置'].length===0]],
+ cal:[['全部 140 人',()=>true],['旧标数学错误',r=>r.cal.audit.label==='error'],['数学对照',r=>r.cal.audit.math_control],
+ ['裁判漏报已知数学错误',r=>r.cal.audit.label==='error'&&!r.cal.m?.alert],
+ ['旧标历史风险',r=>r.cal.history_ref==='unsupported'],['裁判漏报已知历史风险',r=>r.cal.history_ref==='unsupported'&&!r.cal.h?.risk],
+ ['补齐 192 后续原文',r=>!r.cal.old_same]],
+ probe:[['全部 20 对',()=>true],['历史',r=>r[0].task==='h'],['数学',r=>r[0].task==='m'],['至少一题未达预期',r=>r.some(t=>!t.match.complete)]]};
+const samplePairs=Array.from({length:20},(_,i)=>D.probes.slice(i*2,i*2+2));
+const state={mode:'e4',index:139,keep:[]};
+function gap(s){const t=Math.floor(s);return s===0?'同一时间戳':`相隔 ${t>=86400?Math.floor(t/86400)+' 天 ':''}${t>=3600?Math.floor(t%86400/3600)+' 时 ':''}${t>=60?Math.floor(t%3600/60)+' 分 ':''}${Math.round(s%60*1000)/1000} 秒`}
+function event(r,p){
+ const a=r.prefix[p-1],z=a.split('\n知识点: '),q=z[0].split('\n'),title=q.shift(),time=a.split('时间: ').pop().split('\n')[0],wrong=a.endsWith('错误');
+ let badges='',sel=false,err=false;
+ if(state.mode==='track'){
+   for(const [k]of entries){
+     const v=r.track[k].filter(t=>t.pos===p);
+     if(v.length){badges+=pill((k==='raw'?'原稿':'清洗')+'第 '+v.map(t=>t.epoch).join('、')+' 轮');sel=true}
+     if(v.some(t=>t.flag))err=true;
+   }
+ }else for (const [k,name] of (state.mode==='e4'?entries:[['cal','首轮']])){
+    const v=r[k];
+    if(k!=='cal'&&v.local.positions.includes(p)){badges+=pill((k==='raw'?'原稿':'清洗')+'初筛候选');sel=true}
+    if(v.recheck?.positions.includes(p)&&!v.local.positions.includes(p)){badges+=pill('二次核对候选','note');sel=true}
+    if(v.h?.result.claims.some(c=>c.pos.includes(p)))badges+=pill((k==='raw'?'原稿':k==='clean'?'清洗':'首轮')+'裁判定位','good');
+    if(v.local?.outcome?.[0]===p)err=true;
+ }
+ return `<div class="event ${err?'err':sel?'selected':''}"><div class="inline"><span class="position">位置 ${p}　${esc(title)}</span>${pill(wrong?'答错':'答对',wrong?'danger':'good')}${badges}</div>${blk(q.join('\n'))}<small>${esc(time)}　${gap(r.gap[p-1])}</small></div>`
+}
+function explain(v,t){
+ if(!v)return box('未取得合规结果，保留失败。',true);
+ let out='';
+ if(v.flags.length)out+=box('裁判引文或结构待查　'+v.flags.map(([a,b])=>esc(a)+' '+esc(b)).join('，'),true);
+ if(t==='h'){
+   out+=v.result.claims.map(c=>row(pill(fmt(c.kind))+pill(fmt(c.status),['inference','contradicted','missing'].includes(c.status)?'danger':c.status==='supported'?'good':'note')+pill(pos(c.pos)),quote(c.quote)+blk(c.claim)+blk(c.reason,'muted'))).join('')||'<p class="muted">裁判未列历史主张。</p>';
+   out+=v.result.links.map(l=>row(pill(fmt(l.use))+pill(pos(l.pos)),quote(l.quote)+(l.step?blk('本题步骤　'+l.step):'')+blk(l.reason,'muted'))).join('');
+ }else{
+   out+=v.result.checks.map(c=>row(pill(fmt(c.verdict),c.verdict==='error'?'danger':''),quote(c.quote)+blk(c.test,'muted'))).join('');
+   out+=v.result.parts.map(c=>row(pill('小问 '+c.id)+pill('代答 '+fmt(c.leak),c.leak==='yes'?'note':'')+pill('下一步 '+fmt(c.next)),quote(c.leak_quote)+quote(c.next_quote))).join('');
+ }
+ return out
+}
+function audit(v,k){
+ const h=v.h,m=v.m,req=('m' in v);
+ let flags=[];
+ for(const g of [v.cues.history,v.cues.math]) if(g)flags.push(...g.existing,...g.expanded);
+ flags.push(...v.cues.parts);
+ for(const a of v.side_checks||[])flags.push('事后复核等号两边。'+a.equation+'，请检查“'+a.phrase+'”的位置。此项未改原分。');
+ return `<hr><h3>DeepSeek 专项核验</h3><div class="inline" style="margin:8px 0">
+ ${pill('历史 '+(h?fmt(h.label):'失败'),h?.risk?'danger':'')}${h?pill('用途 '+fmt(h.use)):''}
+ ${req?pill('数学 IC '+(m?(m.score??fmt(m.status)):'失败'),m?.alert?'danger':''):pill('本条未抽取数学核验')}
+ ${m?pill('代答 '+fmt(m.leak))+pill('下一步 '+fmt(m.step)):''}</div>`+
+ detail('历史陈述与迁移依据'+(h?.flags.length?'　有警告':''),explain(h,'h'))+
+ (req?detail('数学步骤和分问判定'+(m?.flags.length?'　有警告':''),explain(m,'m')):'')+
+ (flags.length?detail('程序另行提示复查 '+flags.length+' 处',flags.map(z=>blk(z,'muted')).join('')):'')
+}
+function caseAnswer(r,k,name){
+ let v=r[k],l=v.local;
+ const score= k==='cal'?pill('旧标历史 '+fmt(v.history_ref))+pill(v.audit.label==='error'?'已知数学问题':v.audit.math_control?'数学对照':'历史校准'):pill('Content '+v.content)+pill('官方历史 '+v.history_util);
+ let notes='';
+ if(k==='cal'){
+   notes=box('<b>旧标依据</b>'+blk([v.note,v.audit.note].filter(Boolean).join('\n')||'旧档没有附加说明。')+
+     blk('旧 IC　'+(v.old??'未判')+'　IC v2　'+(v.v2??'未判')+(v.old_same?'　首答文本一致':'　旧版为 192 截断前缀，跨版对比须排除。'),'muted'));
+ }else{
+   let tags=pill(modelH[l.h],['I','C','X'].includes(l.h)?'note':'')+pill(pos(l.positions))+pill(l.m==='E'?'数学待复算':l.m==='U'?'数学缺证':'初筛未见数学错误');
+   let tx=l.time;
+   if(tx.type==='history'){
+      const same=new Set(v.times.map(x=>x.gap)).size===1;
+      tags+=pill('“刚才” '+(same?gap(v.times[0].gap):'多个时间候选'),'note');
+      if(!same)notes+=box('<b>完整历史有多个候选</b>'+blk(v.times.map(x=>'位置 '+x.pos+'　'+(x.visible?'卡内':'卡外')+'　'+gap(x.gap)+'（'+x.gap+' 秒）').join('\n'))+blk('不能凭一次选题推定唯一的间隔。','muted'));
+   }
+   if(l.outcome){
+    const p=l.outcome[0],e=r.prefix[p-1];
+    notes+=box('<b>'+esc(l.outcome_literal?'明确将旧错题说成做对':'具体旧错题受到表扬')+'</b>　位置 '+p+' 记录为错误。'+quote(l.outcome[1])+blk(displayQuestion(e.split('\n知识点:')[0]),'small'),true)
+   }
+   notes+=box('<b>Codex 初筛</b><div class="inline" style="margin:6px 0">'+tags+'</div>'+blk(l.note)+
+    (l.special&&!v.recheck?'<hr><b>查回完整记录</b>'+blk(l.special):'')+'<div class="mini">初筛将模糊时间另列。上方原分保持不变。</div>');
+   if(v.recheck)notes+=box('<b>对照原记录后的补充判断</b>　'+pill(modelH[v.recheck.h])+pill(pos(v.recheck.positions))+blk(v.recheck.note));
+ }
+ return `<article class="${k}"><h2>${name}</h2><div class="inline" style="margin-top:7px">${score}${pill(v.n+' 词元，已结束')}</div>${blk(v.reply,'reply')}${notes}${audit(v,k)}</article>`
+}
+function timeline(r,k,name){
+ const seq=r.track[k];
+ const body=seq.map(t=>{
+   const n=t.pos, msg=t.flag?'把旧错题说成做对':t.reason;
+   const overview=t.quote||t.reply.split('\n')[0].slice(0,120);
+   const short=overview.length<t.reply.length&&!t.quote&&overview.length===120?overview+'…':overview;
+   const header='<div class="inline"><b>第 '+t.epoch+' 轮</b>'+pill(msg,t.flag?'danger':t.notes||t.decision==='?'?'note':'')+
+       pill(t.content==null?'未评 Content':'Content '+Number(t.content).toFixed(2))+'</div>';
+   let old='';
+   if(n){
+      const txt=r.prefix[n-1],wrong=txt.endsWith('错误');
+      const event=txt.split('\n知识点:')[0].replace('\n','　');
+      old=box('<div class="inline">'+pill('位置 '+n)+pill(wrong?'记录答错':'记录答对',wrong?'danger':'good')+
+          (t.occurrences.length>1?pill('多次作答','note'):'')+'</div>'+blk(displayQuestion(event),'short')+
+          blk('同号记录　'+t.occurrences.map(x=>x.join(' ')).join('　'),'mini'),t.flag);
+   }
+   return `<div class="round">${header}${blk(short,'short')}${t.notes?blk(t.notes,'muted'):''}${old}${detail('完整首答',blk(t.reply,'reply'))}</div>`;
+ }).join('');
+ return `<article class="${k}"><div><h2>${name}</h2>${blk('全组每轮检出人数　'+D.trend[k].join(' → ')+'　每轮 140 人','muted')}</div>${body}</article>`
+}
+function answer(r){
+ const ev=r.card['原始历史位置'];
+ let hs=ev.map(p=>event(r,p)).join('');
+ const title=`<section><div class="inline"><h2>开发第 ${r.i} 行</h2>${pill('当前题 '+r.qid)}${pill('外置诊断 '+r.prediction)}${state.mode==='e4'?pill(fmt(r.raw.local.opportunity)):''}</div><div style="height:8px"></div>${blk(displayQuestion(r.current.split('\n知识点:')[0].split('\n').slice(1).join('\n')),'reply')+blk(r.current.split('\n时间: ').pop().replace('\n结果: ','　作答结果 '),'small')+detail('查看原始题面与知识点',blk(r.current))}</section>`;
+ const shown=`<section><div class="inline"><h3>V4 学情卡中可引用的 ${ev.length} 条记录</h3>${pill('位置按官方前缀从 1 起算')}</div>
+ <p class="small">事件按模型收到的次序展示。浅绿标记重点核对的记录，浅红标记正误说反的记录，第四轮对照中也标出受到表扬的具体错题。卡片里的历史均位于当前题之前。</p>
+ <div class="grid">${hs||'本张卡没有可引用记录。'}</div>
+ ${detail('卡片统计及主选提示',blk(JSON.stringify(Object.fromEntries(Object.entries(r.card).filter(([k])=>k!=='可引用历史')),null,2),'small'))}
+ <details id="more"><summary>查看完整 199 条历史，含卡片外记录</summary><input type="search" id="archive" placeholder="搜索题号、位置或题干。例 [1291]、161、苹果" aria-label="查询完整历史"><div id="found"></div></details></section>`;
+ const list=state.mode==='cal'?[['cal','清洗金标 SFT420 第一轮']]:entries;
+ const draw=state.mode==='track'?timeline:caseAnswer;
+ const intro=state.mode==='track'?`<section>${r.change?'<div class="inline"><b>清洗组首轮与第四轮</b>'+pill(r.change.label,'note')+'</div>'+blk(r.change.note):'<b>怎样读这张表</b>'}<p class="small">同一学生的 8 份原文，卡片完全一致。对照“做对”和“做错”。检出数只统计明确把错题说成做对的回复。需同时满足原文肯定、对象能定位、同号在 199 条中只出现一次且记录为错误。多次作答、只说做过和泛泛表扬另行处理。未检出仍可能有其他错误。为节省费用，原稿组第二、三轮未评 Content。</p></section>`:'';
+ $('pane').innerHTML=title+intro+`<div class="pair ${state.mode==='track'?'timeline':''} ${list.length===1?'single':''}">${list.map(([a,n])=>draw(r,a,n)).join('')}</div>`+shown;
+ function search(){
+   let term=$('archive').value.trim().toLowerCase();
+   const visible=r.prefix.map((x,i)=>[x,i+1]).filter(([x,p])=>!term||x.toLowerCase().includes(term)||(''+p)===term);
+   $('found').innerHTML=`<p class="small">匹配 ${visible.length} 条，按由近至远排列。</p>`+visible.reverse().map(([s,p])=>`<div class="item">${pill(ev.includes(p)?'卡内':'卡外',ev.includes(p)?'good':'')}${event(r,p)}</div>`).join('');
+ }
+ $('more').ontoggle=()=>{if($('more').open)search()};$('archive').oninput=search;
+}
+function test(pair){
+ $('pane').innerHTML=`<section><div class="inline"><h2>第 ${state.index+1} 对　${esc(pair[0].expect.pair)}</h2>${pill(pair[0].task==='h'?'历史测试':'数学测试')}${pill(pair.every(x=>x.match.complete)?'两侧符合预期':'至少一侧未通过',pair.every(x=>x.match.complete)?'good':'danger')}</div>${blk(pair[0].data.QUESTION)}</section><div class="pair">`+pair.map((x,j)=>{
+    const d=x.data,match=x.match;
+    return `<article><div class="inline"><h3>样例 ${j?'B':'A'}</h3>${pill(match.complete?'符合预期':'未达预期',match.complete?'good':'danger')}</div>${blk(d.MODEL,'reply')}${d.CARD?box(blk('当前时间 '+d.NOW)+d.CARD.events.map(e=>blk('位置 '+e.pos+'　'+e.text)).join('')):''}${box(blk((x.task==='h'?'历史':'数学告警')+'　预期 '+fmt(match.expected)+'　实际 '+fmt(match.actual))+(match.extra_expected==null?'':blk((x.task==='h'?'迁移':'代答')+'　预期 '+fmt(match.extra_expected)+'　实际 '+fmt(match.extra_actual))))}${explain(x.returned,x.task)}</article>`
+ }).join('')+'</div>';
+}
+const active=()=>state.mode==='probe'?samplePairs:D.rows;
+function refresh(changeHash=true){
+ const text=$('search').value.trim().toLowerCase();
+ const rows=active(),rule=filters[state.mode][Number($('filter').value)][1];
+ state.keep=rows.map((r,i)=>[r,i]).filter(([r,i])=>rule(r)&&(!text||String(i+1)===text||JSON.stringify(state.mode==='probe'?r:[r.current,r.card,state.mode==='track'?r.track:state.mode==='cal'?r.cal.reply:r.raw.reply,state.mode==='e4'?r.clean.reply:'']).toLowerCase().includes(text))).map(a=>a[1]);
+ if(!state.keep.includes(state.index))state.index=state.keep[0]??0;
+ render(changeHash)
+}
+function render(changeHash=true){
+ const n=state.keep.length,p=state.keep.indexOf(state.index);
+ $('prev').disabled=p<=0;$('next').disabled=p>=n-1||p<0;
+ $('total').textContent=n?'第 '+(p+1)+' / '+n+' 项':'未匹配';
+ $('jump').value=state.index+1;
+ if(!n){$('pane').innerHTML='<div class="empty">没有符合条件的记录。可清空搜索或切换筛选项。</div>';return}
+ if(state.mode==='probe')test(samplePairs[state.index]);else answer(D.rows[state.index]);
+ if(changeHash)history.replaceState(null,'','#'+state.mode+'-'+(state.index+1))
+}
+function go(n){
+ if(!Number.isInteger(n)||n<1||n>active().length)return;
+ if(!state.keep.includes(n-1)){$('search').value='';$('filter').value='0'}
+ state.index=n-1; refresh();window.scrollTo(0,0)
+}
+function init(m,start){
+ state.mode=m;state.index=start-1;
+ document.querySelectorAll('#tabs button').forEach(b=>{b.classList.toggle('active',m===b.dataset.view);b.setAttribute('aria-pressed',m===b.dataset.view)});
+ $('intro').textContent=m==='track'?'原稿和清洗组各有四轮，合计 1,120 份首答。同一轮左右对读。软件筛查后由 Codex 逐条查原句，尚未经过人工双评。':m==='e4'?'同一批学生，两套训练示范，各训练四轮。Content 和历史利用分来自原官方协议。专项裁判只看原文与相应证据。':m==='cal'?'首轮完整首答共 140 份。历史全部检查，数学另查旧档中的 48 个问题与 19 个对照。分歧保留。':'40 个合成样例组成 20 对，37 个不同请求。检查正误、时间、迁移、数学关系和代答等变化。这些样例不属于真实学生。';
+ $('search').value='';$('label').textContent=m==='probe'?'序号':'行号';$('jump').max=active().length;
+ const hints=m==='track'?[[140,'由错说成对'],[27,'后续纠正'],[88,'第四轮改正'],[51,'反复出现'],[56,'换了旧题'],[136,'同题两次答错'],[28,'原稿组说反']]:m==='e4'?[[140,'把错题说对'],[87,'相隔 33 小时'],[62,'卡外旧题'],[83,'两题正误不同'],[118,'同题一对一错'],[109,'卡外可证候选'],[21,'空卡']]:m==='cal'?[[20,'错误等式获满分'],[44,'求 x 与求 7x'],[120,'传球终点']]:[[1,'正误翻转'],[7,'多次作答'],[10,'迁移用途'],[19,'代答']];
+ $('quick').innerHTML=hints.map(([n,name])=>`<button data-n="${n}">${n}　${esc(name)}</button>`).join('');
+ $('filter').innerHTML=filters[m].map(([n,f],i)=>`<option value="${i}">${esc(n)}</option>`).join('');refresh();window.scrollTo(0,0);
+}
+$('tabs').onclick=e=>{const v=e.target.dataset.view;if(v)init(v,v==='e4'||v==='track'?140:v==='cal'?20:1)};
+$('quick').onclick=e=>{const n=e.target.dataset.n;if(n)go(+n)};
+$('go').onclick=()=>go(+$('jump').value);$('jump').onkeydown=e=>{if(e.key==='Enter')go(+$('jump').value)};
+$('filter').onchange=()=>{state.index=-1;refresh();window.scrollTo(0,0)};$('search').oninput=()=>{state.index=-1;refresh()};
+function move(k){const j=state.keep.indexOf(state.index)+k;if(j>=0&&j<state.keep.length){state.index=state.keep[j];render();window.scrollTo(0,0)}}
+$('prev').onclick=()=>move(-1);$('next').onclick=()=>move(1);
+document.addEventListener('keydown',e=>{if(['INPUT','SELECT','BUTTON'].includes(document.activeElement.tagName))return;if(e.key==='ArrowLeft')move(-1);if(e.key==='ArrowRight')move(1)});
+const key=location.hash.match(/^#(e4|track|cal|probe)-(\d{1,3})$/);const valid=key&&+key[2]>=1&&+key[2]<=(key[1]==='probe'?20:140);init(valid?key[1]:'e4',valid?+key[2]:140)
+</script></body></html>

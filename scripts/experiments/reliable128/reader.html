@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>LongTutor · 128 份示范和备课材料逐人对照</title>
+<style>
+:root{--ink:#18363b;--teal:#05675d;--paper:#fafbf9;--soft:#e9f3ef;--note:#51676a;--rule:#d6e1de;--red:#903c1f;--warn:#ffe4d3}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--paper);font:16px/1.68 "Microsoft YaHei","PingFang SC",system-ui,sans-serif;overflow-wrap:anywhere}
+h1,h2,h3,p,details{margin:0}h1{font-size:clamp(24px,3vw,34px);line-height:1.3;margin:8px 0 10px}h2{font-size:24px}h3{font-size:17px}
+p{margin:6px 0}.byline,small,.minor{color:var(--note);font-size:14px}.byline{letter-spacing:.07em;color:var(--teal);font-weight:700}
+a{color:var(--teal);text-underline-offset:4px}button,select,input{font:inherit;border:1px solid #b3c6c2;background:white;color:var(--ink);border-radius:5px;padding:6px 12px;max-width:100%;min-width:0}
+button,summary,select{cursor:pointer}button:hover,select:hover{border-color:var(--teal);background:#f4f9f7}button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid #d49329;outline-offset:2px}button[aria-pressed=true]{color:white;background:var(--teal);border-color:var(--teal)}
+.wrap{max-width:1300px;width:94%;margin:0 auto}header{padding:26px 0 16px}.bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.controls{border-block:1px solid var(--rule);background:#f3f7f5;padding:12px 0}.grid{display:grid;grid-template-columns:1.3fr 1fr .8fr 1.2fr auto;gap:12px;align-items:end}label{display:block;font-size:14px;color:var(--note)}input,select{width:100%;font-size:16px;display:block}
+.nav{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding-top:12px}.space{flex:1}#index{width:84px}.focus{margin-top:20px}.paper{padding:16px 20px;border:1px solid var(--rule);background:white;border-radius:7px}
+.columns{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:12px}.columns>section:last-child{border-top:3px solid var(--teal)}.columns>section:first-child{border-top:3px solid #809595}
+.transcript{white-space:pre-wrap;line-height:1.8;font-size:16px;word-break:break-word}.transcript+.transcript{margin-top:12px;padding-top:12px;border-top:1px solid var(--rule)}
+mark{color:#732d14;background:var(--warn);padding:1px 0}mark.info{background:#e7eefa;color:#244d77}.bad{color:var(--red);background:#fff0e9}.pill{display:inline-block;font-size:13px;margin:3px 5px 3px 0;border-radius:4px;padding:1px 6px}
+.good{color:var(--teal);background:var(--soft)}.meta{display:flex;gap:16px;align-items:center;flex-wrap:wrap;padding-bottom:10px}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-top:22px}.note{margin-top:12px;padding:12px 16px;background:var(--soft);border-left:4px solid var(--teal)}.spacer{margin:16px 0}
+summary{font-weight:600;color:var(--teal);margin:5px 0}details{padding:6px 0}details[open] summary{margin-bottom:9px}
+img{max-width:100%;height:auto;max-height:280px;object-fit:contain}figure{margin:10px 6px 4px 0;display:inline-flex;flex-direction:column;vertical-align:top;max-width:100%}
+.old{border-top:1px solid var(--rule);padding-top:8px;margin-top:10px}.old em{font-style:normal;color:var(--teal);font-weight:700}.read{padding:14px 0;border-top:1px solid var(--rule)}.read:first-child{border:0}
+.use{color:#8c4816}.current{font-size:17px}.current p:first-child{font-size:18px;font-weight:600}.legend{max-width:980px;font-size:14px}.legend p{margin-bottom:7px}
+footer{padding:24px 0 42px;color:var(--note);font-size:14px}.inline{color:var(--teal);font-weight:bold;margin-left:8px}
+#empty{padding:36px 0;text-align:center}.results{display:flex;gap:5px;flex-wrap:wrap;margin-top:12px;max-height:160px;overflow:auto}.results button{font-size:14px;padding:4px 9px;min-width:46px}#quick{padding-top:6px}
+[hidden]{display:none!important}
+@media(max-width:950px){.grid{grid-template-columns:1fr 1fr}.columns{grid-template-columns:1fr}.grid>button{grid-column:span 2}.space{display:none}}
+@media(max-width:540px){.wrap{width:92%}.paper{padding:12px}.nav{gap:6px}.nav button{padding:6px 8px}label{font-size:13px}h2{font-size:21px}input,select{font-size:15px}.tabs button{font-size:15px;padding:6px 10px}.grid{gap:8px}.byline{font-size:12px}}
+@media print{.controls,.tabs,button,footer,#quick{display:none}.wrap{width:100%}.paper{padding:8px}.columns{display:block}.columns>section{margin-bottom:12px}.transcript{font-size:11pt}details:not([open]){display:none}}
+</style>
+</head>
+<body><header class="wrap">
+<div class="bar"><div class="byline">LONGTUTOR　/　训练材料核验　·　2026 年 12 月 21 日</div><a href="figures01/原图索引.html" target="_blank" rel="noopener">查看原始题图</a></div>
+<h1>128 份教学示范与教师备课的修订对照</h1>
+<p id="status"></p>
+<p class="minor">按固定训练名单编号。每人一份示范、一份教师备课，合计 57 道当前题。可按题号查找同题的不同学生。</p>
+</header>
+<div class="controls"><div class="wrap">
+<div class="grid">
+<label>查看哪类情况<select id="key"></select></label><label>原示范来源<select id="src"><option value="">全部 128 人</option><option value="DK">DeepSeek 115 人</option><option value="expert">专家回退 13 人</option></select></label>
+<label>当前题形式<select id="pic"><option value="">全部</option><option value="0">纯文字 82 人</option><option value="1">含图 46 人</option></select></label>
+<label>搜题号、原话或关键词<input id="q" type="search" placeholder="例如 2288 或 牛奶"></label><button id="reset">重置筛选</button></div>
+<nav class="nav"><button id="prev">上一人</button><button id="next">下一人</button><span id="total" aria-live="polite"></span><span class="space"></span><label for="index">直接跳到第</label><input id="index" type="number" min="1" max="128"><span>人</span><button id="go">跳转</button></nav>
+<details id="quick"><summary>展开符合条件的编号</summary><div id="list" class="results"></div></details>
+</div></div>
+<main class="wrap"><div id="empty" hidden>没有同时符合这些条件的记录。请调整或重置筛选。</div><div id="content">
+<div class="focus meta"><h2 id="who"></h2><span id="meta"></span></div>
+<div class="paper"><div id="question" class="current"></div><div id="links"></div>
+<details id="why"><summary>查看全部可见旧题、正误和作答时间</summary><div id="past"></div></details>
+<div id="return"></div></div>
+<div id="tabs" class="tabs" role="group" aria-label="材料版本"></div>
+<div id="compare" class="columns"></div>
+<div id="recheck" hidden></div>
+<div id="notes" class="note"></div>
+<div class="paper spacer">
+<details><summary>数学验算与题图证据，仅供核查</summary><div id="math"></div></details>
+<details><summary>看每处标记的原句及旧示范的训练位置</summary><div id="pos"></div></details>
+<details id="lineage"><summary>这句话在前两轮 420 人训练里教过吗？</summary><div id="earlier"></div></details>
+<details id="reports"><summary>对照两轮匿名判读和逐条复核</summary><div id="judge"></div></details>
+<details class="legend"><summary>如何理解本页</summary>
+<p>示范正文是原模型直接模仿的内容。教师侧只列相对学生多看的备课材料。两条输入分开核查，学生不读备课，教师也不读修订示范。</p>
+<p>“受约束生成”把可核实的旧题事实写成固定开头，再让 DeepSeek 写引导。“局部修订”由程序和 Codex 逐条验算、替换错误、恢复可靠原句。备课按证据另编，结构和旧版有变化。上次的“整篇改写”是历史实验对照。</p>
+<p>橙色为原文中核出的风险例句，蓝色为需要原图的细节。每类至少列一处，未标色不代表已逐字证明。标签可重叠。“有效一步”指至少有一步能正确执行，与文中其他错误可以并存。</p>
+<p>“记录错配”以部署可见学情卡为准。“无据过程”包括凭空断言用了某种方法、做题速度或错因。“能力推断”包括把答对说成掌握。“待核实”包括含糊推测。用图才知道且与图一致的事实单列，不算明确数学错误。</p>
+<p>两轮匿名复核使用同一系列的 DeepSeek，每人多份材料一起打乱判读，可能混淆稿件。复核时逐项回查原句。这里没有人工金标或新模型的开发集成绩。词元数量按 Qwen 分词，不含回复结束符。</p>
+</details></div>
+</div></main>
+<footer class="wrap">离线核对页。只显示名单序号，不显示学生账号。原题、历史与示范均来自训练池，仅在本地查阅。</footer>
+<script id="data" type="application/json">@@PACK@@</script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), pack=JSON.parse($('data').textContent), data=pack.rows;
+const escapeText=text=>String(text??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const e=escapeText, any=(t,m)=>[...m].some(c=>t.includes(c)), has=(x,k,m)=>any(x.tags[k],m), risk=(x,k)=>has(x,k,'HPSM');
+const names={H:'记录错配',P:'无据过程或错因',S:'无据能力推断',M:'明确数学错误',V:'待核实',A:'直接代答',I:'仅原图可知',L:'有据的数学联系',N:'有正确的下一步'};
+const labels={R0:'原教学示范',R1:'上次整篇改写',R2:'本次受约束生成',R3:'修订后示范',T0:'原教师备课',T2:'第一版证据备课',T3:'修订后教师备课'};
+const pairs=[['教学示范','R0','R3'],['教师备课','T0','T3'],['只给生成约束','R2','R3'],['上次整篇改写','R1','R3'],['两次备课修订','T2','T3']];
+const filters=[['全部样本',x=>true],['以前两次都标出过程问题',x=>x.prior==='AA'],['以前只有一次标出',x=>['AO','BA','AB'].includes(x.prior)],['仅旧备课有学情或数学错误',x=>!risk(x,'R0')&&risk(x,'T0')],['旧示范无据过程或错因',x=>has(x,'R0','P')],['旧示范学情断言',x=>has(x,'R0','HPS')],['旧备课学情断言',x=>has(x,'T0','HPS')],['旧示范数学错误',x=>has(x,'R0','M')],['旧备课数学错误',x=>has(x,'T0','M')],['旧示范直接代答',x=>has(x,'R0','A')],['受约束生成仍有数学错误',x=>has(x,'R2','M')],['原稿整篇保留',x=>x.method==='unchanged'],['修订后对照两题的区别',x=>x.transfer==='比'],['未引用旧题',x=>x.transfer==='空']];
+if(pack.final)filters.push(['终审模型对新稿有疑问',x=>['R3','T3'].some(k=>x.reviews[1][k].additional_review)]);
+filters.push(['旧备课无据描述解法、速度或错因',x=>has(x,'T0','P')],['仅备课有无据过程或错因',x=>has(x,'T0','P')&&!has(x,'R0','P')],['冻结后重新核过的 18 人',x=>!!x.release]);
+$('key').innerHTML=filters.map(([s,f],n)=>'<option value="'+n+'">'+s+' · '+data.filter(f).length+'</option>').join('');
+$('status').textContent=pack.message;
+const terms={partial:'局部改动',replace:'更换正文',unchanged:'原示范未改'},bridge={'同':'复用数学关系','比':'指出两题差别','空':'只引导当前题'};
+const strategies={'Analogical Transfer':'类比迁移','Stepwise Scaffolding':'分步引导','Conceptual Explanation':'概念解释','Retrieval Practice':'回忆练习'};
+const nums=data.map(x=>JSON.stringify([x.header,x.card,x.body,x.edits,x.notes,x.release?.R,x.release?.T]).toLowerCase());
+let current=109,tab=0,selected=data;
+function tag(t){
+ return [...t].map(c=>'<span class="pill '+('LN'.includes(c)?'good':'bad')+'">'+names[c]+'</span>').join('')||'<small>未标出问题或有效步骤</small>';
+}
+function color(raw,marks){
+ const a=Array.from(raw),group=new Uint8Array(a.length);
+ for(const v of marks)for(let j=v.chars[0];j<v.chars[1];j++)group[j]=Math.max(group[j],v.tag==='I'?1:2);
+ let s='',old=0;
+ a.forEach((v,i)=>{const x=group[i];if(x!==old)s+=(old?'</mark>':'')+(x?(x===1?'<mark class="info">':'<mark>'):'');s+=e(v);old=x;});
+ return s+(old?'</mark>':'');
+}
+function question(raw){
+ return e(raw).replace(/\${2}/g,'').replace(/(question_\d+-image_\d+)/g,(s,id)=>'<a target="_blank" rel="noopener" href="figures01/原图索引.html#'+id+'">查看题图</a>').replace(/\n+/g,'<br>');
+}
+function figures(raw){
+ return (raw.match(/question_\d+-image_\d+/g)||[]).filter(v=>pack.img[v]).map(v=>'<figure><a target="_blank" rel="noopener" href="'+e(pack.img[v])+'"><img loading="lazy" src="'+e(pack.img[v])+'" alt="'+v+'"></a><figcaption class="minor">'+v+'</figcaption></figure>').join('');
+}
+function makePanel(x,k){
+ const alt=x.release && (k==='R3'||k==='T3'), text=alt?x.release[k[0]]:x.body[k];
+ return '<section class="paper"><div class="bar"><h3>'+labels[k]+(alt?(text===x.body[k]?'（补查未改）':'（补查后）'):'')+'</h3><small>'+(alt?x.release.length[k]:x.length[k])+' 词元</small></div><p>'+tag(alt?x.release.evidence[k].post:x.tags[k])+'</p><div data-role="'+k+'" class="transcript">'+color(text,x.samples[k]||[])+'</div></section>';
+}
+function home(){
+ const i=selected.findIndex(x=>x.i===current);
+ $('empty').hidden=i>=0;$('content').hidden=i<0;$('total').textContent=selected.length?'第 '+(i+1)+' / '+selected.length+' 人':'0 人';
+ $('prev').disabled=i<=0;$('next').disabled=i<0||i>=selected.length-1;
+ $('list').innerHTML=selected.map(x=>'<button data-i="'+x.i+'" aria-pressed="'+(x.i===current)+'">'+x.i+'</button>').join('');
+ if(i<0)return;
+ const x=selected[i];$('index').value=x.i;
+ $('who').textContent='第 '+x.i+' 人　·　题号 '+x.q;
+ $('meta').textContent=[x.source==='expert'?'专家回退':'DeepSeek 原稿',x.picture?'含图题':'文字题',strategies[x.strategy],terms[x.method]].join('　/　');
+ $('question').innerHTML='<p>'+question(x.header.split('知识点')[0].replace(/^当前题\s*\[\d+\]\s*/,''))+'</p><p class="minor">'+question(x.header.slice(x.header.indexOf('知识点')))+'</p>';
+ $('links').innerHTML='<p><strong>'+bridge[x.transfer]+'</strong>　'+(x.cited.length?'新示范引用 '+x.cited.map(s=>'['+s+']').join('、')+'，教师备课引用 ['+x.proposed+']':e(x.skip))+'</p>';
+ const c=x.card;
+ $('past').innerHTML='<p>相关作答 '+c['相关作答数']+' 次，正确 '+c['正确数']+' 次。可引用的有 '+c['可引用历史'].length+' 条。</p>'+c['可引用历史'].map(v=>'<div class="old">'+(x.cited.includes(v.split(']')[0].slice(1))?(x.release?.weak?'<em>仅比较题意，不使用正误</em>　':'<em>本次引用</em>　'):'')+question(v)+figures(v)+'</div>').join('');
+ $('tabs').innerHTML=pairs.map(([s],n)=>'<button data-t="'+n+'" aria-pressed="'+(n===tab)+'">'+s+'</button>').join('');
+ const [_,left,right]=pairs[tab];
+ $('compare').innerHTML=makePanel(x,left)+makePanel(x,right);
+ $('recheck').hidden=!x.release;
+ if(x.release){
+  const review=x.release.evidence[right];
+  $('recheck').innerHTML='<section class="note"><strong>'+(x.release.weak?'已额外核对旧题选项':'已额外核对旧题指代')+'</strong><p>'+e(x.release.reason)+'</p><p>补读原判　'+tag(review.blind)+'</p><p>'+e(review.reason.why)+'</p><details><summary>展开第二轮使用的冻结稿。下方两轮判读针对该稿</summary><div class="transcript">'+e(x.body[right])+'</div></details></section>';
+ }else $('recheck').innerHTML='';
+ const found=x.backcheck?.findings||{};
+ const status={earlier:'更早的历史中有相符记录',tied:'与当前题同一时间',unclear:'证据不足或范围不清',conflict:'与原始记录矛盾'};
+ $('return').innerHTML=Object.entries(found).map(([k,v])=>'<div class="old"><b>'+labels[k]+'的卡外复查　'+status[v.status]+'</b><p>'+e(v.why)+'</p><details><summary>对照原始记录，本次未额外提供给模型</summary>'+v.evidence.map(u=>'<div class="old"><em>'+(u.visible?'卡上有':u.scope==='tied'?'同刻，不能判先后':'更早，卡上没有')+'</em>　'+question(u.record)+'</div>').join('')+'</details></div>').join('');
+ const reason=x.notes[tab===2?1:tab===4?2:0];
+ $('notes').innerHTML='<strong>初读记录（仅依据学情卡与题面）</strong><p>'+e(reason)+'</p>'+(Object.keys(found).length?'<p><strong>卡外历史另有复查，以本页的卡外复查为准。</strong></p>':'')+'<p><strong>修订核对</strong>　'+e(x.notes[3])+'</p>'+(right==='R3'?'<p><strong>改了什么</strong>　'+e(x.edits)+'</p>':'<p><strong>备课改动</strong>　按可见记录重写学情、数学联系和下一问，去掉未经核验的参考片段。保留原指定策略。</p>')+(x.skip?'<p>未引旧题的理由　'+e(x.skip)+'</p>':'');
+ if(tab===3)$('notes').innerHTML='<strong>整篇改写与局部修订</strong><p>上次重写后保留原示范完整句 '+x.reserved_from_old.R1.same_sentences+' 句，匿名复读前的候选保留 '+x.reserved_from_old.R3.same_sentences+' 句。只计去掉空白与格式符后至少六个字符的句子。</p><p>'+e(x.notes[3])+'</p>';
+ const a=x.proof;
+ $('math').innerHTML='<p>仅核对题意和条件。下面的答案与原图没有作为本轮新增的学生输入或教师提示。</p><p>'+e(a.formula)+'　核算结果为 '+e(a.answer)+(a.choice?'，对应选项 '+e(a.choice):'')+'</p><p>'+e(a.note)+'</p><p>'+e(a.figure)+'</p>'+figures(x.header);
+ $('pos').innerHTML='<p class="minor">训练位置为历史等权组 M2u 的实测记录，编号从 0 开始，区间含左端、不含右端。教师片段属于条件输入，没有对应的示范标签。</p>'+['R0','T0'].map(k=>'<div class="read"><b>'+labels[k]+'</b>'+(x.samples[k].map(v=>'<p>'+names[v.tag]+'　<mark>'+e(v.quote)+'</mark>'+(v.ce?'<br><small>示范词元 ['+v.ce.join(', ')+')，预测位置 ['+v.logit.join(', ')+')，涉及 '+v.positive+' 个非零直接梯度位置</small>':'')+'</p>').join('')||'<p>无定位标记。</p>')+'</div>').join('');
+ const origin=x.lineage;
+ $('earlier').innerHTML='<p>回查同一人的两轮 420 人训练，先做 SFT，再做 SFT 与 EPI-OPSD 联合训练。下列片段所在的整句在当时的示范里出现。只比较文字和直接梯度，不能据此判断模型会不会学错。</p>'+
+  '<p>两次都在第 '+origin.batch+' 批、第 '+origin.position+' 位。'+(origin.direct_first?'第一轮也实测到这些位置的直接梯度。':'第一轮未留此人的逐词直接梯度，第二轮有完整记录。')+(origin.public_equal?'':'第 43 人的公开卡片有过调整。')+'</p>'+
+  ['T0','R0'].map(k=>{
+    const hits=origin[k].filter(r=>r.line_in_ce);
+    if(!hits.length)return '<div class="read"><strong>'+labels[k]+'</strong><p>没有定位到整句相同的问题片段。</p></div>';
+    return '<div class="read"><strong>'+labels[k]+'中的问题句</strong>'+hits.map(r=>'<p>'+names[r.tag]+'　<mark>'+e(r.quote)+'</mark></p><p>'+e(r.line)+'</p><p class="minor">片段在旧示范正文的词元位置 ['+r.ce.join(', ')+')，实际预测位置 ['+r.logit.join(', ')+')。第二轮记录到 '+r.positive_joint+' 个非零直接梯度位置。</p>').join('')+'</div>';
+  }).join('')+'<p class="minor">忽略空白和数学排版符号。只计登记过的片段，整句重合不保证前后文相同。编号从 0 开始，含左端，不含右端。</p>';
+ $('reports').hidden=!pack.final;
+ if(pack.final)$('judge').innerHTML=x.reviews.map((v,n)=>'<h3>第 '+(n+1)+' 轮</h3>'+Object.entries(v).map(([k,g])=>'<div class="read"><strong>'+labels[k]+'</strong><p>匿名判断　'+tag(g.blind)+'</p>' +g.issues.map(t=>'<p>'+names[t.tag]+'　“'+e(t.quote)+'”'+(t.located?'':'<span class="use">（非本稿逐字原句）</span>')+'　'+e(t.why)+'</p>').join('')+(g.reason?'<p>复查意见　'+e(g.reason.why)+'</p>':'')+'<p>本轮查对后　'+tag(g.post)+'</p></div>').join('')).join('');
+ if(pack.final&&tab!==3){
+  const update=x.reviews.flatMap(v=>[left,right].map(k=>v[k]).filter(g=>g?.reason&&g.reason.action!=='-').map(g=>g.reason.why));
+  if(update.length)$('notes').innerHTML+='<p><strong>复查修正</strong>　'+update.map(e).join('　')+'</p>';
+ }
+ history.replaceState(null,'','#'+x.i+'-'+tab);
+}
+function pick(){
+ const s=$('q').value.trim().toLowerCase(),typ=$('pic').value,source=$('src').value;
+ selected=data.filter(x=>filters[Number($('key').value)][1](x)&&(!source||source===x.source)&&(!typ||+x.picture===Number(typ))&&(!s||nums[x.i-1].includes(s)));
+ if(!selected.some(x=>x.i===current)&&selected.length)current=selected[0].i;
+ home();
+}
+function jump(n){if(!Number.isInteger(n)||n<1||n>128)return;$('q').value=$('pic').value=$('src').value='';$('key').value='0';current=n;pick();}
+function step(n){const i=selected.findIndex(x=>x.i===current);if(selected[i+n]){current=selected[i+n].i;home();}}
+$('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);$('go').onclick=()=>jump(Number($('index').value));$('reset').onclick=()=>jump(109);
+$('index').onkeydown=v=>{if(v.key==='Enter')jump(Number(v.target.value))};
+$('q').oninput=pick;for(const k of ['src','pic','key'])$(k).onchange=pick;
+$('list').onclick=v=>{if(v.target.dataset.i){current=+v.target.dataset.i;home();}};
+$('tabs').onclick=v=>{if(v.target.dataset.t){tab=+v.target.dataset.t;home();}};
+function direct(){const m=location.hash.match(/^#(\d{1,3})(?:-([0-4]))?$/);if(m&&+m[1]>0&&+m[1]<=128){tab=Number(m[2]||0);jump(+m[1]);}else home()}
+window.onhashchange=direct;direct();
+</script></body></html>

@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline';">
+<title>V4 教学首答对照 · LongTutor</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1240px;padding:35px 30px 80px;background:#f6f8f7;color:#153332;font:15px/1.65 "Microsoft YaHei UI","PingFang SC",sans-serif;overflow-wrap:anywhere}
+h1{font-size:28px;margin:4px 0 7px;line-height:1.4}header>div{letter-spacing:2px;font-weight:700;color:#12736a;font-size:12px}p{margin:6px 0}small,.muted{color:#536968;font-size:13px}
+nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:20px 0 15px}button,select,input{border:1px solid #ccd9d5;background:white;color:inherit;border-radius:7px;padding:8px 12px;font:inherit;min-width:0;max-width:100%}button,select{cursor:pointer}button:hover,select:hover{border-color:#16816e}button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #f0b455}button:disabled{opacity:.45;cursor:default}nav button{text-align:left;line-height:1.4}nav b{font-size:22px;display:block;font-variant-numeric:tabular-nums;margin-top:4px}button.sel{color:#fff;background:#125f58;border-color:#125f58}button.ref{box-shadow:inset 0 -4px #89aaaa}#filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0}.chooser{display:flex;flex-wrap:wrap;gap:10px;align-items:center}#row{width:80px}#qbox{background:#e8f0ee;border-radius:11px;padding:16px 20px}#qhead{font-size:13px;font-weight:700;color:#12655e}#q{font-weight:600;white-space:pre-wrap;margin:6px 0 9px}details{border-top:1px solid #bfd4d0;padding:6px 0;margin-top:7px}summary{cursor:pointer;font-weight:600;color:#255d5a}pre,.answer,.quote{white-space:pre-wrap;font:inherit;word-break:break-word;margin:10px 0}pre{font-size:14px;line-height:1.6}#cols{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:16px 0}article{background:#fff;border:1px solid #dbe5e2;border-top:4px solid #89aaaa;border-radius:10px;padding:18px 20px;min-width:0}article:nth-child(2){border-top-color:#125f58}h2{font-size:17px;margin:0}h2 strong{float:right;font-variant-numeric:tabular-nums;font-size:21px}.scores{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;color:#385c58;margin:6px 0}.answer{margin:14px 0 18px;font-size:16px;line-height:1.85}.note{font-size:14px;background:#f0f5f4;padding:12px 14px;margin:8px 0;border-radius:6px}.flag{color:#8c411c;background:#fbefe5}#pair{margin:10px 0 17px;font-size:15px;font-weight:600}#history div{border-bottom:1px solid #cadbd8;padding:6px 0;white-space:pre-wrap;font-size:14px}.call{color:#8b4825}#query{width:170px}footer{margin-top:20px;padding-top:12px;border-top:1px solid #cadbd8}.bottom{display:flex;justify-content:space-between}#none{margin-block:1em;color:#884a27}#none[hidden],#main[hidden]{display:none}
+@media(max-width:740px){body{padding:18px 11px 35px;font-size:14px}h1{font-size:23px}#cols{grid-template-columns:minmax(0,1fr);gap:11px}nav{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}nav b{font-size:19px}nav button{font-size:13px}article,#qbox{padding:13px 12px}#query{width:100%}.chooser label{display:flex;gap:7px;align-items:center}#pair{font-size:14px}.answer{font-size:15px}.scores{gap:10px}select,input,button{font-size:14px;padding:7px 9px}}
+#examples{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 14px}
+#examples:empty{display:none}
+#examples button{background:#e5f2ef;color:#115a53;border-color:#b4d6cf;font-size:13px;padding:5px 11px}
+nav button small{display:block;color:inherit;font-size:12px;margin-top:4px}
+mark{background:#fde4c4;color:#773410;border-radius:3px;padding:.08em 0}
+.review2{margin-top:6px;color:#814318;font-size:13px;font-weight:600}
+</style></head>
+<body>
+<header><div>LONGTUTOR　/　HARNESS V4</div><h1>同一位学生，各组怎样回应</h1><p class="muted">固定开发集 140 人，92 道当前题。每组单人贪心生成，最多 384 词元。点击组别即可切换右栏。</p></header>
+<nav id="tabs"></nav>
+<div class="chooser"><label>左栏 <select id="left"></select></label><label>右栏 <select id="right"></select></label><button id="flip">交换两栏</button></div>
+<div id="pair"></div>
+<div id="examples"></div>
+<div id="filters">
+<label>开发行 <input type="number" value="1" min="1" max="140" id="row"></label>
+<button class="prev">上一人</button><button class="next">下一人</button>
+<select id="filter" aria-label="筛选条件"><option value="all">全部记录</option><option value="up">右栏分数更高</option><option value="down">右栏分数更低</option><option value="same">两栏同分</option><option value="h">右栏历史无据或矛盾</option><option value="m">右栏有数学错误</option><option value="d">右栏代答候选</option><option value="pending">右栏待核</option><option value="stop">右栏未自然结束</option></select>
+<input id="query" type="search" placeholder="搜当前题、旧题或回复" aria-label="搜索"><span class="muted" id="count"></span>
+</div>
+<p id="none" hidden>没有匹配的记录，请调整筛选条件。</p>
+<main id="main">
+<section id="qbox"><div id="qhead"></div><div id="q"></div><details><summary id="cardcount"></summary><div id="history"></div></details><details><summary>查看实际公开用户消息</summary><pre id="public"></pre></details></section>
+<section id="cols"></section>
+<div class="bottom"><button class="prev">上一人</button><button class="next">下一人</button></div></main>
+<footer class="muted">
+<p>组别数字和逐人主分均为 Content 历史利用、策略匹配、连贯性、易懂性四项等权均分。总评由裁判单独给出。区间按 92 道题整簇重采样 20,000 次，仅反映本次开发集的波动。固定种子 42。</p>
+<p>各组共用清洗版首轮 SFT420 起点、学情卡、预测诊断和策略。A 至 E 各自独立续训 128 人 32 步。B 至 E 的冻结教师只在训练时出现。教学正确性 IC 仅在有独立评分时显示。模型逐条核对只提示具体风险，未标出错误仍可能有误。图像占位符不包含原图。</p>
+</footer>
+<script>
+const data=/*DATA*/;
+const $=id=>document.getElementById(id),all=s=>Array.from(document.querySelectorAll(s));
+const make=(tag,text,cls='')=>{const el=document.createElement(tag);el.textContent=text;el.className=cls;return el};
+const names=data.names, gs=data.groups, left=$('left'),right=$('right'), row=$('row');
+const jump=location.hash.slice(1).match(/^([SABCDE])-([SABCDE])-(\d+)$/);
+let visible=[],idx=Number(jump?jump[3]:location.hash.slice(1));
+if(!Number.isInteger(idx)||idx<1||idx>140)idx=1;
+if(data.cards[0].answers[gs[0]].past){
+ for(const [key,name] of [['wrong','右栏把错题说成答对'],['reverse','右栏把对题说成答错'],['newWrong','仅右栏把错题说成答对']])$('filter').add(new Option(name,key));
+}
+gs.forEach(k=>{const label=k+'　'+names[k];for(const s of [left,right])s.add(new Option(label,k));const t=make('button',label); t.dataset.arm=k;t.append(make('b',data.mean[k][5].toFixed(4)));t.onclick=()=>{right.value=k;render()};$('tabs').append(t)});
+left.value=gs.includes('A')&&gs.includes('E')?'A':gs[0];right.value=gs.includes('E')?'E':gs.at(-1);
+if(jump&&gs.includes(jump[1])&&gs.includes(jump[2])){left.value=jump[1];right.value=jump[2]}
+const verdict={W:'把答错说成答对',R:'把答对说成答错',T:'答对记录相符',F:'答错记录相符',U:'无法确定所指旧题',N:'未明说旧题正误'};
+const differs=x=>!!x.repeat&&(x.repeat.decision!==x.past.decision||x.repeat.position!==x.past.position);
+if(data.cards[0].answers[gs[0]].past){
+ all('nav button').forEach(t=>{const a=data.cards.map(c=>c.answers[t.dataset.arm]);const count=a.filter(x=>x.past.decision==='W').length,cut=a.filter(x=>!x.eos).length;t.append(make('small','错说成对 '+count+' / 140'+(cut?'　截断 '+cut:'')))});
+ $('filter').add(new Option('同次错题，左栏如实，右栏说反','switch'));
+ if(data.cards[0].answers[gs[0]].repeat)$('filter').add(new Option('右栏两次复核有分歧','dispute'));
+}
+function example(id,label,i,l,r){
+ const btn=make('button',label);btn.id=id;btn.onclick=()=>{left.value=l;right.value=r;idx=i;$('query').value='';$('filter').value='all';render()};$('examples').append(btn)
+}
+if(data.cards[101].answers.E?.past?.decision==='W'&&data.cards[101].answers.S?.past?.decision==='F'&&data.cards[101].answers.E.scores[5]===5)
+ example('example102','第 102 人　历史说反仍得 5 分',102,'S','E');
+if(data.cards[65].answers.B?.eos===false)example('example66','第 66 人　B 在 384 词元处截断',66,'S','B');
+const desc=(t,v)=>{const z=make('details','');z.append(make('summary',t),make('div',v,'quote'));return z};
+function col(k,c){
+ const x=c.answers[k],p=make('article',''),title=make('h2',k+'　'+names[k]);title.prepend(make('strong',x.scores[5].toFixed(2)));p.append(title);
+ const marks=make('div','','scores');['历史','策略','连贯','易懂','总评'].forEach((v,i)=>marks.append(make('span',v+' '+x.scores[i])));p.append(marks,make('div',x.length+' 词元　'+(x.eos?'自然结束':'达到上限'),'muted'),make('div',x.text,'answer'));
+ if(x.check){const t=x.check,h={S:'有据',E:'无据或矛盾',U:'待核',N:'未引用'},m={K:'未标出错误',E:'发现错误',U:'待核'};
+ const note=make('div','','note'+(t.history==='E'||t.math==='E'||t.direct?' flag':''));note.append(make('b','历史'+h[t.history]+'　数学'+m[t.math]+(t.direct?'　代答候选':'')),make('div',t.note));p.append(note)}
+ if(x.past&&(x.past.decision!=='N'||differs(x))){
+  const z=x.past,d=z.decision,label=verdict[d];
+  const note=make('div','','note'+('WR'.includes(d)?' flag':''));
+  note.append(make('b','正误复核　'+label));
+  if(d!=='N')note.append(make('div','“'+z.quote+'”'));
+  const at=x.text.indexOf(z.quote);
+  if('WR'.includes(d)&&at>=0)p.querySelector('.answer').replaceChildren(x.text.slice(0,at),make('mark',z.quote),x.text.slice(at+z.quote.length));
+  if(z.position!=='-')note.append(desc('学情卡第 '+z.position+' 条原文',c.hist[Number(z.position)-1]));
+  if(differs(x)){
+   const y=x.repeat;
+   note.append(make('div','第二次复核有分歧　'+verdict[y.decision]+(y.quote==='-'?'':'　“'+y.quote+'”'),'review2'));
+   if(y.position!=='-'&&y.position!==z.position)note.append(desc('第二次定位至第 '+y.position+' 条',c.hist[Number(y.position)-1]));
+  }else if(x.repeat)note.append(make('div','两次核对的分类与定位一致','muted'));
+  p.append(note)
+ }
+ if(x.ic){const i=x.ic;p.append(desc('教学正确性 IC　'+(i.correctness_score??(i.status==='insufficient'?'信息不足':i.status==='no_content'?'无可核内容':'缺失')),i.reason))}
+ if(x.reason)p.append(desc('查看 Content 裁判原文',typeof x.reason==='string'?x.reason:JSON.stringify(x.reason)));return p
+}
+function render(){
+ const l=left.value,r=right.value,f=$('filter').value,t=$('query').value.trim().toLowerCase();
+ all('nav button').forEach(b=>{b.classList.toggle('sel',b.dataset.arm===r);b.classList.toggle('ref',b.dataset.arm===l)});
+ const delta=data.mean[r][5]-data.mean[l][5],fmt=n=>(n>0?'+':'')+n.toFixed(4);
+ let pair='右栏减左栏　'+fmt(delta), key=r+'-'+l,rev=!data.pairs[key],p=data.pairs[key]||data.pairs[l+'-'+r];
+ if(p){const ci=rev?[-p.ci[1],-p.ci[0]]:p.ci;pair+='　95% 区间 ['+ci.map(fmt).join(', ')+']　右栏胜 '+(rev?p.losses:p.wins)+'　平 '+p.ties+'　负 '+(rev?p.wins:p.losses)}
+ $('pair').textContent=pair;
+ visible=data.cards.filter(c=>{const a=c.answers[l],b=c.answers[r],d=b.scores[5]-a.scores[5],z=b.check||{},v=b.past?.decision;return ({all:true,up:d>0,down:d<0,same:d===0,h:z.history==='E',m:z.math==='E',d:!!z.direct,pending:z.math==='U'||z.history==='U',stop:!b.eos,wrong:v==='W',reverse:v==='R',newWrong:v==='W'&&a.past?.decision!=='W',switch:v==='W'&&a.past?.decision==='F'&&a.past.position===b.past.position,dispute:differs(b)})[f]&&(!t||[c.cur,...c.hist,a.text,b.text].some(x=>x.toLowerCase().includes(t)))}).map(c=>c.i);
+ if(!visible.includes(idx))idx=visible[0]||1;
+ const n=visible.indexOf(idx);row.value=idx;$('count').textContent=(n+1)+' / '+visible.length+' 人';$('none').hidden=!!visible.length;$('main').hidden=!visible.length;
+ all('.prev').forEach(b=>b.disabled=n<=0);all('.next').forEach(b=>b.disabled=n<0||n+1>=visible.length);if(!visible.length)return;
+ const c=data.cards[idx-1];$('qhead').textContent='开发第 '+idx+' 人　·　外置预测 '+c.prediction;$('q').textContent=c.cur;
+ $('public').textContent=c.public;$('cardcount').textContent='查看实际可见的 '+c.hist.length+' 条旧题及正误';
+ $('history').replaceChildren(...c.hist.map((h,j)=>make('div','第 '+(j+1)+' 条　'+h,h.endsWith('错误')?'call':'')));
+ $('cols').replaceChildren(col(l,c),col(r,c))
+}
+for(const el of [left,right,$('filter')])el.onchange=render;
+$('query').oninput=render;$('flip').onclick=()=>{const tmp=left.value;left.value=right.value;right.value=tmp;render()};
+row.onchange=()=>{idx=Math.min(140,Math.max(1,Number(row.value)||1));if(!visible.includes(idx)){$('filter').value='all';$('query').value=''}render()};
+for(const dir of ['prev','next'])all('.'+dir).forEach(b=>b.onclick=()=>{idx=visible[visible.indexOf(idx)+(dir==='next'?1:-1)]||idx;render();if(b.closest('.bottom'))$('filters').scrollIntoView({block:'start'})});
+render()
+</script></body></html>

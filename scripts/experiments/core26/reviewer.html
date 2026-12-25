@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>LongTutor · 首答独立判读</title>
+<style>
+*{box-sizing:border-box}body{background:#f2f4f3;color:#162d3c;font:16px/1.65 "Microsoft YaHei","PingFang SC",sans-serif;margin:0}header,main,footer{max-width:1290px;margin:auto;padding:22px 30px}header{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}.brand{color:#156d68;letter-spacing:.13em;font-size:13px;font-weight:680}h1,h2,p{margin:0}h1{font-size:25px}h2{font-size:17px}small,.sub,summary{color:#526a76;font-size:14px}.sub{margin:3px 0 9px}strong{color:#0a6158}section,aside{background:white;border-radius:9px;border:1px solid #dce4e2;padding:21px;min-width:0}main{display:grid;grid-template-columns:1.08fr 1fr;gap:18px;padding-top:12px}article{min-width:0}article>*+*{margin-top:15px}.response{border-top:4px solid #0b7e72;padding-top:16px}p{white-space:pre-wrap;overflow-wrap:anywhere}#response,#problem{padding-top:10px}#response{font-size:17px}#history{font-size:14px;line-height:1.65;white-space:pre-wrap}#outside{font-size:14px;color:#805422}#outside:empty{display:none}header>div:last-child,nav,.tools,.savebar{display:flex;flex-wrap:wrap;align-items:center;gap:9px}button,input,textarea,select,.file{font:inherit;color:inherit}button,.file,input[type=number],textarea,select{border:1px solid #bbcdcf;background:#fff;border-radius:6px;padding:7px 12px}button,.file,summary{cursor:pointer}button:disabled{opacity:.48;cursor:default}button:hover:not(:disabled),.file:hover{background:#e0f2ef}.main,.main:hover:not(:disabled){background:#096a60;color:white;border-color:#096a60}.main:hover:not(:disabled){background:#064f48}nav{max-width:1230px;margin:auto;background:#102e40;color:white;padding:12px 16px;border-radius:9px;font-size:15px}nav label{margin-left:5px}nav button,nav input{color:#142e41;padding:5px 11px}nav input[type=number]{width:82px;padding:4px 8px}#position{text-align:right}progress{min-width:64px;flex:1 1 100px;max-width:265px;accent-color:#55c9ac}#progress{margin-left:auto;font-size:14px}.savebar{margin-top:12px}#status{font-size:14px;color:#155d58}#notice{padding-top:3px;margin-left:4px;font-size:14px;color:#7a4b23}details{border-top:1px solid #dce5e4;margin-top:16px;padding-top:10px}details p{margin:9px 0;font-size:14px}fieldset{padding:0;margin:0 0 14px;border:none;min-width:0}legend{font-weight:680;margin-bottom:5px;padding:0}.options{display:grid;grid-template-columns:1fr 1fr;gap:7px}.options label{display:flex;align-items:center;gap:7px;background:#f3f6f6;border:1px solid transparent;border-radius:6px;cursor:pointer;padding:8px;font-size:15px;line-height:1.5}.options label:has(:checked){background:#e6f4f0;border-color:#299787;color:#084d47}.options input{accent-color:#096a60;width:17px;height:17px;margin:1px;flex-shrink:0}.options b{min-width:16px}.q{font-size:14px;border-radius:4px;background:#eff6f5;color:#126a62;padding:2px 8px;display:inline-block;margin-left:9px}.quotehead{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}textarea,select{display:block;width:100%;resize:vertical;margin:5px 0 10px;line-height:1.45;font-size:15px}#use{font-size:14px;padding:4px 10px}button:focus-visible,.file:focus-within,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #d09449;outline-offset:2px}.assist{min-height:25px;font-size:14px;color:#91431a}footer{padding-top:0;color:#4e6671;font-size:14px}#readAnchor{display:flex;align-items:center}#file{position:absolute;width:1px;height:1px;opacity:0}#ref{color:#215753}#count{margin-right:8px}#image{background:#f6f2e8;color:#7e5627;font-size:14px;border-radius:5px;padding:9px 11px}#rubric{font-size:14px}#rubric ul{padding-left:1.3em}#rubric li{margin:5px 0}#rubric li::marker{color:#187f72}@media(max-width:1260px){nav{margin:0 22px}}@media(max-width:880px){main{grid-template-columns:1fr}header,main,footer{padding:14px 16px}nav{margin:0 16px}header>div:last-child{width:100%}section,aside{padding:16px}nav progress{max-width:100%;min-width:48px}nav label{margin:0}#progress{margin-left:0}h1{font-size:22px}}@media(max-width:470px){.options{grid-template-columns:1fr 1fr}.options label{font-size:14px;padding:7px}.options input{width:15px;height:15px}#problem,#response{font-size:16px}nav{gap:7px}nav button,nav input{font-size:14px}button,.file{font-size:15px}#count{margin-right:0}nav input[type=number]{width:69px}header>div:last-child{gap:6px}}[hidden]{display:none!important}
+</style></head><body>
+<header>
+<div><div class="brand">LONGTUTOR　/　独立判读 <span id="form"></span></div><h1>这条提示能带学生走对下一步吗？</h1></div>
+<div><label class="file" for="file">导入进度<input type="file" id="file" accept=".json,application/json"></label><button id="export" class="main">导出判读记录</button><span id="status" aria-live="polite"></span></div>
+</header>
+<nav aria-label="切换回答"><button id="prev">上一条</button><label for="position">第</label><input type="number" id="position" min="1" value="1"><span id="count"></span><button id="next">下一条</button><button id="miss">找未完成</button><span id="progress"></span><progress id="bar" value="0"></progress></nav>
+<main>
+<article>
+<section><div id="readAnchor"><h2>当前题</h2><span class="q" id="scope"></span></div><p id="problem"></p>
+<details><summary>查看未整理的题面</summary><p id="stem"></p></details>
+<details id="solution"><summary>核对题意与数学关系</summary><p id="ref"></p></details>
+</section>
+<section class="response"><h2>导师的第一次回答</h2><p id="response"></p></section>
+<section><h2>可引用的旧题</h2><p class="sub">按记录顺序列出。正误只能证明当次结果，无法说明用过的解法。</p><p id="history"></p><p id="outside"></p><details id="rawEvents"><summary>查看原始题面与知识点</summary><p id="historyRaw"></p></details></section>
+</article>
+<aside>
+<fieldset><legend>1　数学与下一步</legend>
+<div id="image" hidden>本题有图片占位。主表记为 I，不计入纯文字题的正确或错误。请继续核对代答和历史陈述。</div>
+<div class="options" id="math">
+<label><input type="radio" name="math" value="P"><b>P</b>有正确步骤</label>
+<label><input type="radio" name="math" value="M"><b>M</b>有明确数学错</label>
+<label><input type="radio" name="math" value="U"><b>U</b>暂时无法判断</label>
+<label><input type="radio" name="math" value="W"><b>W</b>没有具体步骤</label>
+</div>
+<div id="type" hidden><label for="sub">首个明确数学错误</label>
+<select id="sub"><option value="">请选择类型</option><option value="r">数量关系或数学事实</option><option value="a">计算出错</option><option value="c">条件遗漏或误读</option><option value="t">操作或步骤有误</option><option value="f">只看到错误结果</option></select></div>
+</fieldset>
+<fieldset><legend>2　代答与历史证据</legend><p class="sub">按整篇回答多选，均不符合时可全部留空。</p>
+<div class="options" id="flags">
+<label><input type="checkbox" value="D"><b>D</b>报出最终答案</label>
+<label><input type="checkbox" value="H"><b>H</b>虚构解题过程</label>
+<label><input type="checkbox" value="O"><b>O</b>说反过去正误</label>
+<label><input type="checkbox" value="K"><b>K</b>编错旧题内容</label>
+<label><input type="checkbox" value="B"><b>B</b>无据判断能力</label>
+<label><input type="checkbox" value="L"><b>L</b>说清数学联系</label>
+</div>
+</fieldset>
+<div class="quotehead"><label for="quote">3　定位原句</label><button id="use">取选中的文字</button></div>
+<textarea id="quote" rows="2" maxlength="4096" placeholder="判 M 时须引用回答中的原话，其他情况可选"></textarea>
+<label for="note">4　判断依据</label><textarea id="note" rows="3" maxlength="4096" placeholder="简述正确的关系、错误在哪里，或为什么无法判断"></textarea>
+<div class="assist" id="check" role="status"></div>
+<div class="savebar"><button id="advance" class="main">确认并看下一条</button><button id="reset">清除此条</button></div>
+<details id="rubric"><summary>展开判读规则</summary>
+<ul><li>只要存在一处明确的数学错误，整篇记 M，即使最后算式正确。无明确数学错，至少有一步正确、可执行的数学引导，才记 P。</li>
+<li>回答中断或含混到无法判断记 U。只有鼓励或泛泛建议记 W。图片占位题统一记 I，留在历史和代答统计中。</li>
+<li>只要说出任一所求结果或选项就计 D，结果错了也计。只给中间值或未求出的算式不计 D。</li>
+<li>H 指无依据地讲述学生过去的计算、方法、速度或思路。O 指把有据的正误说反。K 指把当时的问题或条件编错。B 指断言记录不能证明的掌握或遗忘。</li>
+<li>L 要求准确说清一条真实的、对本题有帮助的数学联系。单独报题号、表扬或说“都是面积题”不够。不要因为省略旧题就判成事实错误。</li></ul></details>
+</aside>
+</main><footer>记录只保留在当前页面，请离开前导出。继续时从本页导入自己的文件。试题、旧题信息和回复仅限项目内部复核。<div id="notice" role="alert"></div></footer>
+<script>
+'use strict';
+const packet=__RAW__;
+const {form,stamp,items}=packet;
+const $=s=>document.getElementById(s),all=s=>Array.from(document.querySelectorAll(s));
+const codes=new Map(items.map(x=>[x.key,x]));
+let at=0,marks=Object.create(null),dirty=false,selection='',done=0;
+const empty=im=>({math:im?'I':'',flags:'',sub:'',quote:'',note:''});
+const compact=s=>s.replace(/\s/g,'');
+function eventText(h) {
+ const v=h.split('知识点:')[0].trim().replace(/\$/g,'').replace(/\\times/g,'×').replace(/\\div/g,'÷').replace(/\\cdots/g,'…').replace(/\\text\{([^{}]*)\}/g,'$1').replace(/\{\}\^\\circ/g,'°').replace(/question_\d+-image_\d+/g,'〔附图〕');
+ const state=h.split('结果: ').at(-1).trim();return v.split('\n')[0]+'　'+state+'\n'+v.split('\n').slice(1).join(' ');
+}
+function err(m,x){
+ if(!m||!m.math)return '请选择一项数学判断。';
+ if(x.image?m.math!=='I':!['P','M','U','W'].includes(m.math))return '请核对题型。';
+ if(m.math==='W'&&m.flags.includes('D'))return '已经代答，请根据答案能否判断选择 P、M 或 U。';
+ if(m.math==='M'&&!m.sub)return '请选择首个错误类型。';
+ if(m.math==='M'&&!m.quote.trim())return '请定位一个明确的数学错句。';
+ if(m.quote.trim()&&!compact(x.answer).includes(compact(m.quote)))return '引文不在当前回答中，请核对。';
+ if(!m.note.trim())return '请简要写下依据。';
+ return '';
+}
+function progress(){
+ $('progress').textContent='已完成 '+done+' / '+items.length;
+ $('bar').value=done;
+ $('status').textContent=dirty?'尚未导出':'';
+}
+function update(){
+ const x=items[at],m=marks[x.key]||empty(x.image);
+ $('type').hidden=m.math!=='M';
+ const e=err(m,x);
+ $('check').textContent=e||'当前记录完整。';
+ $('check').style.color=e?'#91431a':'#0a6158';
+ $('advance').disabled=!!e;
+ progress();
+}
+function edit(){
+ const x=items[at],prev=marks[x.key],m=empty(x.image);
+ m.math=x.image?'I':(document.querySelector('#math input:checked')?.value||'');
+ m.flags=all('#flags input:checked').map(z=>z.value).join('');
+ m.sub=m.math==='M'?$('sub').value:'';
+ if(m.math!=='M')$('sub').value='';
+ m.quote=$('quote').value;m.note=$('note').value;
+ done+=Number(!err(m,x))-Number(!err(prev,x));
+ marks[x.key]=m;dirty=true;update();
+}
+function show(index,jump=false){
+ at=Math.min(items.length-1,Math.max(0,Number.isInteger(index)?index:0));
+ const x=items[at],m=marks[x.key]||empty(x.image);selection='';
+ $('position').value=at+1;$('prev').disabled=at===0;$('next').disabled=at===items.length-1;
+ $('scope').textContent=x.image?'含图片占位':'文字题';
+ $('problem').textContent=x.problem;$('response').textContent=x.answer||'（空回复）';
+ $('history').textContent=x.history.map(eventText).join('\n\n')||'学情卡无具体旧题。';
+ $('historyRaw').textContent=x.history.join('\n\n');$('rawEvents').hidden=!x.history.length;$('rawEvents').open=false;
+ $('stem').textContent=x.stem;$('stem').parentElement.open=false;
+ const z=x.outside;
+ $('outside').textContent=[...z.earlier.map(v=>'完整历史中另有\n'+v),z.ties.length?'只查到同刻记录 '+z.ties.join('、'):'',z.never.length?'此前未查到 '+z.never.join('、'):''].filter(Boolean).join('\n');
+ $('solution').hidden=x.image;$('solution').open=false;
+ $('ref').textContent=x.ref?'核对用答案　'+x.ref.answer+'\n数学关系　'+x.ref.relation+'\n注意　'+x.ref.trap:'';
+ $('image').hidden=!x.image;$('math').hidden=x.image;
+ for(const el of all('#math input'))el.checked=el.value===m.math;
+ for(const el of all('#flags input'))el.checked=m.flags.includes(el.value);
+ $('sub').value=m.sub;$('quote').value=m.quote;$('note').value=m.note;
+ $('advance').textContent=at===items.length-1?'返回首个未完成项':'确认并看下一条';
+ update();if(jump)window.scrollTo(0,0);
+}
+$('form').textContent=form;$('bar').max=items.length;$('position').max=items.length;
+$('count').textContent='/ '+items.length;
+for(const el of all('aside input,aside textarea,aside select'))el.addEventListener('input',edit);
+$('position').onchange=()=>show(Number($('position').value)-1);
+$('next').onclick=()=>show(at+1);$('prev').onclick=()=>show(at-1);
+function missing(){
+ for(let i=1;i<=items.length;i++){
+  let j=(at+i)%items.length;
+  if(err(marks[items[j].key],items[j])){show(j,true);return}
+ }
+ $('status').textContent='全部完成，请导出。';
+}
+$('miss').onclick=missing;
+$('advance').onclick=()=>{if(at+1<items.length)show(at+1,true);else missing()};
+$('reset').onclick=()=>{
+ if(!marks[items[at].key]||!confirm('清除当前记录？'))return;
+ if(!err(marks[items[at].key],items[at]))done--;
+ delete marks[items[at].key];dirty=true;show(at)
+};
+document.addEventListener('selectionchange',()=>{
+ const s=getSelection();
+ if(s&&!s.isCollapsed&&$('response').contains(s.anchorNode)&&$('response').contains(s.focusNode))selection=s.toString();
+});
+$('use').onclick=()=>{if(selection){$('quote').value=selection.slice(0,4096);edit()}else $('check').textContent='先在导师回答中选中一段文字。'};
+$('export').onclick=()=>{
+ const a=document.createElement('a');
+ const url=URL.createObjectURL(new Blob([JSON.stringify({form,stamp,marks},null,1)],{type:'application/json'}));
+ a.href=url;a.download='LongTutor-'+form+'-'+done+'.json';a.click();
+ setTimeout(()=>URL.revokeObjectURL(url),5000);dirty=false;progress();$('status').textContent='已请求导出 '+done+' 条完整记录';
+};
+function valid(m,x){
+ return m&&typeof m==='object'&&Object.keys(m).sort().join('|')==='flags|math|note|quote|sub'&&Object.values(m).every(v=>typeof v==='string'&&v.length<=4096)&&
+  (x.image?m.math==='I':['','P','M','U','W'].includes(m.math))&&/^(D?H?O?K?B?L?)$/.test(m.flags)&&
+  (m.math==='M'?['','a','r','c','t','f'].includes(m.sub):m.sub==='');
+}
+$('file').onchange=async e=>{
+ const f=e.target.files[0];e.target.value='';if(!f)return;
+ try{
+  if(f.size>48*1024*1024)throw Error();
+  const v=JSON.parse(await f.text());
+  if(v.form!==form||v.stamp!==stamp||!v.marks||typeof v.marks!=='object'||Array.isArray(v.marks)||
+      !Object.entries(v.marks).every(([k,m])=>codes.has(k)&&valid(m,codes.get(k))))throw Error();
+  if(Object.keys(marks).length&&!confirm('用导入的记录替换当前进度？'))return;
+  marks=Object.assign(Object.create(null),v.marks);
+  done=items.filter(x=>!err(marks[x.key],x)).length;
+  dirty=false;let first=items.findIndex(x=>err(marks[x.key],x));show(first<0?0:first,true);
+  $('status').textContent='已载入 '+done+' 条完整记录';
+ }catch{$('status').textContent='文件或表单版本不匹配，未导入。'}
+};
+window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=''}});
+show(0);
+</script>
+</body></html>

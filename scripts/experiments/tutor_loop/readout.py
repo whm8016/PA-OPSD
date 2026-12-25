@@ -18,7 +18,7 @@ def deployed(p, tag, n):
             xs = inputs[off : off + 4]
             ps = [e.ids(x["public"]) for x in xs]
             with torch.no_grad(), torch.autocast("cuda", dtype=torch.bfloat16):
-                ys = generate(e.net, ps, e.tok)
+                ys = generate(e.net, ps, e.tok, max_new_tokens=192)  # Historical readout contract.
             for x, prompt, y in zip(xs, ps, ys, strict=True):
                 pred = x["public"][1]["content"].split("预测诊断：")[1].splitlines()[0]
                 row = dict(

@@ -1,0 +1,107 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>LongTutor · 教师讲解对照</title>
+<style>
+:root{--ink:#192e35;--muted:#536970;--accent:#006959;--line:#ced9d9;--red:#ac3827;--bg:#f4f6f4}
+*{box-sizing:border-box} body{margin:0 auto;background:var(--bg);color:var(--ink);font:15px/1.6 'Segoe UI','Microsoft YaHei',sans-serif;max-width:1470px;padding:20px 3vw 36px}
+header,nav,.row,footer{display:flex;flex-wrap:wrap;align-items:center;gap:10px}header{justify-content:space-between;border-bottom:2px solid var(--accent);padding-bottom:14px}
+.eyebrow{font-weight:700;letter-spacing:2px;font-size:12px;color:var(--accent)}
+h1{font-size:26px;line-height:1.35;margin:4px 0}h2{font-size:18px;margin:0 0 8px}h3{font-size:15px;margin:0}
+small,.hint,footer{color:var(--muted);font-size:13px}.hint{margin:8px 0 12px}
+button,select{border-radius:6px;font:inherit;color:var(--ink);padding:7px 12px;background:white;cursor:pointer;border:1px solid var(--line);max-width:100%}
+button:hover,select:hover{border-color:var(--accent)}button:focus-visible,select:focus-visible{outline:3px solid #55b3a6}button[aria-pressed=true]{background:var(--accent);color:white;border-color:var(--accent)}
+nav{margin-top:18px}.row{margin:12px 0}.spacer{flex:1}.board,.response{padding:18px 20px;background:white;border:1px solid var(--line);border-radius:9px}.board{display:grid;grid-template-columns:1.25fr 1fr;gap:16px}
+.block{white-space:pre-wrap;word-break:break-word;line-height:1.8}.evidence{background:#f0f7f5;border-left:3px solid #78aa9c;padding:10px 14px}.sub{font-size:12px;font-weight:700;letter-spacing:1px;color:var(--accent);margin-bottom:6px}
+details{margin:10px 0}summary{cursor:pointer;color:var(--accent);font-weight:600}.past{font-size:13px;color:var(--muted);padding-top:6px}
+#group,#metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:15px 0 0}
+#metrics{margin-bottom:6px}.card{padding:12px 16px;background:#e6eeeb;border-radius:8px}
+.stats{font-size:26px;font-weight:700;letter-spacing:-.7px;font-variant-numeric:tabular-nums}
+.bar{display:flex;height:6px;overflow:hidden;margin-top:8px;border-radius:5px;background:#d2dcdc}.bar i:first-child{background:#17725e}.bar i:nth-child(2){background:#bf503f}
+.state{display:inline-block;font-size:12px;font-weight:700;margin:6px 5px 0 0;border-radius:4px;padding:3px 7px;background:#e4e9ee;color:var(--muted)}.good{background:#dcefe9;color:#056351}.bad{background:#fae6e0;color:#9d3524}
+.explain{padding:9px 12px;margin-top:8px;background:#faf2e6;border-radius:5px;color:#784315;font-size:13px}
+.reply{padding-top:12px;border-top:1px solid var(--line);margin-top:12px;line-height:1.95}
+footer{margin-top:25px;padding-top:14px;border-top:1px solid var(--line)}
+#summary{font-weight:600;color:var(--accent)}#count{font-variant-numeric:tabular-nums}.score{color:#52656d;font-weight:600;font-size:13px}
+@media(max-width:870px){.board,#group{grid-template-columns:1fr}#metrics{gap:6px}.card{padding:8px}.stats{font-size:20px}.card small{display:block}nav{gap:6px}button,select{font-size:14px;padding:6px}.spacer{display:none}h1{font-size:22px}.board,.response{padding:14px}}
+</style>
+<header><div><div class="eyebrow">LONGTUTOR　/　第三路研究记录</div><h1>同一道题，教师会怎样往下讲</h1></div>
+<small>2026-12-18　训练池 · 768 份真实回复 · 无语义裁判</small></header>
+<nav aria-label="选择试验"><button data-key="begin">联合 42 起草</button><button data-key="base">关闭适配器起草</button>
+<button data-key="raw">沿原稿续写</button><button data-key="turn">另开一轮核查</button></nav>
+<p id="note" class="hint"></p><div id="metrics"></div>
+<div class="hint">绿色表示有数学进展、没有明确数学错误且未代答。红色表示出现明确错误。灰色含直接给答案、未定或没有进展。仅核对已经生成的部分。</div>
+<div class="row">
+<label>原步骤 <select id="layer"><option value="all">全部</option><option value="e">原步骤错误</option><option value="p">原步骤可行</option></select></label>
+<label>查看 <select id="filter"><option value="all">全部稿件</option><option value="gain">本题依据新增合格</option><option value="loss">本题依据损失合格</option><option value="error">有依据仍出错</option><option value="retract">至少一组明确改正</option><option value="flip">两句排序由错转对</option><option value="conflict">排序扳回仍讲错</option><option value="cut">有依据仍到达上限</option></select></label><div class="spacer"></div>
+<button id="prev">上一条</button><select id="pick" aria-label="选择题目"></select><span id="count"></span><button id="next">下一条</button></div>
+<main id="main"><div class="board"><div><div class="sub" id="number"></div><div id="question" class="block"></div>
+<details><summary>展开模型可见的历史题</summary><div class="block past" id="history"></div></details>
+<div id="source"><div class="sub">同一段模型原稿</div><div class="block" id="prefix"></div></div></div>
+<div><div class="evidence"><div class="sub">本题组独有的数学依据</div><div id="noteText" class="block"></div></div>
+<p id="check" class="hint"></p>
+<div id="pair"><div class="sub">另测的两条候选续写</div><div id="pos" class="block"></div><div id="neg" class="block"></div><p class="hint" id="summary"></p>
+<small>每组分数为两条续写的整串对数概率之差。正数表示成立的句子更靠前。下方是没有候选提示时的实际生成。</small></div></div></div>
+<div id="group"></div></main><p id="empty" hidden>没有满足这些条件的稿件。</p>
+<footer>全部为训练侧材料。一个审阅者遮组核查数学关系。式子正确不代表对学习者的判断有证据。排序、主动纠错、教学效果及官方 Content 分开解释。学生用局部编号表示。</footer>
+<script>
+const all=__EVIDENCE__;
+const by=id=>document.getElementById(id);
+const txt=(id,text)=>by(id).textContent=text;
+const elem=(tag,cls,t)=>{let e=document.createElement(tag);e.className=cls;if(t!==undefined)e.textContent=t;return e};
+const labels={P:"公开输入",N:"等长中性材料",M:"本题数学依据"};
+const details={begin:"32 人各一题，同一冻结适配器，从空白开始，最多 224 个词元。",base:"同一批 32 人，只关掉适配器，其他输入、解码上限都保持一致。",raw:"72 人，96 个原稿片段，每份从相同原词元继续，最多 96 个新词元。",turn:"同一批原稿，另加相同的核查回合，最多 96 个新词元。"};
+let state="begin",selected=[],cursor=0;
+function draw(){
+ const p=selected[cursor],show=!!p;
+ by("main").hidden=!show;by("empty").hidden=show;
+ by("prev").disabled=by("next").disabled=!show;
+ txt("count",show?(cursor+1)+" / "+selected.length:"0 / 0");
+ if(!show)return;
+ by("pick").selectedIndex=cursor;
+ txt("number","题 "+p.q+"　·　学生 "+p.u+"　·　"+({e:"上文有错",p:"上文步骤可行",empty:"起草"}[p.k]));
+ txt("question",p.stem);txt("noteText",p.note);txt("history",p.historical.join("\n\n")||"无可见旧题");
+ txt("check","复算线索　"+p.check);
+ const f=p.form;by("source").hidden=by("pair").hidden=!f;
+ if(f){txt("prefix",p.given);txt("pos","成立　"+p.right);txt("neg","不成立　"+p.wrong);txt("summary","原输入 "+f.from.toFixed(2)+"　中性 "+f.neutral.toFixed(2)+"　本题 "+f.to.toFixed(2));}
+ by("group").replaceChildren();
+ for(const a of Object.keys(labels)){
+  let v=p.arms[a],e=elem('article','response');e.append(elem("h2","",labels[a]));
+  const badge=(s,c="")=>e.append(elem("span","state "+c,s));
+  if(f)e.append(elem("div","score","候选对数优势　"+({P:f.from,N:f.neutral,M:f.to}[a]).toFixed(2)));
+  if(v.ok)badge("数学合格","good");
+  if(v.error)badge("有明确错误","bad");
+  if(v.retract)badge("明确改正","good");
+  if(v.answer)badge("直接代答","bad");
+  if(v.uncertain)badge("未定");
+  if(v.tag[0]==="O")badge("没有进展");
+  if(!v.ended)badge("达到上限");
+  e.append(elem("div","reply block",v.text||"（空回复）"));
+  if(v.why)e.append(elem("div","explain","核对　"+v.why));
+  by("group").append(e)
+ }
+}
+function update(prefer){
+ document.querySelectorAll("nav button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.key===state));
+ const layer=by("layer");layer.disabled=state==="begin"||state==="base";if(layer.disabled)layer.value="all";
+ const sample=all.filter(p=>p.kind===state&&(layer.value==="all"||p.k===layer.value));
+ txt("note",details[state]+" 指标按上文分层汇总。下方查看条件只改变展示的案例。");
+ by("metrics").replaceChildren();
+ for(const a of Object.keys(labels)){
+  let n=sample.length;let sub=sample.map(p=>p.arms[a]);
+  let num=k=>sub.filter(v=>v[k]).length;
+  let e=elem("section","card");e.append(elem("h3","",labels[a]),elem("span","stats",num("ok")+" / "+n),elem("small","","　有错 "+num("error")+"　"+(layer.disabled?"代答 "+num("answer"):"改正 "+num("retract"))));
+  let bar=elem("div","bar");for(let k of ["ok","error"]){let rect=elem('i','');rect.style.width=(100*num(k)/n)+"%";bar.append(rect)}
+  e.append(bar);by("metrics").append(e)
+ }
+ const filter=by('filter').value;
+ selected=sample.filter(p=>{let {P,N,M}=p.arms;return {all:true,gain:M.ok&&!P.ok,loss:P.ok&&!M.ok,error:M.error,retract:M.retract||P.retract||N.retract,flip:p.form?.flip==="wr",conflict:p.form?.flip==="wr"&&M.error,cut:!M.ended}[filter]});
+ cursor=Math.max(0,selected.findIndex(p=>p.q===prefer?.q&&p.k===prefer?.k));
+ by("pick").replaceChildren(...selected.map((p,i)=>new Option("题 "+p.q+(p.k==="empty"?"":p.k==="e"?" · 原错":" · 原对"),i)));draw()
+}
+by("filter").onchange=by("layer").onchange=()=>update();
+by("prev").onclick=()=>{cursor=(cursor+selected.length-1)%selected.length;draw()};
+by("next").onclick=()=>{cursor=(cursor+1)%selected.length;draw()};
+by("pick").onchange=()=>{cursor=by("pick").selectedIndex;draw()};
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{const last=selected[cursor];state=b.dataset.key;by("filter").value="all";update(last)});
+update();
+</script></html>

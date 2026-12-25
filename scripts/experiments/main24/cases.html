@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline';script-src 'unsafe-inline';base-uri 'none';form-action 'none'">
+<title>LongTutor　逐题核对</title>
+<style>
+:root{--ink:#172e38;--muted:#526872;--accent:#046459;--line:#d4dfdf;--sea:#e4f3ef;--clay:#923707;--sand:#fff0df}
+*{box-sizing:border-box}
+body{background:#f3f6f5;color:var(--ink);margin:0;font:16px/1.73 "Microsoft YaHei",system-ui,sans-serif}
+main{max-width:1320px;margin:auto;padding:0 clamp(14px,3vw,42px) 48px}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(22px,2.5vw,31px);line-height:1.35;margin:15px 0 6px}h2{font-size:18px}h3{font-size:16px}
+.row,nav,header,.options,.tools{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+header{padding:16px 0;border-bottom:1px solid var(--line);gap:14px;justify-content:space-between}
+.brand{font:700 22px Georgia,serif;color:var(--accent)}.small,small,.muted{font-size:14px;color:var(--muted);line-height:1.64}
+nav{gap:4px;background:#e3ecea;border-radius:10px;padding:4px}
+button,input,select{font:inherit;font-size:14px;color:var(--ink);border:1px solid #b9caca;background:#fff;padding:6px 12px;border-radius:7px;min-width:0;max-width:100%}
+label{font-size:14px;color:var(--muted)}button,summary,select{cursor:pointer}
+button:hover,select:hover{border-color:var(--accent);background:#eff9f5}
+nav button{border:none;background:transparent;font-weight:bold}
+button[aria-pressed=true]{background:var(--accent);color:white}
+:focus-visible{outline:3px solid #58b9aa;outline-offset:2px}
+input[type=number]{width:74px}input[type=search]{width:min(232px,100%)}.tools{margin:13px 0}.push{margin-left:auto}
+.options{margin:9px 0 13px}.options select{font-weight:bold}.options label{display:flex;align-items:center;gap:8px}
+.jump{border:0;background:transparent;text-decoration:underline;text-underline-offset:3px;color:var(--accent);font-weight:bold;padding:3px 4px}
+.grid{display:grid;grid-template-columns:minmax(295px,.76fr) minmax(0,1.5fr);gap:17px;align-items:start}
+.split{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+aside,.paper,.foot{border:1px solid var(--line);background:#fff;padding:18px 20px;border-radius:12px;min-width:0}
+aside{position:sticky;top:12px;max-height:calc(100vh - 32px);overflow:auto}
+.paper+.paper,.split+.paper,.foot{margin-top:14px}.split>.paper{margin:0}
+.pre{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.8;tab-size:2;margin:9px 0 2px}
+.raw{font-size:15px}.num{font-variant-numeric:tabular-nums}.strong{font-weight:700}
+.rule{border-top:1px solid var(--line);margin:14px 0}
+.label{font-size:13px;line-height:1.55;display:inline-block;border-radius:5px;background:#edf2f3;color:#395965;padding:3px 7px}
+.ok{color:var(--accent)}.warn{color:var(--clay)}
+.label.ok,.tint{background:var(--sea)}.label.warn,mark{color:var(--clay);background:var(--sand)}
+.tint{border-radius:8px;padding:12px 14px;margin-top:12px}.tint .pre{margin:4px 0}
+.tint.warn{background:var(--sand)}mark{padding:1px 0;border-bottom:2px solid #c3612b}
+.ref{border:0;border-radius:3px;padding:0;font-family:inherit;font-size:inherit;font-weight:600;line-height:1.4;color:var(--accent);background:var(--sea);text-decoration:underline;text-underline-offset:2px}
+details{border-top:1px solid var(--line);padding:10px 0 0;margin:10px 0 0}
+summary{font-weight:600;font-size:15px;color:var(--accent)}
+summary::marker{color:#659a91}
+.old{margin-bottom:2px}.old[open] summary{color:var(--ink)}
+table{width:100%;border-collapse:collapse;margin-top:10px;font-size:14px;font-variant-numeric:tabular-nums}
+td,th{border-bottom:1px solid var(--line);padding:6px 7px;text-align:right;white-space:nowrap}th{background:#edf4f2;font-weight:600}
+td:nth-child(2),th:nth-child(2){text-align:left}td:nth-child(2){white-space:pre-wrap;overflow-wrap:anywhere}
+tr:last-child td{border:0}tr.focus{background:#fff4dc;font-weight:700}
+.scroll{overflow:auto}#source:empty{display:none}#source{border-left:3px solid var(--accent);margin:14px 0;background:#f1f8f6;padding:10px;font-size:14px}
+.foot{font-size:14px;color:var(--muted);background:transparent}
+.foot p+p{margin-top:6px}.pillbar{display:flex;flex-wrap:wrap;gap:5px;margin:10px 0}
+#compare:empty{display:none}
+#compare{font-variant-numeric:tabular-nums;background:#fff;border:1px solid var(--line);border-radius:10px;overflow:auto;margin-bottom:14px}
+#compare table{margin:0;text-align:left}
+#compare td,#compare th{padding:5px 14px;text-align:right;white-space:nowrap}
+#compare td:first-child,#compare th:first-child{min-width:134px;text-align:left}
+#compare tr:last-child td{background:#f6fbfa}
+#compare th:first-child{color:var(--accent)}
+.scope{font-size:13px;color:var(--muted);margin:5px 14px 6px;line-height:1.5}
+.profile{color:var(--muted);font-size:14px;margin:6px 0;line-height:1.7}
+@media(max-width:960px){.grid{grid-template-columns:1fr}aside{max-height:none;position:static}.push{margin-left:0}}
+@media(max-width:660px){.split{grid-template-columns:1fr}.paper,aside,.foot{padding:14px}nav button{font-size:13px;padding:6px 8px}body{font-size:15px}th,td{font-size:13px;padding:4px}.options label{max-width:100%}.tools input[type=search]{flex:1 0 150px}h2{font-size:17px}}
+</style></head>
+<body><main>
+<header><div class="row"><div class="brand">LongTutor</div><span class="muted">首答研究　/　逐题核对</span></div><nav id="tabs" aria-label="数据集"></nav></header>
+<h1 id="title"></h1><p class="muted" id="info"></p>
+<div class="tools">
+<button id="prev">上一份</button><label>序号 <input id="idx" type="number" min="1" aria-label="样本序号"></label><button id="next">下一份</button>
+<select id="filter" aria-label="筛选"></select><input type="search" id="find" placeholder="搜索题面、旧题或回复" aria-label="搜索">
+<button id="reset">清除筛选</button><span class="push small num" id="count" aria-live="polite"></span>
+</div>
+<div class="options" id="choice"></div>
+<div id="compare"></div>
+<div id="case"></div>
+<div class="foot" id="foot"></div>
+</main>
+<script>
+"use strict";
+const db=/*records*/null;
+const el=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const panes={probe:"教师前向",dev:"开发首答",fast:"经验试用"};
+const names={M0:"M0　联合起点",M1:"M1　只学示范",M2:"M2　前八位三倍",M2r:"M2r　同机旧权重",M2u:"M2u　等权整稿",M3:"M3　反馈与整稿",M4:"M4　反馈与局部",public:"原输入",general:"普通提醒",lesson:"候选经验"};
+const label={P:"有可行下一步",M:"数学或条件错",U:"难以判断",W:"缺少具体推进",I:"题面含图",D:"直接代答",H:"无据过程",O:"正误说反",K:"旧题内容有误",B:"无据掌握",L:"有可核对的联系"};
+const tidy=s=>s.replace(/\$/g,"").replace(/question_\d+-image_\d+/g,"〔原图占位〕").replace(/\\times\b/g,"×").replace(/\\div\b/g,"÷").replace(/\\angle\b/g,"∠").replace(/\\frac\{(\d+)\}\{(\d+)\}/g,"$1/$2");
+const word=s=>esc(tidy(s));
+const brief=s=>{const x=tidy(s.split("\n")[0]);return esc(Array.from(x).slice(0,23).join(""))+(x.length>23?"…":"")};
+const sign=v=>(v>0?"+":"")+v.toFixed(4);
+const pct=v=>v<0.000001?"<0.0001%":(v*100).toFixed(v<0.01?4:2)+"%";
+const pill=(s,c="")=>'<span class="label '+c+'">'+esc(s)+'</span>';
+const raw=s=>esc(s).replace(/[\[【](\d+)[\]】]/g,(a,n)=>'<button class="ref" data-q="'+n+'" title="在公开学情卡中核对">'+a+'</button>');
+const block=(name,value)=>'<details><summary>'+esc(name)+'</summary><div class="pre raw">'+raw(value)+'</div></details>';
+const opt=(val,title)=>'<option value="'+val+'">'+esc(title)+'</option>';
+const tabs=Object.keys(panes).filter(k=>db[k].length);
+let tab="probe", id=5, entries=[], left,right;
+const onProbe=()=>tab==="probe";
+function controls(){
+ el("tabs").innerHTML=tabs.map(t=>'<button data-tab="'+t+'" aria-pressed="'+(tab===t)+'">'+panes[t]+' '+db[t].length+'</button>').join("");
+ el("title").textContent=onProbe()?"给了纠正依据，教师还会接着写错吗？":tab==="dev"?"同一位学生，不同模型怎样引导？":"同一个导师，经验能帮到别人吗？";
+ el("info").textContent=onProbe()?"固定 7B 教师，逐词读同一份旧稿。128 人中 79 人有批注，49 人未干预。点击稿中的题号可核对公开记录。":tab==="dev"?"原样展示公开输入生成的首答。点击方括号题号，查当时的题面和正误。诊断和策略来自固定外部预测。":"固定等权学生，128 人中触发 87 人。未触发者沿用原答。此处检验提醒的即时作用，未更新模型。";
+ const filters=onProbe()?{all:"全部",math:"有数学批注",history:"有历史批注",double:"两类都有",better:"错段降低且末问提高",higher:"原错段概率上升",none:"没有批注"}:
+  {all:"全部",math:"任一有数学错",relation:"任一有关系错",condition:"任一有条件错",arithmetic:"任一有算术错",gain:"数学错转有效推进",harm:"有效推进转数学错",facts:"任一有历史风险",miss:"任一引用卡外题号",cite:"任一带旧题号",guide:"右侧新增有效推进",grounded:"右侧新增可信联系",lost:"右侧失去可信联系",closed:"任一达到长度上限",image:"有图题面",...(tab==="fast"?{primary:"隔离后触发",off:"未触发"}:{isolated:"排除同题与模板交叉"})};
+ el("filter").innerHTML=Object.entries(filters).map(([k,v])=>opt(k,v)).join("");
+ el("find").value="";el("idx").max=db[tab].length;
+ if(onProbe()){
+  el("choice").innerHTML='<span class="muted">看四个错词</span>'+[[5,"少了一个"],[109,"多加一次除数"],[112,"秒与米"],[123,"两个与两对"]].map(([j,k])=>'<button class="jump" data-j="'+j+'">'+j+'　'+k+'</button>').join("");
+  el("foot").innerHTML="<p>错段希望下降，末问希望上升。差值用具体批注减等长普通提醒，按词元取自然对数概率均值。两类批注兼有时按人取两个片段的均值。79 份有批注的训练稿中，37 份错段下降，58 份末问上升，30 份同时改善。</p><p>错段沿 M2 采样稿计算，末问沿审过的教学稿独立计算。每步保留相同的已写前文。这里没有训练，也不能用单个词的条件概率代替整份回复的错误率。高亮示例为事后选取。</p>";
+ }else{
+  const keys=Object.keys(db[tab][0].replies);
+  const choose=keys.map(k=>opt(k,names[k])).join("");
+  el("choice").innerHTML='<label>左侧<select id="left">'+choose+'</select></label><label>右侧<select id="right">'+choose+'</select></label><button id="swap">交换</button>';
+  left=el("left");right=el("right");
+  left.value=tab==="fast"?"public":keys.includes("M2r")?"M2r":db.reread?"M2":"M1";right.value=tab==="fast"?"lesson":keys.includes("M2u")?"M2u":"M2";
+  left.onchange=right.onchange=refresh;
+  el("swap").onclick=()=>{[left.value,right.value]=[right.value,left.value];refresh()};
+  const choices=tab==="fast"?[["普通提醒与经验","general","lesson"],["原输入与经验","public","lesson"]]:
+      [["起点与示范","M0","M1"],["只改开头权重","M2","M2u"],["只加反馈","M2u","M3"],["只改位置","M3","M4"]];
+  for(const [text,a,b] of choices){
+    if(!keys.includes(a)||!keys.includes(b))continue;
+    const choose=document.createElement("button");choose.className="jump";choose.textContent=text;
+    choose.onclick=()=>{left.value=a;right.value=b;refresh()};el("choice").append(choose);
+  }
+  el("foot").innerHTML='<p>右侧修复、右侧新增均相对左侧。标签来自本地 AI 判读。'+(tab==="dev"&&db.reread?'原有三组和新组三组的首答合在一起隐藏组名重读。':'')+'无法完整读图时只核对可见部分。有效推进要求有可操作的下一步且不代答。题号出现在卡上，只能核对原题及正误。</p>'+(tab==="fast"?'<p>普通提醒　'+esc(db.general)+'</p><p>候选经验　'+esc(db.lesson)+'</p>':'<p>只展示已核实的历史官方 Content 四项均分，使用北邮 deepseek-v4-flash。未完整核评的新组不填分。</p>');
+ }
+}
+function eligible(x){
+ const filter=el("filter").value;
+ const q=el("find").value.trim().toLowerCase();
+ if(q&&!([x.q,x.stem,...x.former.map(v=>v.q+" "+v.body),...(onProbe()?[x.draft,x.feedback,x.question]:[x.replies[left.value].text,x.replies[right.value].text])].join(" ").toLowerCase().includes(q)))return false;
+ if(filter==="all")return true;
+ if(onProbe()){
+  return {math:x.markers.some(v=>v.kind==="数学"),history:x.markers.some(v=>v.kind!=="数学"),double:x.markers.length===2,better:x.bad<0&&x.good>0,higher:x.bad>0,none:!x.markers.length}[filter];
+ }
+ const a=x.replies[left.value],b=x.replies[right.value],am=a.flags[0]==="M",bm=b.flags[0]==="M";
+ const causes=[a.cause,b.cause];
+ return {math:am||bm,relation:causes.includes("R"),condition:causes.includes("C"),arithmetic:causes.includes("A"),gain:am&&b.step,harm:a.step&&bm,facts:a.assertion||b.assertion,miss:a.outside||b.outside,cite:a.cites||b.cites,guide:b.step&&!a.step,grounded:b.grounded&&!a.grounded,lost:a.grounded&&!b.grounded,closed:a.limit||b.limit,image:x.image,primary:x.primary,off:!x.trigger,isolated:x.isolated}[filter];
+}
+function compare(){
+ const here=el("compare");
+ if(onProbe()||!entries.length){here.innerHTML="";return}
+ const text=entries.filter(v=>!v.image);
+ const count=(people,k,f)=>people.reduce((n,v)=>n+Number(f(v.replies[k])),0);
+ const n=entries.length,m=text.length;
+ const head=["筛选内人数","数学错 / "+m,"未代答推进 / "+m,"历史风险 / "+n,"可信联系 / "+n,"带题号 / "+n,"到上限 / "+n];
+ const row=k=>{
+  const data=[m?count(text,k,r=>r.flags[0]==="M"):"—",m?count(text,k,r=>r.step):"—",...["assertion","grounded","cites","limit"].map(v=>count(entries,k,r=>r[v]))];
+  return '<tr><td>'+esc(names[k])+'</td>'+data.map(v=>'<td>'+v+'</td>').join("")+'</tr>';
+ };
+ here.innerHTML='<table aria-label="当前筛选结果人数"><thead><tr>'+head.map(t=>'<th>'+t+'</th>').join("")+'</tr></thead><tbody>'+row(left.value)+row(right.value)+'</tbody></table><p class="scope">人数随筛选变化。数学只看文字题。可信联系要求讲清新旧题的联系，且没有旧题事实、做法或掌握程度的无据判断。</p>';
+}
+function refresh(){
+ entries=db[tab].filter(eligible);
+ if(entries.length&&!entries.some(z=>z.i===id))id=entries[0].i;
+ compare();
+ render();
+}
+function showSource(q){
+ const x=db[tab][id-1],list=x.former.filter(v=>v.q===q),target=el("source");
+ target.innerHTML=q===x.q?'<b>这是当前题的编号。</b>':list.length?'<b>公开卡中有这道题</b>'+list.map(v=>'<div class="pre">['+v.q+']　'+(v.correct?"答对":"答错")+'<br>'+word(v.body)+'</div>').join(""):'<b class="warn">当前卡里没有 ['+esc(q)+']</b><p>仅凭这一点，不能断言学生过去从未做过它。</p>';
+ target.scrollIntoView({block:"nearest"});
+}
+function side(x){
+ const p=x.profile;
+ const history=p.n?'相关作答 '+p.n+' 次，答对 '+p.right+' 次。'+(p.similar?'其中同题型 '+p.similar+' 次，答对 '+p.common+' 次。':'其中没有同题型记录。')+(p.gap!==null?'距上次相关作答约 '+p.gap.toFixed(2)+' 天。':''):'没有相关作答记录。';
+ return '<aside><div class="row"><h2>当前题</h2>'+pill("题号 "+x.q)+(x.image?pill("有图","warn"):"")+'</div><div class="pre">'+word(x.stem)+'</div><div class="rule"></div><div class="small">预测诊断　'+esc(x.prediction)+'<br>教学策略　'+esc(x.strategy)+'</div><div class="rule"></div><h3>公开学情卡 · 可引用的旧题</h3><p class="profile">'+history+'</p><div class="small">编号用于核查，正文保留原始写法。</div><div id="source" aria-live="polite"></div>'+
+ (x.former.map(v=>'<details class="old"><summary>['+v.q+']　'+pill(v.correct?"答对":"答错",v.correct?"ok":"warn")+'　'+brief(v.body)+'</summary><div class="pre raw">'+word(v.body)+'</div></details>').join("")||'<p>卡中没有可引用旧题。</p>')+'</aside>';
+}
+function probe(x){
+ const emphasis={5:103,109:149,112:138,123:57};
+ let s=raw(x.draft);
+ for(const m of x.markers){const part=raw(m.quote);s=s.replace(part,()=>"<mark>"+part+"</mark>")}
+ let body='<section><div class="paper"><div class="row"><h2>M2 学生模型的训练稿</h2>'+pill(x.markers.length?x.markers.length+" 处批注":"未干预")+(x.capped?pill("达到 192 词元上限"):"")+'</div><div class="pre raw" id="draft">'+s+'</div>'+(x.end?'<div class="small">稿末保留训练记录里的结束标记。</div>':'')+'</div>';
+ for(const m of x.markers){
+  body+='<div class="paper"><div class="row">'+pill(m.kind,"warn")+'<h3>'+esc(m.quote)+'</h3><span class="push num '+(m.delta<0?"ok":"warn")+'">错段变化 '+sign(m.delta)+'</span></div><div class="tint"><b>给教师的纠正依据</b><div class="pre raw">'+raw(m.reason)+'</div></div>';
+  body+='<div class="scroll"><table><thead><tr><th>位置</th><th>原词元</th><th>原备课</th><th>普通提醒</th><th>具体批注</th></tr></thead><tbody>'+m.tokens.map(v=>'<tr class="'+(v.position===emphasis[x.i]?"focus":"")+'"><td>'+v.position+'</td><td>'+esc(v.word.replace(/ /g,"␠").replace(/\n/g,"↵"))+'</td>'+v.prob.map((n,i)=>'<td class="'+(i===2?(v.change>0?"warn":v.change<0?"ok":""):"")+'">'+esc(pct(n))+'</td>').join("")+'</tr>').join("")+'</tbody></table></div><p class="small">给定同一段回复前文，继续写出这一词元的概率。␠ 代表空格，↵ 代表换行。</p></div>';
+ }
+ body+='<div class="paper"><div class="row"><h2>审过的教学稿末问</h2><span class="push num '+(x.good>0?"ok":x.good<0?"warn":"")+'">末问变化 '+sign(x.good)+'</span></div><div class="pre raw">'+raw(x.question)+'</div></div>';
+ return body+'<div class="paper"><h2>对照当时的训练材料</h2>'+block("原备课里教师额外看到的内容",x.teacher)+(x.markers.length?block("追加的普通提醒",x.generic)+block("追加的具体批注",x.feedback):'<div class="small">该条三种输入完全相同。</div>')+block("用交叉熵学习的原始示范",x.demo)+'</div></section>';
+}
+function reply(x,k){
+ const v=x.replies[k],c=v.flags;
+  const errorName={A:"算术错",C:"条件或所求有误",R:"数学关系错"};
+  const flags=Array.from(c).map(f=>pill(f==="M"&&errorName[v.cause]?errorName[v.cause]:label[f],"PBLOHKMD".includes(f)?("PL".includes(f)?"ok":"warn"):"")).join("");
+ return '<div class="paper"><h2>'+names[k]+'</h2><div class="pillbar">'+flags+(v.limit?pill("达到 192 词元上限"):"")+'</div><div class="pre raw answer">'+(v.text?raw(v.text):"〔空回答〕")+'</div><div class="rule"></div><div class="small">'+(v.score!==null?'原版 Content 四维均分　'+v.score.toFixed(2):tab==="dev"?"无完整同协议评分":"冻结权重 · 未调用裁判")+'</div></div>';
+}
+function render(){
+ const x=db[tab][id-1];
+ el("idx").value=entries.length?id:"";el("prev").disabled=el("next").disabled=entries.length<2;
+ el("count").textContent='符合条件 '+entries.length+' / '+db[tab].length;
+ if(!entries.length){el("case").innerHTML='<div class="paper">没有符合条件的样本。可以换个关键词或清除筛选。</div>';return}
+ const pair=onProbe()?probe(x):'<section>'+(tab==="fast"?'<div class="pillbar">'+pill(x.trigger?"已触发":"未触发，沿用原答")+(x.primary?pill("隔离后触发","ok"):"")+'</div>':"")+'<div class="split">'+reply(x,left.value)+reply(x,right.value)+'</div></section>';
+ el("case").innerHTML='<div class="grid">'+side(x)+pair+'</div>';
+ history.replaceState(null,"","#"+tab+"-"+id+(onProbe()?"":"-"+left.value+"-"+right.value));
+}
+function jump(n){
+ if(!Number.isInteger(n)||n<1||n>db[tab].length){el("idx").value=id;return}
+ id=n;if(!entries.some(x=>x.i===n)){el("find").value="";el("filter").value="all"}refresh()
+}
+function move(d){
+ if(!entries.length)return;
+ const pos=entries.findIndex(v=>v.i===id);
+ id=entries[(pos+d+entries.length)%entries.length].i;render()
+}
+document.addEventListener("click",e=>{
+ const b=e.target.closest("button");
+ if(!b)return;
+ if(b.dataset.tab){tab=b.dataset.tab;id=onProbe()?5:1;controls();refresh()}
+ else if(b.dataset.j)jump(Number(b.dataset.j));
+ else if(b.dataset.q)showSource(b.dataset.q);
+});
+el("prev").onclick=()=>move(-1);el("next").onclick=()=>move(1);
+el("idx").onchange=()=>jump(Number(el("idx").value));
+el("filter").onchange=refresh;el("find").oninput=refresh;
+el("reset").onclick=()=>{el("find").value="";el("filter").value="all";refresh()};
+document.addEventListener("keydown",e=>{
+ if(e.altKey||e.ctrlKey||e.metaKey||e.target.closest("input,select"))return;
+ if(e.key==="ArrowLeft")move(-1);if(e.key==="ArrowRight")move(1);
+});
+const route=location.hash.match(/^#(probe|dev|fast)-(\d+)(?:-([A-Za-z0-9]+)-([A-Za-z0-9]+))?$/);
+if(route&&tabs.includes(route[1])&&db[route[1]][Number(route[2])-1]){tab=route[1];id=Number(route[2])}
+controls();
+if(route&&!onProbe()&&route[3]&&[route[3],route[4]].every(k=>Object.hasOwn(db[tab][0].replies,k))){
+ left.value=route[3];right.value=route[4];
+}
+refresh();
+</script></body></html>

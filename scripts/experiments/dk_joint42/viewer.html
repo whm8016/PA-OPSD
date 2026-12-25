@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>LongTutor｜联合 42 续训后的第一次回答</title>
+<style>
+:root{--fg:#183345;--border:#cfdbdf;--dim:#536675;--paper:#f3f6f6;--accent:#046e67}
+*{box-sizing:border-box}body{margin:auto;max-width:1370px;background:var(--paper);color:var(--fg);font:16px/1.66 "Microsoft Yahei UI",sans-serif;padding:24px}
+small,.dim{font-size:14px;color:var(--dim)}h1{font-size:1.7rem;line-height:1.4;margin:0 0 8px}h2{font-size:1.1rem;margin:0}h3{font-size:1.02rem}b,output{font-variant-numeric:tabular-nums}
+main{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:14px 0}
+section,.bar,article,details{background:white;border:1px solid var(--border);border-radius:10px;padding:15px}
+section{border-top:4px solid var(--c);min-width:0}section h2{color:var(--c)}.large{font-size:1.45rem;float:right;line-height:1.2;color:var(--c)}.stat{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}
+.stat b{font-size:1.3rem}.bar{display:flex;flex-wrap:wrap;gap:.55rem;position:sticky;top:0;margin:16px 0;align-items:center;padding:10px 14px;box-shadow:0 3px 8px #1231;z-index:2}
+select,button,input{font:inherit;color:inherit;border:1px solid #aac1c6;border-radius:6px;padding:4px 9px;min-width:0;max-width:100%;background:#fff}input{flex:1;min-width:8em}button{cursor:pointer}button:not(:disabled):hover{color:white;background:var(--accent)}button:disabled{color:#8997a0}
+article{margin:10px 0}summary{cursor:pointer;font-weight:bold}.text,p{white-space:pre-wrap;overflow-wrap:anywhere;margin:10px 0}p{font-size:.92rem}.alert{color:#9c3a27;background:#fff4eb;border-left:3px solid #c16851;padding:7px 10px}.fact{padding:6px 0;color:var(--dim);border-top:1px solid #e1e9e9;font-size:.92rem}
+footer{padding:10px 0}#pos{margin-left:auto}#total{margin-top:14px}#total section{padding:12px 16px}#total b{font-size:1.55rem}
+@media(max-width:880px){body{padding:10px}main{grid-template-columns:1fr;gap:8px}.bar{position:static}#total{grid-template-columns:repeat(3,minmax(0,1fr))}#total section{padding:7px}#total b{font-size:1.25rem}#total h2{font-size:.9rem}h1{font-size:1.25rem}}
+.links{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:10px 0 2px}.links button{font-size:.9rem;border-radius:16px;padding:1px 10px;color:var(--accent)}.links button:hover{color:white}
+.state{background:#f3f8f7;padding:9px 12px;border-radius:6px;margin-top:9px}.prior{margin-top:14px;padding-top:10px;border-top:1px solid var(--border)}
+@media(max-width:600px){.bar{display:grid;grid-template-columns:1fr 1fr 1fr;padding:10px;gap:8px}.bar select,.bar input{min-width:0;width:100%;font-size:14px}.bar select:first-child{grid-column:span 2}.bar input{grid-row:2;grid-column:span 3}.bar #order{grid-row:1;grid-column:3}#pos{margin:auto}.bar button{padding:4px 2px}#total section h2{font-size:.83rem}.links{gap:5px}article{padding:12px}#contrast{font-size:13px;display:grid;gap:2px}}
+</style></head>
+<body>
+<small>LongTutor　/　2026 年 12 月 20 日　/　128 人探索续训</small>
+<h1>从联合 42 出发，换示范后第一份回答有什么不同？</h1>
+<div class="dim">全组为同一批 140 人、92 道题。A 和 B 各续训 32 步，教师都冻结在 SFT420。B 换用 115 份 DeepSeek 示范，13 份仍用原稿。</div>
+<main id="total"></main><div id="contrast" class="dim"></div>
+<div class="bar"><select id="filter" aria-label="筛选"><option value="all">全部 140 人</option><option value="win">B 高于 A</option><option value="lose">B 低于 A</option><option value="both">B 高于两个对照</option><option value="math">检测到数学错误</option><option value="unresolved">数学判断未决</option><option value="give">直接给出答案</option><option value="reversed">把以往对错说反</option><option value="unknown">旧题正误无法核实</option><option value="out">提到卡外题号</option><option value="cap">达到 192 词元</option><option value="text">纯文字题</option><option value="image">含图标记</option></select>
+<input type="search" id="search" placeholder="查题号、题干、回答或 #9,135" aria-label="查找">
+<select id="order" aria-label="排序"><option value="index">按原顺序</option><option value="high">B 减 A 从高到低</option><option value="low">B 减 A 从低到高</option></select>
+<button id="prev">上一人</button><output id="pos"></output><button id="next">下一人</button></div>
+<div id="content" aria-live="polite"></div>
+<footer class="dim">四维均分为历史、策略、连贯、易懂的平均值。总评单列。95% 区间按题号重抽，反映本次开发样本的不确定性。数学与代答由 Codex 隐去组名后按文字复核，单列排查。全文的题号核对只覆盖方括号编号。前 100 字的旧题正误另按可见记录复核，包含无编号的说法。达到上限不一定截断。所有记录仅供本机阅读。</footer>
+<script>
+const data=/*payload*/;
+const $=id=>document.getElementById(id), titles=['原模型 · 联合 42','A · 原参考 + OPSD','B · 新示范 + OPSD'],colors=['#466378','#79511e','#036962'];
+function el(parent,name,text,cls){let v=document.createElement(name);if(text!=null)v.textContent=text;if(cls)v.className=cls;parent.appendChild(v);return v}
+function sec(id,k){let s=el($(id),'section');s.style.setProperty('--c',colors[k]);return s}
+const f=n=>n===null?'待评':n.toFixed(3), signed=n=>n===null?'待评':(n>0?'+':'')+f(n);
+data.main.forEach((v,k)=>{let s=sec('total',k);el(s,'h2',titles[k]);el(s,'b',f(v))});
+data.contrasts.forEach((c,i)=>el($('contrast'),'span',['B 减 A','B 减原模型','A 减原模型'][i]+' '+signed(c.mean)+(c.ci?'　95% 区间 ['+c.ci.map(signed).join(', ')+']':'，缺评')+'　　 '));
+let at=0, subset=[];
+const gap=r=>r.cases[2].s==null||r.cases[1].s==null?NaN:r.cases[2].s-r.cases[1].s;
+function select(){
+ const q=$('search').value.trim().toLowerCase(),key=$('filter').value;
+ subset=data.records.filter(r=>{
+ let arr=r.cases;
+ let pass={all:true,win:gap(r)>0,lose:gap(r)<0,both:gap(r)>0&&arr[2].s>arr[0].s,math:arr.some(t=>t.tag.includes('M')),unresolved:arr.some(t=>t.tag.includes('U')),give:arr.some(t=>t.tag.includes('D')),reversed:arr.some(t=>t.past==="X"),unknown:arr.some(t=>t.past==="U"),out:arr.some(t=>t.outside),cap:arr.some(t=>t.n===192),text:!r.image,image:r.image};
+ pass.repeated=r.same.length>0;
+ pass.matched=r.matched.length>0;
+ pass.nohist=r.state.visible===0;
+ return pass[key]&&(!q||(q.startsWith('#')?q.slice(1).split(/[ ,，#]+/).includes(String(r.i)):[r.q,r.task,...arr.map(a=>a.text)].join(' ').toLowerCase().includes(q)))});
+ const order=$('order').value;
+ if(order!=='index')subset.sort((a,b)=>(gap(a)-gap(b))*(order==='high'?-1:1));
+ at=0;render()
+}
+function render(){
+ const p=$('content');p.replaceChildren();$('pos').textContent=(subset.length?at+1:0)+' / '+subset.length;$('prev').disabled=at<=0;$('next').disabled=at+1>=subset.length;
+ if(!subset.length){el(p,'article','没有符合条件的记录。');return}
+ let r=subset[at],q=el(p,'article');
+ el(q,'h2','开发集第 '+r.i+' 人　·　题号 '+r.q+'　·　'+(r.image?'有图片标记，模型未读图':'纯文字'));
+ el(q,'div',r.task.split(']\n').slice(1).join(']\n'),'text');el(q,'div','固定诊断　'+r.prediction+'　　固定策略　'+r.strategy,'dim');
+ const st=r.state;
+ const fmt=n=>n<1/24?Math.round(n*1440)+' 分钟':n<1?(n*24).toFixed(1)+' 小时':n.toFixed(2)+' 天';
+ el(q,'div',st.related?'相关作答 '+st.related+' 次，答对 '+st.right+' 次　·　同题型 '+st.similar[1]+' 次，答对 '+st.similar[0]+' 次　·　距最近相关作答 '+fmt(st.gap):'没有可核实的相关作答记录','state');
+ if(r.same.length){
+  const box=el(q,'div',null,'links');el(box,'small','同一道题还可对照');
+  r.same.forEach(n=>{
+   const b=el(box,'button','#'+n+(r.matched.includes(n)?' 同诊断同策略':''));
+   b.onclick=()=>{if(!subset.some(v=>v.i===n)){$('search').value='';$('filter').value='all';select()}at=subset.findIndex(v=>v.i===n);render()}
+  })
+ }
+ let d=el(p,'details');el(d,'summary','展开核对可引用的 '+r.old.length+' 条历史');
+ el(d,'p','统计从早于当前的作答中选取。相关作答至少共享一个知识点。同题型按题目形式和部分提示词粗分，不保证数学关系相同。最近与最相似分别从做对、做错的记录中挑选，按知识点集合重合度判断相似。标签是回查结果。','dim');
+ r.old.forEach((t,i)=>{el(d,'b',st.roles[i].join(' · '),'dim');el(d,'p',t,'prior')});
+ let root=el(p,'main');root.id='cards';
+ r.cases.forEach((v,j)=>{
+  let s=sec('cards',j);el(s,'b',f(v.s),'large');el(s,'h2',titles[j]);
+  el(s,'p',v.scores.map((n,i)=>['历史','策略','连贯','易懂','总评'][i]+n).join('　'),'dim');
+  el(s,'div',v.text||'（空回答）','text');
+  el(s,'div',v.n+' 词元'+(v.n===192?'，达到上限':'')+'　'+(v.evidence.join('，')||'未明确引用旧题号'),'fact');
+  if(v.past)el(s,'div','开头 100 字　'+({S:'旧题正误有记录支持',X:'把旧题正误说反',U:'卡上无法核实旧题正误',N:'未明确断言旧题正误'})[v.past]+(v.past_note?'。'+v.past_note:''),['X','U'].includes(v.past)?'alert':'fact');
+  el(s,'div',v.check+(v.note?'。'+v.note:''),v.tag&&v.tag!=='P'?'alert':'fact')
+ })
+}
+$('filter').onchange=$('order').onchange=$('search').oninput=select;
+$('prev').onclick=()=>{if(at>0){at--;render()}};
+$('next').onclick=()=>{if(at+1<subset.length){at++;render()}};
+for(const [value,label] of [['repeated','同一道题有多人'],['matched','同题同诊断同策略'],['nohist','无可引用历史']])el($('filter'),'option',label).value=value;
+select()
+</script></body></html>

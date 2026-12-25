@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>LongTutor SFT ｜140 人首答对照</title>
+<style>
+:root{font:15px/1.7 'Microsoft YaHei UI','PingFang SC',system-ui,sans-serif;color:#152d40;background:#f3f6f8;--blue:#163e58;--ink:#102d40;--line:#dce4e9;--gray:#536577;--green:#00716b;--red:#aa411f;font-variant-numeric:tabular-nums}
+*{box-sizing:border-box}body{margin:0}main,header>div{width:min(1300px,94%);margin:auto}header{background:#102f46;color:#fff;padding:26px 0}header small{font-size:.83rem;color:#a5e5db;letter-spacing:.06em}h1,h2,h3,p{margin:0}h1{font-size:clamp(1.55rem,3vw,2.12rem);letter-spacing:.02em}header p{color:#d4e1ea}main{padding:18px 0 42px}.pair,.tools,.row,.scorebar,.flex{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.pair label{flex:1 1 245px}.tools label{flex:1 1 165px}label{display:block;color:var(--gray);font-size:.9rem}label select,label input{display:block;width:100%}.pair,.tools{align-items:flex-end}input,select,button{min-height:39px;padding:6px 11px;background:#fff;color:var(--ink);border:1px solid #bacbd5;border-radius:6px;font:inherit}button{cursor:pointer}button:hover{background:#e7f3f4}button:disabled{opacity:.45;cursor:default}input:focus-visible,select:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #df9e2a;outline-offset:2px}
+section,.answer,.question,.box{background:white;border:1px solid var(--line);border-radius:10px;padding:19px 22px;margin:0 0 15px;min-width:0}h2{font-size:1.2rem}h3{font-size:1.08rem}.hint,small{font-size:.87rem;color:var(--gray)}.hint{margin:7px 0}summary{cursor:pointer;color:#165777;font-weight:600;padding:6px 0}details:not(:last-child){border-bottom:1px solid var(--line)}details img{width:100%;display:block}details[open] summary{margin-bottom:4px}.table{overflow-x:auto}table{border-collapse:collapse;text-align:right;font-size:.94rem;min-width:745px;width:100%}td,th{padding:7px 10px;border-bottom:1px solid var(--line);white-space:nowrap}td:first-child,th:first-child{text-align:left}th{background:#eff4f7;font-weight:500}tr.sel{background:#e9f5f3}
+#overview{display:flex;gap:28px;flex-wrap:wrap;padding:15px 0 4px;align-items:baseline}#overview b{font-size:1.56rem;margin-left:5px}.pos{color:var(--green)}.neg{color:var(--red)}.warning{color:#844025;background:#fff2e7;padding:10px 14px;border-radius:6px;margin:8px 0}.pill{display:inline-block;border-radius:4px;padding:2px 7px;margin:0 3px;background:#ecf2f5;font-size:.86rem;color:#3a556d}.pill.E{background:#fdeadd;color:#933509}.pill.S{background:#e1f3ed;color:#046251}.pill.U{background:#fff6d7;color:#805a0c}.switch{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:13px 0 2px}#jump{flex:1 1 150px;min-width:0}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.answer{margin-bottom:12px;position:relative;border-top:4px solid #255b7a}.answer:nth-child(2){border-top-color:#008276}.question{margin-bottom:14px;background:#fafcfd}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;line-height:1.75;margin:6px 0 12px}pre.resp{font-size:1.05rem;min-height:96px;margin-top:12px;color:#102635}.scorebar{gap:8px;font-size:.9rem;margin:7px 0}.scorebar strong{font-size:1.3rem;color:var(--blue)}.scol{color:var(--gray);white-space:nowrap}#qtitle{justify-content:space-between}.note{background:#f1f6f9;border-left:3px solid #7ba1b7;padding:9px 12px;margin:6px 0 12px;font-size:.94rem}.event{border-bottom:1px solid var(--line)}.event>summary{font-weight:500}.event pre{font-size:.95rem}details.long pre{font-size:.9rem;max-height:420px;overflow:auto}.next{background:#126964;border-color:#126964;color:#fff}.next:hover{background:#0c5450}footer{color:var(--gray);font-size:.88rem;margin-top:12px}.clear{margin-left:auto}.tools .go{max-width:125px}.quiet{color:var(--gray);font-size:.8rem;font-weight:400}a{color:var(--green)}[hidden]{display:none!important}
+@media(max-width:770px){.grid{grid-template-columns:100%;gap:0}.tools label{flex:1 1 135px}.pair label{flex:1 1 185px}.tools .go{max-width:none}header{padding:17px 0}#overview{gap:9px 16px}#overview b{font-size:1.32rem}section,.box,.question,.answer{padding:14px}button{padding:6px 10px}.hint{margin:8px 0}.switch{gap:7px}#jump{width:100%;flex-basis:100%;order:-1}.pair button{display:none}}@media print{header{background:white;color:#112c3f}header small,header p{color:#304c62}.tools,.switch,.pair,button{display:none}.grid{display:block}.answer{break-inside:avoid}main{width:100%}}
+</style></head><body>
+<header><div><small>LONGTUTOR　/　SFT　/　2026.12.23</small>
+<h1>同一个学生，不同轮次怎么答</h1>
+<p>固定开发集 140 人，92 道当前题。每人独立生成，点击历史题可查原文、作答时间和正误。</p></div></header>
+<main>
+<section><div class="pair"><label>左侧对照<select id="left"></select></label><button id="swap">交换两侧</button><label>右侧候选<select id="right"></select></label></div>
+<div id="overview" aria-live="polite"></div><div id="interval" class="hint"></div>
+<div class="row"><span id="sensitivity"></span><button id="attribution" hidden>查看贡献最大的题</button></div>
+<div id="caveat" class="warning" hidden></div>
+<details id="all"><summary>查看各组完整成绩和评分口径</summary><div class="table"><table><thead><tr><th>组别</th><th>Content</th><th>历史</th><th>策略</th><th>连贯</th><th>理解</th><th>独立总评</th><th>平均词元</th><th>未结束</th><th>历史存疑或矛盾¹</th></tr></thead><tbody id="tbody"></tbody></table></div>
+<p class="hint">Content 为 LongTutor 官方历史、策略、连贯、理解四项均值，独立总评另列。北邮 deepseek-v4-flash 评审。除标有 192 的复现组，其余均为 384 词元上限。前后轮分数按同一人配对。</p>
+<p class="hint">¹ 显示无依据或矛盾人数和待定人数，分母均为 140。由 Codex 按模型实际可见历史逐条排查，未盲审，仅供定位。未标注组用横线表示。数学排查覆盖 V4 第一、四轮各 140 人，其他组只有示例。未标出问题的回复也可能有错。数学标注与官方评分分开。</p></details>
+<details id="loss"><summary>训练曲线和固定权重损失</summary><img alt="SFT 两条路线的训练损失和固定权重损失曲线" src="data:image/png;base64,{{CHART}}"></details></section>
+<section><div class="tools">
+<label>历史和数学核对<select id="risk"><option value="">所有人</option><optgroup label="历史证据"><option value="E">右侧无依据或矛盾</option><option value="U">右侧历史待定</option><option value="new">仅右侧有历史问题</option><option value="fixed">仅左侧有历史问题</option><option value="none">右侧卡片没有旧题</option><option value="absent">右卡未找齐专家题</option><option value="seen">右卡专家题齐但回复有误</option><option value="unknown">专家未明示题号</option></optgroup>
+<optgroup label="逐人排查，仅 V4 第一、四轮"><option value="mathE">右侧数学有误</option><option value="mathU">右侧数学存疑</option><option value="direct">右侧给答案或候选</option><option value="either">右侧数学或历史有误</option><option value="high">右侧至少 4 分但有误</option></optgroup><option value="math">同题数学案例</option></select></label>
+<label>右侧相对左侧<select id="change"><option value="">所有分差</option><option value="win">升分</option><option value="tie">平分</option><option value="loss">降分</option><option value="diag">诊断改变</option><option value="length">有一侧未结束</option><option value="top">绝对贡献最大的一题</option></select></label>
+<label>题目、旧题或回复<input id="find" type="search" placeholder="如 3816 或 苹果"></label><label class="go">直接跳到序号<input id="number" type="number" min="1" max="140" placeholder="1–140"></label>
+<button id="clear">清空筛选</button></div>
+<div class="switch"><strong id="count"></strong><button id="prev">上一人</button><select id="jump" aria-label="切换当前学生"></select><button id="next" class="next">下一人</button></div>
+</section>
+<p id="empty" class="box" hidden>没有符合筛选条件的记录。请清空筛选后再试。</p>
+<div id="result"><div class="question"><div id="qtitle" class="flex"></div><pre id="question"></pre>
+<details><summary>查看官方参考回复与金标诊断（仅离线核对）</summary><p id="goldLabel" class="hint"></p><pre id="ref"></pre></details></div>
+<div class="grid"><article class="answer" id="a"></article><article class="answer" id="b"></article></div></div>
+<footer>本地离线文件。卡片顺序是给模型的展示顺序。时间按原记录展示，同一时刻按数据集次序区分。只保留图片占位符的题无法直接看到原图。原始输入、金标和首答分别展示。全组均分不随筛选改变。</footer></main>
+<script id="data" type="application/json">{{PAYLOAD}}</script>
+<script>
+"use strict";
+const {models:M,tags,cards:C,focus,pairs}=JSON.parse(document.getElementById("data").textContent), $=n=>document.getElementById(n);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const titles={S:'历史有据',U:'历史待定',E:'无依据或矛盾',N:'无个体断言'}, math={E:'明确问题',U:'有疑点',P:'未发现明确错误，可能未讲完整'};
+const f=(n,d=4)=>n==null?'—':Number(n).toFixed(d),sgn=(a,d=4)=>(a>0?'+':'')+f(a,d),color=n=>n>0?'pos':n<0?'neg':'',fmt=n=>'<span class="'+color(n)+'">'+sgn(n)+'</span>';
+const full=()=>M[L].graded===140 && M[R].graded===140;
+let list=[],curr=1,L="v4_public",R=focus;
+for(const k of ['left','right'])$(k).innerHTML=tags.map(t=>'<option value="'+t+'">'+esc(M[t].title)+'</option>').join('');
+$('left').value=L;$('right').value=R;
+function overview(){
+ L=$('left').value;R=$('right').value;let a=M[L],b=M[R];
+ const needsPair=['win','tie','loss','top'];
+ const needsReview=['mathE','mathU','direct','either','high'];
+ for(let op of $('risk').options)if(needsReview.includes(op.value))op.disabled=!b.math_review;
+ if(!b.math_review&&needsReview.includes($('risk').value))$('risk').value='';
+ for(let op of $('change').options)if(needsPair.includes(op.value))op.disabled=!full();
+ if(!full()&&needsPair.includes($('change').value))$('change').value='';
+ if(full()){
+ let up=0,down=0;C.forEach(r=>{let d=r.items[R].ce-r.items[L].ce;up+=Number(d>0);down+=Number(d<0)});
+ $('overview').innerHTML='<span>左侧均分 <b>'+f(a.mean[5])+'</b></span><span>右侧均分 <b>'+f(b.mean[5])+'</b></span><span>右减左 <b>'+fmt(b.mean[5]-a.mean[5])+'</b></span><span>升 '+up+' 人　平 '+(140-up-down)+' 人　降 '+down+' 人</span>';
+ let v=pairs[R+'-'+L],w=pairs[L+'-'+R],ci=v?v.ci:w?[-w.ci[1],-w.ci[0]]:null;
+ $('interval').textContent=ci?'按当前题成组重采样 20,000 次，配对差值 95% 区间 ['+ci.map(x=>sgn(x)).join(', ')+']。开发集参与过选型。':'比较同一批 140 人。这里只展示均值和逐人变化。';
+ let byQuestion=new Map(),sum=0;
+ for(const x of C){let q=x.q, d=x.items[R].ce-x.items[L].ce, g=byQuestion.get(q)||{id:q,n:0,delta:0};sum+=d;g.delta+=d;g.n++;byQuestion.set(q,g)}
+ let groups=[...byQuestion.values()].sort((x,y)=>Math.abs(y.delta)-Math.abs(x.delta)),top=groups[0];
+ let equal=groups.reduce((v,j)=>v+j.delta/j.n,0)/groups.length;
+ let summary='每题等权后的均分差 '+sgn(equal)+'。';
+ if(top.delta)summary+='绝对贡献最大的是 '+top.id+'，'+top.n+' 人合计 '+sgn(top.delta,2)+' 分。去掉这道题后其余 '+(140-top.n)+' 人平均差 '+sgn((sum-top.delta)/(140-top.n))+'。';
+ $('sensitivity').textContent=summary;
+ $('attribution').hidden=!top.delta;
+ $('attribution').dataset.question=top.delta?top.id:'';
+ $('attribution').textContent='查看 '+top.id+' 的 '+top.n+' 人';
+ $('attribution').onclick=()=>{for(let v of ['risk','change','find','number'])$(v).value='';list=C.filter(x=>x.q===top.id);$('change').value='top';curr=list[0].i;search()};
+ }else{
+   $('overview').innerHTML=[a,b].map((v,i)=>'<span>'+(i?'右侧':'左侧')+'已评分 <b>'+v.graded+'/140</b></span>').join('')+'<span>评分不齐，暂不比较分数</span>';
+   $('interval').textContent='两组均保留全部 140 人原文。缺失评分以横线标记，未计零分。';
+   $('sensitivity').textContent='可以按历史核对结论、题号或关键字排查回答。';
+   $('attribution').hidden=true;$('attribution').dataset.question='';
+ }
+ let notes=[];
+ if(a.arm!==b.arm)notes.push('跨路线比较同时改变了输入、示范和训练路径。');
+ if([L,R].some(t=>t==='mix01'))notes.push('换稿组从 V4 第一轮续训 128 人，多了 32 步且更换了示范。网络中断后按预算停止补评，12 人有评分，另 128 人缺失。');
+ if([L,R].some(t=>t.endsWith('_oracle')))notes.push('金标条件只为诊断干预实验，诊断和策略一起变化，不能作为部署成绩。');
+ if([L,R].some(t=>t.endsWith('_old')))notes.push('192 词元上限可能截断回复。');
+ $('caveat').hidden=!notes.length;$('caveat').textContent=notes.join('');
+ $('tbody').innerHTML=tags.map(t=>{let m=M[t];return '<tr class="'+([L,R].includes(t)?'sel':'')+'"><td>'+esc(m.title)+'</td>'+[5,0,1,2,3,4].map(w=>'<td>'+f(m.mean[w],w===5?4:3)+'</td>').join('')+'<td>'+f(m.length,1)+'</td><td>'+m.no_eos+'</td><td>'+(m.bad===null?'—':m.bad+' 人，另 '+m.pending+' 人待定')+'</td></tr>'}).join('');
+ search();
+}
+function search(){
+ let h=$('risk').value,ch=$('change').value,k=$('find').value.trim().toLowerCase(),n=$('number').value;
+ list=C.filter(x=>{
+  let a=x.items[L],b=x.items[R],l=x.inputs[M[L].arm],r=x.inputs[M[R].arm];
+  if(n&&Number(n)!==x.i)return false;
+  if(k&&![x.question,l.h.join(' '),r.h.join(' '),a.text,b.text,a.note,b.note].some(s=>s&&s.toLowerCase().includes(k)))return false;
+  const z=b.review,bad=z&&(z.E||b.label==='E');
+  if(h&&!({E:b.label==='E',U:b.label==='U',new:a.label&&a.label!=='E'&&b.label==='E',fixed:b.label&&b.label!=='E'&&a.label==='E',none:!r.h.length,math:a.math||b.math,mathE:z?.E,mathU:z?.U,direct:z?.D,either:bad,high:bad&&b.ce>=4,absent:!!r.missing.length,seen:x.refs.length&&!r.missing.length&&b.label==='E',unknown:!x.refs.length}[h]))return false;
+  if(ch&&!({win:b.ce>a.ce,tie:b.ce===a.ce,loss:b.ce<a.ce,diag:a.pred!==b.pred,length:!a.eos||!b.eos,top:x.q===$('attribution').dataset.question}[ch]))return false;
+  return true
+ });
+ $('count').textContent=list.length+' / 140';$('result').hidden=!list.length;$('empty').hidden=!!list.length;
+ if(list.length&&!list.some(x=>x.i===curr))curr=list[0].i;
+ $('jump').innerHTML=list.map(x=>'<option value="'+x.i+'">第 '+x.i+' 人　'+esc(x.q)+(full()?'　分差 '+sgn(x.items[R].ce-x.items[L].ce,2):'')+'</option>').join('');
+ render();
+}
+function arm(x,t){
+ let y=x.items[t],m=M[t],input=x.inputs[m.arm],message=t.endsWith('_oracle')?input.oracle:input.public;
+ let coverage=!x.refs.length?'专家回复没有明示题号，无法按题号判断召回。':'专家提及 '+x.refs.map(id=>'['+id+']').join('、')+'。'+(input.missing.length?'卡片未展示 '+input.missing.map(id=>'['+id+']').join('、')+'。':'这些题号均在卡片内。');
+ let omitted=input.missing.length?'<details class="long"><summary>查看卡外的专家题，模型本次不可见</summary><p class="hint">仅供核查。以下位置从官方有序历史的第 1 条起算，不能作为模型本次引用的证据。</p>'+input.omitted.map(z=>'<pre>第 '+z.pos+' 条　'+esc(z.record)+'</pre>').join('')+'</details>':'';
+ let history=input.h.map((s,j)=>{
+   let a=s.split('\n'),label=a.shift(),status=a.pop(),stamp=a.pop();
+   return '<details class="event" '+(j===0?'open':'')+'><summary>第 '+(j+1)+' 条　'+esc(label)+'　<span class="'+(status.endsWith('正确')?'pos':'neg')+'">'+esc(status)+'</span>　<span class="quiet">'+esc(stamp.replace('时间: ','').replace('T',' '))+'</span></summary><pre>'+esc(a.join('\n'))+'</pre></details>';
+ }).join('');
+ return '<h3>'+esc(m.title)+'</h3><div class="scorebar"><strong>'+f(y.ce,2)+'</strong>'+(y.result?['历史','策略','连贯','理解','总评'].map((a,i)=>'<span class="scol">'+a+' '+y.result[i]+'</span>').join(''):'未取得有效评分')+'</div><small>'+esc(y.pred)+'　'+y.n+' 词元　'+(y.eos?'正常结束':'<b class="neg">到上限未结束</b>')+'</small><pre class="resp">'+esc(y.text)+'</pre>'+
+ (y.label?'<p class="note"><span class="pill '+y.label+'">'+titles[y.label]+'</span> '+esc(y.note)+'</p>':'<p class="hint">当前条件没有单列历史复核。</p>')+
+ (y.review?'<p class="note mathreview"><span class="pill '+(y.review.E?'E':y.review.U?'U':'N')+'">'+(y.review.E?'数学有误':y.review.U?'数学待核':'未标明确数学错误')+'</span> '+(y.review.D?'已给答案或候选。':'')+esc(y.review.note||'仅供排查，未确认整段正确。')+'</p>':'')+
+ (y.math?'<p class="note">同题案例 · '+math[y.math]+'<br>'+esc(y.check)+'</p>':'')+
+ '<h3>可引用历史 · '+input.h.length+' 条</h3><p class="hint">'+esc(coverage)+'</p>'+(history||'<div class="warning">给模型的卡片中没有可引用旧题。不能据此断言学生从未做过某类题。</div>')+omitted+
+ (y.why?'<details class="long"><summary>裁判评语原文</summary><pre>'+esc(y.why)+'</pre></details>':'')+'<details class="long"><summary>实际 system 与 user 输入</summary><pre>'+esc(message.map(o=>o.role+'\n'+o.content).join('\n\n'))+'</pre></details>'
+}
+function render(){
+ let j=list.findIndex(x=>x.i===curr);$('prev').disabled=j<1;$('next').disabled=j<0||j>=list.length-1;$('jump').disabled=j<0;if(j<0)return;
+ let x=list[j];$('jump').value=curr;
+ $('qtitle').innerHTML='<h2>第 '+curr+' 人　'+esc(x.q)+'</h2>'+(full()?'<b>本题分差 '+fmt(x.items[R].ce-x.items[L].ce)+'</b>':'');
+ $('question').textContent=x.question.split('\n').slice(2).join('\n');
+ $('ref').textContent=x.ref;$('goldLabel').textContent=x.label+'　·　'+x.policy;
+ $('a').innerHTML=arm(x,L);$('b').innerHTML=arm(x,R);
+}
+$('prev').onclick=()=>{curr=list[list.findIndex(x=>x.i===curr)-1].i;render()};
+$('next').onclick=()=>{curr=list[list.findIndex(x=>x.i===curr)+1].i;render()};
+$('jump').onchange=()=>{curr=Number($('jump').value);render()};
+$('swap').onclick=()=>{$('left').value=R;$('right').value=L;overview()};
+for(let v of ['risk','change'])$(v).onchange=search;
+for(let v of ['number','find'])$(v).oninput=search;
+for(let v of ['left','right'])$(v).onchange=overview;
+$('clear').onclick=()=>{for(let v of ['risk','change','find','number'])$(v).value='';search()};
+overview();
+</script></body></html>

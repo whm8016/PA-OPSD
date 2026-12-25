@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>在同一个位置，让导师接着写 · LongTutor</title>
+<style>
+*{box-sizing:border-box}
+body{font:16px/1.6 "Microsoft YaHei UI","PingFang SC",sans-serif;background:#f7f6f1;color:#142b33;margin:0}
+main,header,footer{max-width:980px;margin:auto;padding:18px 26px}header{padding-top:34px}
+h1{margin:5px 0 8px;font:700 34px/1.4 "Microsoft YaHei UI",sans-serif}
+header p{margin:3px 0;color:#46575b}
+.head,.eyebrow,b{font-size:13px;font-weight:700;color:#086451}
+.eyebrow{letter-spacing:.08em}
+.eyebrow span{color:#8b562c}
+nav{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:20px 0 10px}
+select,button,a{border:1px solid #bdcbc6;border-radius:6px;background:#fff;color:#164044;text-decoration:none;font:inherit;cursor:pointer;padding:6px 12px}
+select{padding:6px 8px;min-width:228px}button:hover,a:hover,a[aria-current=true]{background:#0e6255;color:white;border-color:#0e6255}
+a{font-size:14px;padding:4px 10px}a:focus-visible,button:focus-visible,select:focus-visible{outline:3px solid #ca783c;outline-offset:2px}
+.quick{display:flex;flex-wrap:wrap;gap:6px}
+main{padding-top:4px}
+section{background:#fff;padding:24px 28px;border:1px solid #d6ded9;border-radius:12px;overflow-wrap:anywhere}
+.question{font-size:18px;line-height:1.6;margin-top:5px;font-weight:600;white-space:pre-wrap}
+blockquote{margin:17px 0;padding:12px 18px;border-left:4px solid #358375;background:#f2f8f7}
+.literal{white-space:pre-wrap;line-height:1.6}
+blockquote .literal:after{content:"";height:1.05em;border-right:2px solid #c0682d;margin-left:1px}
+b{display:block;margin-bottom:3px}
+.rule{margin:14px 0 5px}
+.pair,.reason{color:#465b64;font-size:14px}
+code{background:#f8f2e7;color:#6d3e0e;border-radius:4px;padding:2px 6px;font-size:15px;font-weight:600}
+h3{margin:24px 0 0;padding:9px 0;font-size:17px;border-bottom:2px solid #265659}
+h3 span{font-size:13px;font-weight:normal;color:#657373;margin-left:8px}
+.answer{display:grid;grid-template-columns:178px minmax(0,1fr);gap:12px;padding:14px 0;border-bottom:1px solid #dce1dd}
+.answer:last-child{border:0}
+strong{display:block;font-weight:600;margin-bottom:5px}
+.reason{margin-top:5px}
+.reason span{color:#61737a;font-size:12px}
+small,.badge{font-size:13px}.badge{display:inline-block;padding:1px 8px;border-radius:5px;font-weight:600}
+.P{background:#def2eb;color:#005441}.E{background:#fae6de;color:#902e14}.U{background:#ecedf1;color:#42505d}
+small{margin-left:7px;color:#81521b}footer{padding-top:0;padding-bottom:36px;color:#53676b;font-size:14px}
+@media(max-width:620px){
+body{font-size:15px}main,header,footer{padding:16px}section{padding:16px}main{padding-top:0}h1{font-size:24px}header p{font-size:14px}.question{font-size:16px}
+select{min-width:0;width:100%}nav{margin:12px 0 9px;gap:6px}button{flex:1;padding:4px}
+.answer{display:block}.answer>div:first-child{display:flex;align-items:center;gap:8px;margin-bottom:5px}
+strong{margin:0;font-size:15px}blockquote{padding:10px;margin:12px 0}h3 span{display:block;margin:0}
+}
+@media print{nav,.quick{display:none}.answer,blockquote{break-inside:avoid}body{background:#fff}}
+</style></head><body>
+<header>
+<div class="eyebrow">LongTutor　/　首答复查　<span>22 人 · 154 段</span></div>
+<h1>在同一个位置，让导师接着写</h1>
+<p>先读题和前文，再看七种接法有没有讲对这一步。每段最多 24 个词元。“未定”包括没讲到这一步、图中信息不足和话没写完。</p>
+<nav aria-label="切换学生"><select id="pick" aria-label="选择学生与题号"><!--OPTIONS--></select><button id="prev">上一例</button><button id="next">下一例</button></nav>
+<div class="quick"><a href="#s27">选糖果</a><a href="#s31">商和余数</a><a href="#s57">分草莓</a><a href="#s12">平分角度</a><a href="#s104">选四个数</a></div>
+</header>
+<main aria-live="polite"><!--ROWS--></main>
+<footer>同一训练池 128 人，22 人能指定一个可比较的数学位置。其余 106 人只核对运行。提示分组为同源教师的三次读出，DeepSeek 提供批评文字。首词吻合只说明第一个词元和指定词相同。判读由同一位 Codex 在隐藏条件后完成，允许数学等价表达。回答保留截断、换行及原文字面，原稿中的评价可能没有历史依据。这里给定了前文，不能代替 140 人从头生成的开发评测。</footer>
+<script>
+const pick=document.querySelector('select'), pages=Array.from(document.querySelectorAll('section'))
+function choose(){
+ const id=location.hash.slice(1), now=pages.find(a=>a.id===id)||document.getElementById('s27')
+ pages.forEach(a=>a.hidden=a!==now)
+ document.querySelectorAll('.quick a').forEach(a=>a.setAttribute("aria-current",String(a.hash==="#"+now.id)))
+ pick.value=now.id.slice(1)
+ window.scrollTo(0,0)
+}
+function move(d){location.hash=pages[(pick.selectedIndex+d+pages.length)%pages.length].id}
+pick.onchange=()=>move(0)
+document.getElementById('prev').onclick=()=>move(-1)
+document.getElementById('next').onclick=()=>move(1)
+window.addEventListener("hashchange",choose)
+choose()
+</script>
+</body></html>

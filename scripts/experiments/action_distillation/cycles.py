@@ -436,4 +436,20 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    import sys
+
+    if sys.argv[1:2] == ["adaptive"]:
+        if __package__:
+            raise RuntimeError("Use the verified flat adaptive payload")
+        import adaptive_worker
+        adaptive_worker.main(sys.argv[2:])
+    elif sys.argv[1:2] == ["tutor-steps"]:
+        if __package__:
+            from . import v3
+            from ..opd_evolution_research import tutor_steps
+        else:
+            import v3
+            import tutor_steps
+        tutor_steps.main(sys.argv[2:], v3)
+    else:
+        main()

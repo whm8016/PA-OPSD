@@ -9,7 +9,7 @@ import torch
 
 from .. import bridge_opd as bridge
 from .. import content_opsd as op
-from ..content_compare import generate
+from ..content_compare import CONTENT_LIMIT, generate
 from . import reward
 from .prepare import PACKET_SHA, check, data
 
@@ -194,7 +194,7 @@ def export(model, tok, dev, out, config):
             "arm": config["arm"],
             "phase": "short" if len(dev) == 4 else "extended",
             "greedy": True,
-            "max_new_tokens": 192,
+            "max_new_tokens": CONTENT_LIMIT,
             "batch_size": 4,
             "adapter_sha256": data.digest(out / "adapter/adapter_model.safetensors"),
         },
